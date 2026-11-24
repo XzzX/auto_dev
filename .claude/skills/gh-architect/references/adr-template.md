@@ -1,0 +1,32 @@
+# ADR template
+
+One ADR per significant decision. Keep each one short: a reader should understand the
+decision and its reasons in two minutes. Follow the repository's existing ADR format and
+numbering if it has one; otherwise use this.
+
+File name: `docs/adr/NNNN-<short-slug>.md`, numbered after the highest existing ADR.
+
+~~~markdown
+# NNNN. <Decision as a short statement, e.g. "Centralize retries in an HTTP client wrapper">
+
+Date: <YYYY-MM-DD>
+Status: Accepted
+Brief: #<number>
+
+## Context
+<The forces at play: the problem, the evidence, the constraints. Neutral in tone;
+someone who disagrees with the decision should agree this section is fair.>
+
+## Decision
+<What we will do, in active voice: "We will ...".>
+
+## Alternatives considered
+- <Option>: <why it was rejected>
+
+## Consequences
+<What becomes easier, what becomes harder, what breaks and how it's migrated, and
+what we're accepting as a cost.>
+~~~
+
+If a later decision replaces this one, don't edit it: write a new ADR and change this
+one's status to `Superseded by NNNN`.

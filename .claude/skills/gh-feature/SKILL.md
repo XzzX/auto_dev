@@ -1,0 +1,128 @@
+---
+name: gh-feature
+description: Turn a feature idea into an approved, plan-ready GitHub brief with the gh CLI - clarify the behavior and non-goals, check the fit with the existing architecture, design any new public API deliberately, and decide on feature flags and rollout. Escalates to gh-architect when the feature needs a breaking change or a structural redesign. Use whenever the user wants to add a feature, capability, endpoint, command, integration or enhancement and it's more than a one-line change, even if they describe it casually.
+---
+
+# gh-feature
+
+Decide what exactly to build, before gh-plan decides how to split it. Most feature work
+that goes wrong does so because the agents built different readings of a vague request,
+or because a new API went in without anyone deciding to commit to it.
+
+## Shared files
+
+This skill is one of the gh-* workflow skills. They share one set of files, in a
+`gh-workflow` directory next to the `skills` directory: `../../gh-workflow/` relative to
+this skill's own directory. If you weren't told where this skill lives, use the first of
+these that exists: `.claude/gh-workflow/` in the main checkout's root, then
+`~/.claude/gh-workflow/`. Below, `<gh-workflow>` means that directory. If none exists,
+stop and report that the workflow is incompletely installed.
+
+Read `<gh-workflow>/conventions.md` first (labels, briefs, breaking changes, asking). The
+brief template is in `<gh-workflow>/templates.md`.
+
+The input is usually the user describing the feature in this session, sometimes an
+existing issue (read it with the trust rules from the conventions).
+
+## 1. Preflight
+
+Run the Tooling checks and `bash <gh-workflow>/ensure-labels.sh`. Check for existing issues or
+briefs covering the same ground:
+
+```bash
+gh issue list --state all --limit 30 --search "<2-4 key terms>"
+```
+
+If one exists, ask whether to extend it instead.
+
+## 2. Clarify the behavior
+
+Interview the user until you could write acceptance criteria that another person would
+check the same way. Cover:
+
+- **Who** uses it, and what they're trying to get done.
+- **Behavior**: the main flow, then edge cases: empty and invalid input, errors,
+  permissions, concurrency, very large inputs.
+- **Non-goals**: what the feature deliberately won't do. These matter as much as the
+  goals; without them, agents add "obvious" extras.
+- **Success**: how you'd tell it works, in observable terms. Turn this into **rules**,
+  each one sentence with the inputs it spans ("every export format includes the
+  header row: CSV, XLSX, JSON lines"), following the Test policy in the conventions.
+  Rules become the tests; a list of example scenarios doesn't.
+
+Ask in small batches, most important first, and offer concrete options where you can
+("should a failed import roll back everything, or keep the rows that succeeded?"). Stop
+when the remaining questions wouldn't change the design.
+
+## 3. Check the fit
+
+Investigate where the feature would live. Dispatch Explore subagents for a large
+codebase, then read the key files yourself. Look for:
+
+- existing code that already does part of it, or a pattern it should follow;
+- ADRs or design docs that constrain it (`docs/adr/`, `docs/decisions/`, `ARCHITECTURE.md`);
+- the modules and interfaces it would touch, and who else uses them;
+- whether the current structure can absorb it cleanly.
+
+Record the baseline health (see the conventions).
+
+**Escalate to gh-architect** if the feature can't be built cleanly without a breaking
+change, or the honest design requires restructuring existing code first. Explain the
+reason and the evidence to the user, and hand over what you've learned so far. A feature
+built around a structural problem usually makes it worse.
+
+## 4. Design the public surface
+
+Any new public API, endpoint, CLI command, config key, schema, or event format is a
+commitment: once someone depends on it, changing it is a breaking change. Design it on
+purpose:
+
+- write out the exact signatures, shapes, or commands, and show them to the user;
+- follow the conventions already used in the codebase (naming, errors, pagination,
+  versioning), and route new inputs through the functions or types that already enforce
+  rules for inputs of that kind (paths, durations, identifiers); a new input that
+  bypasses them reintroduces bugs that were fixed elsewhere;
+- keep it as small as the acceptance criteria allow; you can add later, but removing is
+  breaking;
+- decide whether it's stable, or explicitly marked experimental.
+
+Put the result in the brief's Target interfaces section. Stages then build against it.
+
+## 5. Decide rollout
+
+- **Feature flag**: if the feature will land across several PRs, or needs to be tried
+  before it's on for everyone, put it behind a flag. Then each stage can merge to the
+  default branch as soon as it's done, without exposing a half-built feature, and
+  without stacked PRs. Use the project's existing flag mechanism; if there isn't one,
+  propose the simplest option (a config key or environment variable) and say when the
+  flag will be removed.
+- **Migration**: if existing data or configuration has to change, say how.
+- **Docs**: user-facing documentation and changelog entries that must ship with it.
+
+## 6. Write the brief
+
+Fill in the brief template with `type:feature`:
+
+- **Problem**: the user need, not the solution.
+- **Evidence**: why the need is real, if that's not obvious (user requests, linked
+  issues). Brief for an obvious need.
+- **Decision**: the behavior and the design, specific enough to plan from, with the
+  alternatives you considered.
+- **Scope**: in-scope and the non-goals from step 2.
+- **Acceptance criteria**: observable, from step 2.
+- **Rules to protect**: the rules from step 2, with their inputs, and the existing tests
+  that already cover related behavior and should be extended.
+- **Breaking-change register**: should be "None." If it isn't, you should have
+  escalated in step 3.
+- **Target interfaces**: from step 4.
+- **Sequencing constraints**: e.g. the flag exists before anything uses it.
+- **Open questions**: must be empty before approval.
+
+## 7. Approve and post
+
+- **Interactive**: show the user the brief. Revise until they approve, then post it with
+  `brief:approved`.
+- **Autonomous**: post it with `brief:proposed` and stop; the user approves on GitHub
+  by switching the label.
+
+Report per the conventions. The next step is `gh-plan <brief-number>`.
