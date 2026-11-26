@@ -110,6 +110,8 @@ the clone is deleted, the state is gone; the PRs remain.
       claim/                    # exists only while claimed; created atomically
         owner                   # run id, branch, worktree path, time
       pr                        # the PR number, once opened
+      pushed                    # SHA of the last push of the stage's branch
+      landing/                  # exists only while gh-land works on the stage
       notes.md                  # append-only log, written only by the stage's owner
       inbox/                    # messages from other stages, one file per message
 ```
@@ -174,6 +176,16 @@ fi
 If the claim exists, someone else owns the stage: stop, unless the user explicitly asked
 you to resume it and the worktree named in `owner` exists. Release a claim only when
 the stage is merged or the user asks; `rm -r "<stage-dir>/claim"`.
+
+**Handing over to gh-land.** Once a stage is `in-review`, its implementer is done.
+gh-land takes it over by creating `<stage-dir>/landing` with `mkdir` (the same atomic
+test, so two gh-land runs never work on one stage), then rewriting `claim/owner` with
+its own run id. From then on gh-land is the owner, including for pushes. It removes
+`landing/` when it finishes or stops.
+
+**Recording pushes.** After every push of the stage's branch, the owner writes the
+pushed SHA to `<stage-dir>/pushed`. The next force-push leases on that SHA (see
+"Branches and worktrees").
 
 ### Notes and messages
 
@@ -534,8 +546,8 @@ triage, and any exemption.
 - If a worktree path already exists, inspect it instead of deleting it: it may hold
   another agent's unpushed work.
 - Never commit to, push to, or rewrite the default branch. Push only the branch named in
-  your own claim. After rebasing it, push with an explicit lease on the SHA you last
-  pushed, so a push from anywhere else is never overwritten:
+  your own claim. After rebasing it, push with an explicit lease on the SHA in
+  `<stage-dir>/pushed`, so a push from anywhere else is never overwritten:
   ```bash
   git -C <worktree> push --force-with-lease=gw/<plan>/s<NN>:<last-pushed-sha> origin gw/<plan>/s<NN>
   ```
