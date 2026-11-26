@@ -248,21 +248,36 @@ With other hook setups, run the commands the pre-push hook runs.
 Review with fresh eyes. You wrote this code, so you share its blind spots. There are two
 reviews, run as separate subagents. They can run in parallel.
 
-Give each reviewer absolute paths only, never a path for it to search for: the stage
-file, the brief, the worktree, the default branch, and its brief file in
-`<gh-workflow>`.
+The reviewers have no shell: they read files and nothing else, so they can't change
+anything, and the test reviewer can't see the source diff unless you hand it over.
+Prepare their inputs in **two separate** `mktemp -d` directories, so neither can stumble
+on the other's files:
+
+```bash
+# code review
+git -C <worktree> diff origin/<default-branch>...HEAD > <code-review-dir>/change.diff
+git -C <worktree> log --oneline origin/<default-branch>..HEAD > <code-review-dir>/commits.txt
+# test review: changed test files only
+git -C <worktree> diff --name-only origin/<default-branch>...HEAD     # pick the test paths
+git -C <worktree> diff origin/<default-branch>...HEAD -- <test files> > <test-review-dir>/tests.diff
+```
+
+Give each reviewer absolute paths only, never a path for it to search for. Regenerate the
+files before every review round.
 
 ### Code review
 
-- **If the `gh-code-reviewer` subagent is installed**, invoke it with the inputs above
-  and `<gh-workflow>/review-brief.md`.
+- **If the `gh-code-reviewer` subagent is installed**, invoke it with the absolute paths
+  of `<gh-workflow>/review-brief.md`, the stage file, the brief, `change.diff`,
+  `commits.txt`, and the worktree.
 - **Otherwise**, use the general-purpose subagent: tell it to read that brief and follow
-  it, give it the same inputs, and tell it to stay read-only.
+  it, give it the same paths, and tell it not to run commands or change anything. (That
+  subagent has a shell, so this is an instruction, not a guarantee.)
 
 Don't summarize the change for the reviewer or explain your intent. It should judge the
 diff against the stage, the way a human reviewer would. Only if no subagent can be
-started, review yourself, strictly following the brief, starting from
-`git -C <worktree> diff origin/<default-branch>...HEAD` rather than from memory.
+started, review yourself, strictly following the brief, starting from `change.diff`
+rather than from memory.
 
 ### Patch-blind test review
 
@@ -270,12 +285,12 @@ The code reviewer sees your patch, so it judges your tests with the same framing
 had. The test reviewer doesn't: it gets the stage's rules and the test changes only, and
 judges what the tests would catch.
 
-- **If the `gh-test-reviewer` subagent is installed**, invoke it with the inputs above,
-  `<gh-workflow>/test-review-brief.md`, and the list of test files you changed
-  (`git -C <worktree> diff --name-only origin/<default-branch>...HEAD`, filtered to test
-  paths).
+- **If the `gh-test-reviewer` subagent is installed**, invoke it with the absolute paths
+  of `<gh-workflow>/test-review-brief.md`, the stage file, the brief, `tests.diff`, and
+  the worktree.
 - **Otherwise**, use the general-purpose subagent: tell it to read that brief and follow
-  it, and give it the same inputs.
+  it, give it the same paths, and tell it not to run commands, not to look at git
+  history or the source diff, and not to change anything.
 
 Don't describe the fix, the source diff, or your reasoning to it. That's the point. If
 no subagent can be started, do the review yourself following the brief, and say in the
