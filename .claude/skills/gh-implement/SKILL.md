@@ -377,7 +377,9 @@ Write `Closes #<n>` only on the last stage of the plan, and only if the brief's 
 names an issue the user handed over. Open as a draft (`--draft`) only if the user or the
 repo's conventions ask for it.
 
-Record the PR number in `<stage-dir>/pr` and set the status to `in-review`.
+Record the PR number in `<stage-dir>/pr`. Leave the status at `in-progress`: you're not
+done until CI is green (step 13), and `in-review` is what tells gh-land it may take the
+stage over.
 
 ## 13. Get CI green
 
@@ -403,7 +405,13 @@ attempts and report what's failing and what you tried.
 If you pushed fixes, update the PR body's Review or Deviations sections
 (`gh pr edit <pr> --body-file ...`) so the record stays accurate.
 
-## 14. Report
+## 14. Hand over and report
+
+Only now, with CI green and nothing left for you to do on the branch, set the status to
+`in-review`. This is your last change to the stage: from here on, gh-land may take it over
+at any moment, so don't touch the worktree, the branch, the PR or the stage files after
+this point. If you stopped earlier (CI still red, an open question), the status stays
+`in-progress` or `needs-clarification`, and gh-land won't touch the stage.
 
 Leave the worktree and the claim in place: review feedback will need them, and gh-land
 takes both over. Finish with the report described in the conventions, including the PR

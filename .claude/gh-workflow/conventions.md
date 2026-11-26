@@ -145,7 +145,7 @@ A stage's `status` file holds exactly one of:
 | `ready` | All dependencies merged; may be claimed | gh-plan, gh-land |
 | `in-progress` | Claimed; work underway | gh-implement |
 | `needs-clarification` | Stopped pending an answer from the user | any |
-| `in-review` | PR open | gh-implement |
+| `in-review` | PR open, CI green, implementer finished; gh-land may take over | gh-implement |
 | `merged` | PR merged into the default branch | gh-land |
 
 Write it atomically, so a reader never sees a half-written file:
