@@ -34,8 +34,12 @@ The normal input is a plan slug. Validate it, then read
 - `Status: approved` with an `Approved:` date: plan it.
 - `Status: proposed`: stop. In interactive mode, offer to go through it with the user so
   they can approve it; in autonomous mode, report that it awaits approval.
-- `Status: planned` or `done`, or `plan.md` already exists: stop and ask whether to
-  extend the existing plan (see "Extending a plan" below).
+- `Status: approved`, `plan.md` and stage files already exist, but no stage has a
+  `status` file: a drafted plan (gh-bug writes one for a single fix). Don't redo it:
+  check it against your investigation (steps 3–5), fix what's off, then go to step 8
+  and activate it.
+- `Status: planned` or `done`, or stages already have status files: stop and ask
+  whether to extend the existing plan (see "Extending a plan" below).
 - It has open questions: it can't be planned; ask.
 
 **The brief's decisions are settled.** Plan within them: the decision, the scope, the

@@ -1,74 +1,120 @@
 # auto_dev
 
-A GitHub-issue-based development workflow for Claude Code: skills that turn bugs,
-features and architecture problems into planned, parallelizable GitHub issues, implement
-them in isolated git worktrees, review them, and land them.
+A development workflow for Claude Code: skills that turn bugs, features and architecture
+problems into planned, parallelizable stages, implement them in isolated git worktrees,
+review them, and land them as pull requests.
+
+Coordination happens on your machine. GitHub only sees the result: branches and pull
+requests. Agents don't take instructions from issue or comment text, which closes the
+main way an outsider could steer them.
 
 ## The skills
 
 | Skill | Does |
 |---|---|
-| `gh-bug` | Reproduces a bug, finds the root cause and the rule it breaks, writes a rule-level regression test, and files a stage issue or a brief |
+| `gh-bug` | Reproduces a bug, finds the root cause and the rule it breaks, writes a rule-level regression test, and writes a one-stage plan or a brief |
 | `gh-feature` | Turns a feature idea into an approved brief: behavior, non-goals, public API, rollout |
 | `gh-architect` | Diagnoses a struggling codebase, traces symptoms to root causes, and decides a redesign (including approved breaking changes) with you |
-| `gh-plan` | Splits an approved brief into stage issues with dependencies and parallelism |
+| `gh-plan` | Splits an approved brief into stages with dependencies and parallelism |
 | `gh-implement` | Implements one stage in a worktree, with code review and a patch-blind test review, and opens the PR |
 | `gh-land` | Handles review feedback, merges when authorized, unblocks dependent stages, cleans up |
 
 ```
-gh-bug ──────┬─(one PR)────────────────────────► stage issue ─┐
-             └─(systemic)──► gh-architect                     │
+gh-bug ──────┬─(one PR)────────────────────────► one-stage plan ─┐
+             └─(systemic)──► gh-architect                        │
 gh-feature ──┬────────────────────────► brief ──► gh-plan ──► gh-implement ──► gh-land
              └─(breaking)──► gh-architect ──► brief
 ```
 
-## Layout
+## Where things live
 
-```
-.claude/
-  gh-workflow/   shared by all skills: conventions, templates, reviewer briefs, label script
-  skills/        the six skills
-  agents/        gh-code-reviewer and gh-test-reviewer subagents
-```
+| What | Where |
+|---|---|
+| Briefs, plans, stages, claims, status, notes between agents | Local: `.git/gh-workflow/` of your clone (shared by all its worktrees, never pushed) |
+| Code, tests, and one living design doc (`ARCHITECTURE.md`) | The repository: only what is true now |
+| Why each change was made, reviews, test evidence | The PR body |
 
-`.claude/gh-workflow/conventions.md` is the single source of truth for labels, issue
-structure, breaking changes, the test policy, security rules and how agents coordinate.
+Plans are deleted when their last stage lands; the PRs are the record. The design doc
+describes the current design only and is updated in the same PR that changes it. ADRs
+are written only when you ask for one.
+
+**All agents working on one plan must run on the same machine, in the same clone.** A
+fresh clone, another machine, or an ephemeral cloud session starts with empty state.
 
 ## Install
 
 Requires the [Claude Code](https://code.claude.com) CLI and the `gh` CLI, logged in.
 
-**For all your projects**, symlink into `~/.claude`, so `git pull` here updates them:
+**For all your projects**, symlink into `~/.claude`. Pin a reviewed version rather than
+following a branch, since these files steer agents in every project:
 
 ```bash
+git checkout <tag>
 mkdir -p ~/.claude/skills ~/.claude/agents
 ln -s "$PWD/.claude/gh-workflow" ~/.claude/gh-workflow
 for s in .claude/skills/gh-*; do ln -s "$PWD/$s" ~/.claude/skills/; done
 for a in .claude/agents/gh-*.md; do ln -s "$PWD/$a" ~/.claude/agents/; done
 ```
 
+If you installed an earlier version, remove the old `gh-implement-issue` link:
+
+```bash
+rm ~/.claude/skills/gh-implement-issue
+```
+
 **For one project**, copy the three directories into that project's `.claude/`.
 
 Install all of it: the skills depend on `gh-workflow/` and on each other.
 
+### Per repository
+
+Tell the agents whose PR reviews they may act on, one GitHub login per line. Without
+this file, they act on no review feedback:
+
+```bash
+mkdir -p "$(git rev-parse --git-common-dir)/gh-workflow"
+printf '%s\n' <your-login> <teammate-login> > "$(git rev-parse --git-common-dir)/gh-workflow/allowlist"
+```
+
+Add this line to the project's `CLAUDE.md`, so readers don't mistake old material for
+the current design:
+
+```
+Only ARCHITECTURE.md and the code describe the current design.
+```
+
 ## Use
 
 ```
-/gh-bug <description or issue>      /gh-plan <brief number>
-/gh-feature <description>           /gh-implement <plan>/<stage>
-/gh-architect <scope>               /gh-land <PR number>
+/gh-bug <description, error, or issue number>     /gh-plan <plan>
+/gh-feature <description>                         /gh-implement <plan>/<stage> | <plan>
+/gh-architect <scope>                             /gh-land <PR number> | <plan>/<stage> | <plan>
 ```
 
 Entry skills (`gh-bug`, `gh-feature`, `gh-architect`) are meant to run interactively:
-they need your decisions. Implementation can run headless, one session per ready issue:
+they need your decisions, and only you can approve a brief. Implementation can run
+headless, one session per ready stage; each session claims the next ready stage of the
+plan:
 
 ```bash
-claude -p "/gh-implement rate-limit/02"
+claude -p "/gh-implement rate-limit"
 ```
 
-Before running agents unattended, limit what they can reach: a dedicated bot account
-with a fine-grained token for this one repository (no workflow or gist permissions),
-branch protection with required human review on the default branch, and Claude Code's
-sandbox or a container. The skills' own safeguards (see "Reading comments and bodies
-safely" in `.claude/gh-workflow/conventions.md`) are instructions to the model, not
-enforcement.
+Merging needs an explicit go-ahead from you, and an approving review from an
+allowlisted login on the exact commit being merged.
+
+## Limits
+
+The skills' safeguards (see "Trust model", "Running project code" and "Merging and
+deleting" in `.claude/gh-workflow/conventions.md`) are instructions to the model, not
+enforcement. Before running agents unattended, add what enforces them:
+
+- **A dedicated bot account** with a fine-grained token for this one repository:
+  contents and pull requests read/write, no workflow, admin, or gist permissions.
+- **Branch protection** on the default branch: required human review, required checks,
+  and CODEOWNERS for `.github/`, `.claude/`, hook and lint configuration, `CLAUDE.md`
+  and `AGENTS.md`.
+- **A sandbox or container** with limited network egress, and the token stored where
+  project code can't read it. Agents hide credentials from builds and tests, but that
+  only stops accidents and the simplest theft: pre-push hooks still run with
+  credentials, and malicious code can read any file the agent can.

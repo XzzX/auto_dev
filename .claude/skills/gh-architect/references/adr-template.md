@@ -11,7 +11,6 @@ File name: `docs/adr/NNNN-<short-slug>.md`, numbered after the highest existing 
 
 Date: <YYYY-MM-DD>
 Status: Accepted
-Brief: #<number>
 
 ## Context
 <The forces at play: the problem, the evidence, the constraints. Neutral in tone;
@@ -28,5 +27,9 @@ someone who disagrees with the decision should agree this section is fair.>
 what we're accepting as a cost.>
 ~~~
 
+Don't reference plans, stages or briefs: they're local and deleted when done. The ADR
+must stand on its own.
+
 If a later decision replaces this one, don't edit it: write a new ADR and change this
-one's status to `Superseded by NNNN`.
+one's status to `Superseded by NNNN`, and make sure the living design doc follows the
+new decision.
