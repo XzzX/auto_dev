@@ -1,6 +1,6 @@
 ---
 name: gh-test-reviewer
-description: Patch-blind review of the tests written for one GitHub issue - judges whether they protect the issue's rules at the public API, over all inputs and plausible variants of the bug, without looking at the source change. Use when the gh-implement-issue skill reaches its review step, or when asked to judge the quality of tests on a branch from that workflow.
+description: Patch-blind review of the tests written for one GitHub issue - judges whether they protect the issue's rules at the public API, over all inputs and plausible variants of the bug, without looking at the source change. Use when the gh-implement skill reaches its review step, or when asked to judge the quality of tests on a branch from that workflow.
 tools: Read, Grep, Glob, Bash
 model: inherit
 ---

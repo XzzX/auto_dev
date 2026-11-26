@@ -12,13 +12,13 @@ them in isolated git worktrees, review them, and land them.
 | `gh-feature` | Turns a feature idea into an approved brief: behavior, non-goals, public API, rollout |
 | `gh-architect` | Diagnoses a struggling codebase, traces symptoms to root causes, and decides a redesign (including approved breaking changes) with you |
 | `gh-plan` | Splits an approved brief into stage issues with dependencies and parallelism |
-| `gh-implement-issue` | Implements one stage in a worktree, with code review and a patch-blind test review, and opens the PR |
+| `gh-implement` | Implements one stage in a worktree, with code review and a patch-blind test review, and opens the PR |
 | `gh-land` | Handles review feedback, merges when authorized, unblocks dependent stages, cleans up |
 
 ```
 gh-bug ──────┬─(one PR)────────────────────────► stage issue ─┐
              └─(systemic)──► gh-architect                     │
-gh-feature ──┬────────────────────────► brief ──► gh-plan ──► gh-implement-issue ──► gh-land
+gh-feature ──┬────────────────────────► brief ──► gh-plan ──► gh-implement ──► gh-land
              └─(breaking)──► gh-architect ──► brief
 ```
 
@@ -55,7 +55,7 @@ Install all of it: the skills depend on `gh-workflow/` and on each other.
 
 ```
 /gh-bug <description or issue>      /gh-plan <brief number>
-/gh-feature <description>           /gh-implement-issue <issue number>
+/gh-feature <description>           /gh-implement <plan>/<stage>
 /gh-architect <scope>               /gh-land <PR number>
 ```
 
@@ -63,7 +63,7 @@ Entry skills (`gh-bug`, `gh-feature`, `gh-architect`) are meant to run interacti
 they need your decisions. Implementation can run headless, one session per ready issue:
 
 ```bash
-claude -p "/gh-implement-issue 42"
+claude -p "/gh-implement rate-limit/02"
 ```
 
 Before running agents unattended, limit what they can reach: a dedicated bot account

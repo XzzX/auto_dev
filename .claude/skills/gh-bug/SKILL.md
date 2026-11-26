@@ -188,7 +188,7 @@ the baseline is red and a get-to-green issue must land first (link it in
 `Blocked by`).
 
 Show the issue to the user before posting in interactive mode. After posting, the next
-step is `gh-implement-issue <number>`.
+step is `gh-implement <number>`.
 
 ## 8b. Planned fix: write a brief
 

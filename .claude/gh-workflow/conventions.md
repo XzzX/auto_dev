@@ -11,14 +11,14 @@ instructions).
 ```
 gh-bug ──────┬─(one PR)────────────────────────► one-stage plan ─┐
              └─(systemic)──► gh-architect                        │
-gh-feature ──┬────────────────────────► brief ──► gh-plan ──► gh-implement-issue ──► gh-land
+gh-feature ──┬────────────────────────► brief ──► gh-plan ──► gh-implement ──► gh-land
              └─(breaking)──► gh-architect ──► brief
 ```
 
 - **Entry skills** (`gh-bug`, `gh-feature`, `gh-architect`) work out *what* to build and
   end with an approved **brief**, or for a small bug, a one-stage plan.
 - **gh-plan** turns an approved brief into a plan of stages.
-- **gh-implement-issue** implements one stage and opens its PR.
+- **gh-implement** implements one stage and opens its PR.
 - **gh-land** handles review, merging, unblocking, and cleanup.
 
 Trivial work (typo, dependency bump, one-line config) may skip entry and planning: write
@@ -141,9 +141,9 @@ A stage's `status` file holds exactly one of:
 |---|---|---|
 | `blocked` | Waiting on other stages | gh-plan |
 | `ready` | All dependencies merged; may be claimed | gh-plan, gh-land |
-| `in-progress` | Claimed; work underway | gh-implement-issue |
+| `in-progress` | Claimed; work underway | gh-implement |
 | `needs-clarification` | Stopped pending an answer from the user | any |
-| `in-review` | PR open | gh-implement-issue |
+| `in-review` | PR open | gh-implement |
 | `merged` | PR merged into the default branch | gh-land |
 
 Write it atomically, so a reader never sees a half-written file:

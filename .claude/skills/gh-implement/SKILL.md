@@ -1,9 +1,9 @@
 ---
-name: gh-implement-issue
+name: gh-implement
 description: Implement a GitHub stage issue end to end in an isolated git worktree and open a pull request with the gh CLI. Covers claiming the issue, checking dependencies, coordinating with parallel agents through issue comments, implementing with rule-level tests, code review plus a patch-blind test review, passing pre-commit/pre-push hooks, rebasing, opening the PR and getting CI green. Use whenever the user asks to implement, work on, pick up, fix or build a GitHub issue (by number or URL), or to execute a stage of a plan created by gh-plan.
 ---
 
-# gh-implement-issue
+# gh-implement
 
 Take one issue from `status:ready` to an open PR with green CI. You may be one of
 several agents working on stages of the same plan at the same time, so coordination

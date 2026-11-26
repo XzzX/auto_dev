@@ -1,6 +1,6 @@
 ---
 name: gh-code-reviewer
-description: Reviews the diff of one GitHub issue implementation against the issue's acceptance criteria and plan. Use when the gh-implement-issue skill reaches its code-review step, or when asked to review a branch produced by that workflow.
+description: Reviews the diff of one GitHub issue implementation against the issue's acceptance criteria and plan. Use when the gh-implement skill reaches its code-review step, or when asked to review a branch produced by that workflow.
 tools: Read, Grep, Glob, Bash
 model: inherit
 ---

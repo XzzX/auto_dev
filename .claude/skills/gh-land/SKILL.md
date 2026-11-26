@@ -1,11 +1,11 @@
 ---
 name: gh-land
-description: Carry a pull request from "open" to "merged and cleaned up" in the gh-* GitHub issue workflow, using the gh CLI. Addresses PR review feedback, checks merge readiness, merges when authorized, closes the issue, unblocks and notifies dependent stages, retargets stacked PRs, updates the tracking issue and removes the worktree and branch. Use whenever the user wants to address review comments on a PR, merge or land a PR, advance a plan after a merge, unblock the next stages, or clean up after gh-implement-issue.
+description: Carry a pull request from "open" to "merged and cleaned up" in the gh-* GitHub issue workflow, using the gh CLI. Addresses PR review feedback, checks merge readiness, merges when authorized, closes the issue, unblocks and notifies dependent stages, retargets stacked PRs, updates the tracking issue and removes the worktree and branch. Use whenever the user wants to address review comments on a PR, merge or land a PR, advance a plan after a merge, unblock the next stages, or clean up after gh-implement.
 ---
 
 # gh-land
 
-Everything that happens after gh-implement-issue opens a PR. Merging is where one
+Everything that happens after gh-implement opens a PR. Merging is where one
 agent's work becomes every other agent's base, so this skill is careful about order:
 a branch deleted too early closes the PRs stacked on it, and a dependent unblocked too
 early builds on code that isn't there.
@@ -54,10 +54,10 @@ Work in the stage's worktree (`../<repo>-worktrees/issue-<n>`). If it's gone, re
 it from the pushed branch: `git fetch origin && git worktree add <path> <branch>`.
 For each piece of feedback:
 
-- **Agree**: fix it, with the same discipline as gh-implement-issue steps 7-8 (stay in
+- **Agree**: fix it, with the same discipline as gh-implement steps 7-8 (stay in
   scope, tests to the Test policy including the variant check, hooks never bypassed).
   If the fix changes tests substantially, run the patch-blind test review again
-  (gh-implement-issue step 9).
+  (gh-implement step 9).
 - **Out of scope**: open a follow-up issue and link it.
 - **Disagree**: don't change the code; explain why in your reply.
 
@@ -69,7 +69,7 @@ gh api -X POST repos/{owner}/{repo}/pulls/<pr>/comments/<comment-id>/replies -f 
 
 Leave resolving threads to the reviewer. Watch CI again
 (`gh pr checks <pr> --watch --fail-fast`), with the same three-attempt limit as
-gh-implement-issue. If a review asks for a change that conflicts with the plan or with
+gh-implement. If a review asks for a change that conflicts with the plan or with
 another stage, ask before making it.
 
 ## 3. Check merge readiness
@@ -78,7 +78,7 @@ All of these must hold:
 
 - the PR is open and not a draft;
 - `mergeable` is `MERGEABLE` (if it's `CONFLICTING`, rebase in the worktree onto the
-  base branch per gh-implement-issue step 11, push, and recheck);
+  base branch per gh-implement step 11, push, and recheck);
 - all required checks pass (`gh pr checks <pr>`);
 - `reviewDecision` is `APPROVED`, or the repo doesn't require reviews;
 - if the PR is stacked (base isn't the default branch), its base PR has merged first.
