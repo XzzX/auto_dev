@@ -67,7 +67,8 @@ codebase, then read the key files yourself. Look for:
 
 - existing code that already does part of it, or a pattern it should follow;
 - the living design doc (`ARCHITECTURE.md` or the project's equivalent), and ADRs if
-  the project keeps them: what the current design says about this area;
+  the project keeps them: what the current design says about this area, and what its
+  `## Deliberate choices` section rules out (see the conventions);
 - the modules and interfaces it would touch, and who else uses them;
 - whether the current structure can absorb it cleanly.
 

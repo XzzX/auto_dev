@@ -12,11 +12,15 @@ instructions).
 gh-bug ──────┬─(one PR)────────────────────────► one-stage plan ─┐
              └─(systemic)──► gh-architect                        │
 gh-feature ──┬────────────────────────► brief ──► gh-plan ──► gh-implement ──► gh-land
-             └─(breaking)──► gh-architect ──► brief
+             └─(breaking)──► gh-architect ──► brief             │
+gh-deepen ───┬─(refactor)─────────────────► brief ──────────────┘
+             └─(public API breaks)──► gh-architect
 ```
 
-- **Entry skills** (`gh-bug`, `gh-feature`, `gh-architect`) work out *what* to build and
-  end with an approved **brief**, or for a small bug, a one-stage plan.
+- **Entry skills** (`gh-bug`, `gh-feature`, `gh-architect`, `gh-deepen`) work out *what*
+  to build and end with an approved **brief**, or for a small bug, a one-stage plan.
+  `gh-deepen` is the proactive one: it looks for design improvements before anything
+  hurts, and runs only when the user invokes it.
 - **gh-plan** turns an approved brief into a plan of stages.
 - **gh-implement** implements one stage and opens its PR.
 - **gh-land** handles review, merging, unblocking, and cleanup.
@@ -331,6 +335,26 @@ another file. If it doesn't exist, the first stage that changes the design creat
 
 The project's `CLAUDE.md` should say: "Only `ARCHITECTURE.md` and the code describe the
 current design." Propose adding that line if it's missing.
+
+### Deliberate choices
+
+The design doc ends with a `## Deliberate choices` section: designs the project has
+decided **not** to adopt, or to keep as they are, each with the reason. It exists so
+that later reviews, human or agent, don't keep proposing the same thing.
+
+- One entry per choice, two or three sentences: what stays as it is (or isn't done),
+  and the reason, written as current state: "Parsing and validation stay separate
+  modules: the CLI validates without parsing." No dates, no "we considered".
+- Only **load-bearing** reasons, ones a future reader needs in order not to re-suggest
+  the same change. "Not worth it right now" and self-evident reasons don't belong here.
+- Every skill that proposes designs (gh-architect, gh-feature, gh-deepen) reads this
+  section and doesn't re-propose what it rules out, unless the reason no longer holds;
+  then it says so explicitly and names the entry.
+- When the reason stops being true, the PR that changes the design removes the entry.
+  The code reviewer checks both directions: a change that contradicts an entry must
+  remove or update it.
+- Entries are added like any other design doc change: through a stage's
+  `## Design doc` section, so they land in a reviewed PR.
 
 **ADRs** are written only when the user asks, typically for decisions that are
 expensive to reverse (stored data formats, APIs others depend on). If the project

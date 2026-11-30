@@ -117,6 +117,12 @@ Prefer options that remove several root causes at once. Evaluate each:
 | Future-proofing | Which *named* future requirements does it make easier? |
 | Risk | What could go wrong during the migration? |
 
+**Respect deliberate choices.** Read the `## Deliberate choices` section of the living
+design doc. Don't propose an option it rules out unless the diagnosis shows its reason
+no longer holds; then say so, name the entry, and include its removal in the design doc
+changes. A rejected option whose reason a future reviewer would need becomes a new
+entry (see the conventions).
+
 **Guard against speculative design.** "More flexible" and "more future-proof" are only
 arguments when tied to a requirement from step 4. Every abstraction layer, plugin point,
 or generalization must point at a concrete need. Otherwise it's cost now for a benefit
