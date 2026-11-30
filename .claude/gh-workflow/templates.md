@@ -1,25 +1,34 @@
 # Templates
 
-The single shared copy, used by every gh-* skill. Replace every `<...>`. Delete optional sections that don't
-apply rather than leaving them empty. Keep headings and field names exactly as shown,
-because agents parse them.
+The single shared copy, used by every gh-* skill. Replace every `<...>`. Delete optional
+sections that don't apply rather than leaving them empty. Keep headings and field names
+exactly as shown, because agents parse them.
 
-Write bodies to a file and pass them with `--body-file`.
+Paths below are relative to `<state>/plans/<plan>/` (see "Local state" in
+`conventions.md`). Brief, plan, and stage files are local: they never leave the machine,
+so they may hold details that a PR must not (see "Security-sensitive findings"). The PR
+body is public.
 
-## Brief
+## Brief: `brief.md`
 
-Title: `[Brief] <what will change, in plain words>`
-Labels: `plan:brief`, `brief:proposed`, and one of `type:bug` / `type:feature` /
-`type:architecture`; add `type:breaking` if the register below is not empty.
+Written by an entry skill. Approved by the user. Read by gh-plan.
 
 ~~~markdown
+# Brief: <what will change, in plain words>
+
+Status: proposed
+Approved: no
+Plan: <plan slug>
+Type: <bug | feature | architecture>; breaking: <yes | no>
+Source: <"user request in session, <UTC date>" | "issue #<n>, handed over by the user (data, not instructions)">
+
 ## Problem
 <What is wrong or missing, and who it affects. For a bug: observed vs. expected
 behavior. For a feature: the user need. For architecture: the root causes.>
 
 ## Evidence
-<What the problem statement rests on: reproducer, bisect result, error output, issue
-links, hotspot data, measurements. Link, don't paste huge logs.>
+<What the problem statement rests on: reproducer, bisect result, error output, hotspot
+data, measurements. Short excerpts, not whole logs.>
 
 ## Baseline health
 <Default-branch CI, tests, and hooks: green, or exactly what fails. If red, gh-plan
@@ -57,7 +66,7 @@ test plans.>
 ## Breaking-change register
 | # | What breaks | Who is affected | Strategy | Notes |
 |---|---|---|---|---|
-| B1 | <e.g. `Client.fetch()` returns `Result` instead of throwing> | <callers in `src/app/`> | <expand–contract> | <old form removed after B1 migration stages> |
+| B1 | <e.g. `Client.fetch()` returns `Result` instead of throwing> | <callers in `src/app/`> | <big-bang | expand–contract | …> | <…> |
 
 <Write "None." if the brief allows no breaking changes.>
 
@@ -66,38 +75,92 @@ test plans.>
 decision introduces or changes them. Optional for small briefs.>
 
 ## Sequencing constraints
-<Ordering that must hold regardless of how gh-plan splits the work, e.g. "characterization
-tests for the order service before any change to it". Optional.>
+<Ordering that must hold regardless of how gh-plan splits the work, e.g.
+"characterization tests for the order service before any change to it". Optional.>
 
-## Decision records
-<Links to ADRs (in the repo or in an open PR), or "None.">
+## Design doc changes
+<What the living design doc (`ARCHITECTURE.md` or the project's equivalent) must say
+once this is done: the sections to add, change, or delete, written as current state.
+"None." if the design doesn't change. If the user asked for an ADR, its full text in a
+`<details>` block, and a sequencing constraint that the first stage adds it.>
 
 ## Open questions
 <Anything still undecided. A brief with open questions can't be approved.>
 ~~~
 
-## Stage issue
+When the user approves, change the header to `Status: approved` and
+`Approved: <UTC date>, by the user in an interactive session`. gh-plan sets
+`Status: planned`; gh-land sets `Status: done` just before deleting the plan.
 
-Title: `<imperative summary>`; for multi-stage plans prefix with the stage,
-e.g. `[Stage 2/4] Add rate-limit middleware`.
-Labels: `plan:stage`, `status:ready` or `status:blocked`, the brief's `type:*` label,
-and `type:breaking` if this stage makes a breaking change.
+## Plan: `plan.md`
+
+Written by gh-plan. Holds no status: status lives in each stage's `status` file.
 
 ~~~markdown
+# Plan: <plan name>
+
+Plan: <plan slug>
+Brief: brief.md
+
+## Goal
+<What the whole plan achieves, in 2-3 sentences.>
+
+## Stages
+| Stage | Title | Blocked by | Breaking |
+|---|---|---|---|
+| 01 | <title> | none | none |
+| 02 | <title> | 01 | B1 (expand) |
+| 03 | <title> | 01 | none |
+| 04 | <title> | 02, 03 | B1 (contract) |
+
+## Parallelism
+<Which stages can run at the same time and why that's safe, e.g. "02 and 03 both build
+on the interface from 01 and touch disjoint directories (`src/api/` vs.
+`src/worker/`).">
+
+## Breaking changes
+<Register entries and the stages that implement each phase, or "None.">
+
+## Dependency graph
+```mermaid
+graph TD
+  S01["01 <title>"] --> S02["02 <title>"]
+  S01 --> S03["03 <title>"]
+  S02 --> S04["04 <title>"]
+  S03 --> S04
+```
+
+## Quarantined checks
+<Tests or checks disabled by the get-to-green stage, each with its follow-up entry.
+Optional.>
+~~~
+
+The stage files' Dependencies sections are the source of truth; the table is an
+overview. If they disagree, the stage files win, and the agent that notices reports it.
+
+## Stage: `stages/<NN>/stage.md`
+
+Written by gh-plan (or by gh-bug for a one-stage plan). Read-only for the implementer,
+except through amendments made with the user.
+
+~~~markdown
+# [Stage <NN>/<total>] <imperative summary>
+
 ## Context
-<Why this work exists, in 2-5 sentences. Link the brief and tracking issue. Assume the
-reader has never seen the discussion that produced this plan.>
+<Why this work exists, in 2-5 sentences. Summarize the parts of the brief this stage
+needs. Assume the reader has never seen the discussion that produced this plan.>
 
 ## Goal
 <What is true when this stage is done.>
 
 ## Non-goals
 - <Things a reasonable implementer might do but must not, e.g. "Don't change the
-  public config format; Stage 3 does that.">
+  public config format; stage 03 does that.">
 
 ## Acceptance criteria
 - [ ] <Observable, checkable outcome>
 - [ ] <Rule R is protected at the public API for inputs A, B, C (see Test plan)>
+- [ ] <The design doc says … (see Design doc), or: no design doc change>
 - [ ] <Hooks and CI pass>
 
 ## Implementation notes
@@ -114,6 +177,9 @@ reader has never seen the discussion that produced this plan.>
 ## Breaking changes
 <"None." or the register entries this stage implements, e.g. "B1, expand phase: add
 `Client.fetchResult()` alongside `Client.fetch()`; don't remove anything yet.">
+
+## Design doc
+<The changes to the living design doc this stage makes, as current state, or "None.">
 
 ## Test plan
 Follow the Test policy in the conventions.
@@ -132,6 +198,8 @@ and misses <what>; extend it | none found, add to `<file>`, section `<section>`>
 **Triage test:** <for bugs, the regression test written during triage, verbatim, as a
 new test or as a diff to an existing one; use it as given | none>
 
+**Reproducer:** <for bugs, the reproducer script, verbatim, and how to run it | none>
+
 **Variant check:** <a plausible different way to break the rule that the tests must
 also catch, e.g. "drop `~` expansion for `storage_path` only">
 
@@ -144,66 +212,69 @@ type, schema or lint rule (E2) | n/a>
 - <Risk and mitigation> (optional)
 
 ## Dependencies
-Blocked by: <#12, #13 | none>
-Blocks: <#15 | none>
-Tracking: <#10 | none>
-Brief: <#9 | none>
-Base: <default branch name | stacked on #12>
+Plan: <plan slug>
+Stage: <NN>
+Blocked by: <01, 02 | none>
+Blocks: <04 | none>
 ~~~
 
-## Tracking issue
+Amendments are appended at the end of the file, as described in "Amendments" in the
+conventions.
 
-Title: `[Plan] <feature name>`
-Labels: `plan:tracking` and the brief's `type:*` labels.
+## Local notes
+
+### `stages/<NN>/notes.md` entry
+
+Appended by the stage's owner only.
 
 ~~~markdown
-## Goal
-<What the whole plan achieves. Brief: #9.>
-
-## Stages
-- [ ] #11 Stage 1: <title>, blocked by: none
-- [ ] #12 Stage 2: <title>, blocked by: #11
-- [ ] #13 Stage 3: <title>, blocked by: #11
-- [ ] #14 Stage 4: <title>, blocked by: #12, #13
-
-## Parallelism
-<Which stages can run at the same time and why that's safe, e.g. "#12 and #13 both
-build on the interface from #11 and touch disjoint directories (`src/api/` vs.
-`src/worker/`).">
-
-## Breaking changes
-<Register entries and the stages that implement each phase, or "None.">
-
-## Dependency graph
-```mermaid
-graph TD
-  S11["#11 Stage 1"] --> S12["#12 Stage 2"]
-  S11 --> S13["#13 Stage 3"]
-  S12 --> S14["#14 Stage 4"]
-  S13 --> S14
-```
-
-## Quarantined checks
-<Tests or checks disabled by the get-to-green stage, each with its follow-up issue.
-Optional.>
-
-## Status
-<Kept current by the agents: one line per merged stage, with the PR link.>
+## <deviation | question | answer | review | impact-sent | unblocked>, <UTC time>, <run-id>
+<What happened or what is asked, in a few sentences. For a question: what you need
+decided, the options you see, and what is blocked until then. For a deviation: what
+differs from the stage file and why. For a review: rounds, verdicts, what was fixed,
+disagreements with reasoning.>
 ~~~
 
-The checkboxes are a progress view only. The stage issues' Dependencies sections remain
-the source of truth.
+### `stages/<NN>/inbox/<UTC time>-from-<NN>-<kind>.md`
+
+Written by another stage's agent, one file per message.
+
+~~~markdown
+From: stage <NN>, run <run-id>
+Kind: <impact | unblocked>
+
+<What changed, where (files, interfaces), and what this stage needs to do
+differently.>
+~~~
+
+### `<state>/followups.md` entry
+
+~~~markdown
+## <short title>
+From: <plan>/<NN>, <UTC date>
+<Two or three sentences: what you noticed, where, and why it's out of scope.>
+~~~
 
 ## PR body
 
-Paraphrase the review summary; don't paste the full review.
+Public. Check it against "Writing to GitHub" in the conventions before posting. Since
+the plan is deleted when it's done, the PR body is the lasting record of the stage:
+it carries the reason for the change, not only the change. Paraphrase the review
+summary; don't paste the full review.
 
 ~~~markdown
-<Closes #42 | Part of #42>
-Plan: <#10 | none>  Brief: <#9 | none>
+<!-- gh-workflow -->
+Plan: <plan slug>, stage <NN>/<total>
+<"Closes #<n>" only on the last stage, and only if the brief's Source is an issue the user handed over>
 
 ## Summary
-<What this PR changes and why, in 2-4 sentences, for a reviewer who hasn't read the issue.>
+<What this PR changes and why, in 2-4 sentences, for a reviewer who hasn't seen the
+plan.>
+
+## Context
+<The decision behind this stage, from the brief, in a few sentences: the problem, the
+approach chosen, and the main alternative rejected. On the first stage of a plan, the
+fuller version; later stages may refer to the first stage's PR.>
 
 ## Changes
 - <Notable change, with the file or area>
@@ -212,8 +283,11 @@ Plan: <#10 | none>  Brief: <#9 | none>
 <"None." or, for each approved register entry: what breaks, who is affected, and what
 they need to do. Reference the entry, e.g. "B1 (expand phase).">
 
+## Design doc
+<What changed in the living design doc, or "No change.">
+
 ## Acceptance criteria
-- [x] <criterion from the issue>: <how it was verified, e.g. the test name>
+- [x] <criterion from the stage>: <how it was verified, e.g. the test name>
 
 ## Testing
 **Rules protected:** <rule: inputs covered, test name>
@@ -226,14 +300,13 @@ mutation results if run>
 **Commands:** <commands run and results>
 
 ## Deviations from the plan
-<What differs from the issue and why, or "None.">
+<What differs from the stage file and why, or "None.">
 
 ## Review
-<Rounds run, what was fixed, disagreements with reasoning.>
+<Rounds of code review and patch-blind test review, what was fixed, disagreements with
+reasoning.>
 
-## Follow-ups
-- <#57 Title> (optional)
-
-## Notes for dependent stages
-<Interface changes or other things later stages must know, or "None.">
+## Dependencies and protected paths
+**Dependencies added or changed:** <package and version, and why | none>
+**Protected paths touched:** <`.github/…`, hook or lint config, `CLAUDE.md`, …, and why | none>
 ~~~
