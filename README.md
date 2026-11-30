@@ -15,6 +15,7 @@ main way an outsider could steer them.
 | `gh-bug` | Reproduces a bug, finds the root cause and the rule it breaks, writes a rule-level regression test, and writes a one-stage plan or a brief |
 | `gh-feature` | Turns a feature idea into an approved brief: behavior, non-goals, public API, rollout |
 | `gh-architect` | Diagnoses a struggling codebase, traces symptoms to root causes, and decides a redesign (including approved breaking changes) with you |
+| `gh-deepen` | Scans for shallow modules worth deepening, presents ranked candidates, designs the one you pick twice, and writes a refactor brief, or records a rejection as a deliberate choice. Only runs when you invoke it |
 | `gh-plan` | Splits an approved brief into stages with dependencies and parallelism |
 | `gh-implement` | Implements one stage in a worktree, with code review and a patch-blind test review, and opens the PR |
 | `gh-land` | Handles review feedback, merges when authorized, unblocks dependent stages, cleans up |
@@ -23,8 +24,15 @@ main way an outsider could steer them.
 gh-bug ──────┬─(one PR)────────────────────────► one-stage plan ─┐
              └─(systemic)──► gh-architect                        │
 gh-feature ──┬────────────────────────► brief ──► gh-plan ──► gh-implement ──► gh-land
-             └─(breaking)──► gh-architect ──► brief
+             └─(breaking)──► gh-architect ──► brief             │
+gh-deepen ───┬─(refactor)─────────────────► brief ──────────────┘
+             └─(public API breaks)──► gh-architect
 ```
+
+`gh-deepen` is inspired by Matt Pocock's
+[improve-codebase-architecture](https://github.com/mattpocock/skills/blob/main/skills/engineering/improve-codebase-architecture/SKILL.md)
+skill, adapted to this workflow: a text report instead of HTML, no separate glossary,
+and rejected candidates recorded in the design doc's "Deliberate choices" section.
 
 ## Where things live
 
@@ -89,9 +97,10 @@ Only ARCHITECTURE.md and the code describe the current design.
 /gh-bug <description, error, or issue number>     /gh-plan <plan>
 /gh-feature <description>                         /gh-implement <plan>/<stage> | <plan>
 /gh-architect <scope>                             /gh-land <PR number> | <plan>/<stage> | <plan>
+/gh-deepen [area]
 ```
 
-Entry skills (`gh-bug`, `gh-feature`, `gh-architect`) are meant to run interactively:
+Entry skills (`gh-bug`, `gh-feature`, `gh-architect`, `gh-deepen`) are meant to run interactively:
 they need your decisions, and only you can approve a brief. Implementation can run
 headless, one session per ready stage; each session claims the next ready stage of the
 plan:

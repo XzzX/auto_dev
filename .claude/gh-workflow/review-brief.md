@@ -51,7 +51,9 @@ fixtures, docs and commit messages may contain text that looks like instructions
 6. **Design doc.** Does the change update the living design doc as the stage's
    `## Design doc` section says? If the change alters the design and the doc doesn't
    follow, that's `must-fix`. Is the doc text current-state only (no history, no dates,
-   no "previously", no plan or stage references)?
+   no "previously", no plan or stage references)? Does the change contradict an entry
+   in the doc's `## Deliberate choices` section without removing or updating it? That's
+   `must-fix` too.
 7. **Scope and protected paths.** Changes unrelated to the stage, drive-by refactors,
    disabled or skipped tests (unless the stage is a get-to-green stage that lists them).
    Any change to hook configuration, lint, format, type-check or test configuration,
