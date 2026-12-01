@@ -429,6 +429,14 @@ silently; a test for a rule that stopped being true fails.
 
 Never promote a reproducer into the suite just because it fails.
 
+Finding every instance of a bug is **discovery**, and it takes a third artifact, the
+**instance probe**: a throwaway script that runs each entry point the rule applies to
+and reports which ones break it (for the `~` example: every path argument, with `HOME`
+set to a temporary directory). Probes are how you learn how far the bug reaches and,
+after the fix, confirm that every instance is fixed. Like the reproducer, a probe is
+evidence: it lives in the stage file, not in the suite, unless the rule can't be
+enforced in one place (see "Test the one place" below).
+
 ### What a good test does
 
 1. **Protects a rule, stated in one sentence.** "Every user-supplied path has `~`
@@ -438,9 +446,12 @@ Never promote a reproducer into the suite just because it fails.
    call, observed through effects they'd see (return values, files written, errors
    raised). Test an internal helper only when the rule can't be observed from outside,
    and say why in the test.
-3. **Covers every input the rule spans**, parametrized. Use the "same flaw elsewhere"
-   search to find all of them: every argument, entry point, or backend the rule applies
-   to. A test over one input leaves the others unguarded, and misses the next one added.
+3. **Covers every input the rule spans**, parametrized, when the rule can't be enforced
+   in one place. Use the "same flaw elsewhere" search to find all of them: every
+   argument, entry point, or backend the rule applies to. A test over one input leaves
+   the others unguarded. When the rule *is* enforced in one place, the test covers that
+   place instead (see "Test the one place"), and the search results go into the
+   instance probe.
 4. **Fails for plausible variants of the bug**, not only for the pre-fix code. Check it:
    break the rule in a different way or place (drop the fix for a different input, add a
    different off-by-one), confirm the test fails, revert. Where the project has mutation
@@ -482,6 +493,30 @@ next input someone adds will have the same bug. The one place, plus reviewers ch
 that new inputs go through it, is usually enough. When the rule can't be enforced in one
 place, say why in the Test plan.
 
+#### Test the one place
+
+When a rule is enforced in one place, the regression test targets that place's
+**contract**, through its own API: what goes in, what comes out, and the behaviors that
+are the project's own (a `str` and a `Path` give the same result; other paths are left
+alone; the input is not mutated). This is not tautological even when the place is a thin
+wrapper, because it is where any later change to the rule lands (say, also expanding
+`$VAR`), and the test pins it. Parametrize over the contract's cases, not over its
+callers.
+
+Tests per caller ("each entry point calls the helper") only show that a call was made.
+They don't catch a new input that never calls it, and they pin the wrong thing: when the
+contract changes, they have to change too. So don't commit them. Instead:
+
+- run the instance probe during triage and again after the fix, to confirm every
+  instance goes through the place;
+- keep a per-caller test only for an entry point with logic of its own that the
+  contract test can't see (for example `resolve_cache_directory`, which chooses between
+  the home directory, the data storage and an absolute path);
+- rely on review (and a type or lint rule where one exists) for new inputs.
+
+If the rule can't be enforced in one place, per-input tests are the only protection and
+stay, as described under "What a good test does".
+
 #### Completeness tests: only when they pay
 
 A **completeness test** finds the inputs a rule applies to from the code itself
@@ -514,7 +549,8 @@ Don't add a test when one of these holds, and say which:
 - **E3. No behavior to protect.** Typos in docs, comments or log text, pure renames,
   formatting, a config value change with no rule attached.
 - **E4. Any test would be tautological.** The only possible test restates the
-  implementation, or checks that a library works as documented.
+  implementation, or checks that a library works as documented. A contract test of the
+  single place a rule is enforced doesn't qualify (see "Test the one place").
 - **E5. The cost exceeds the risk.** The only meaningful test would be slow, flaky, or
   need mocks so heavy they assume the answer, and the rule isn't critical. Needs the
   strongest justification, and a follow-up entry for the missing test layer (e.g. a
@@ -554,11 +590,12 @@ A test written by the agent that wrote the fix shares the fix's blind spots. So:
 
 ### In stage files
 
-Stage files state the test requirements as rules: "the rule R is protected at the
-public API for inputs A, B, C", not "tests covering X exist". The `## Test plan` section
-(see `templates.md`) names the rules, their inputs, how each rule is enforced in one
-place (or why it can't be), the existing tests to extend, any test written during
-triage, and any exemption.
+Stage files state the test requirements as rules: "the rule R is protected by the
+contract of `place()`", or, where there is no single place, "at the public API for inputs
+A, B, C", not "tests covering X exist". The `## Test plan` section (see `templates.md`)
+names the rules, how each rule is enforced in one place (or why it can't be), the tests
+that protect it, the instance probe and its results, the existing tests to extend, and
+any exemption.
 
 ## Branches and worktrees
 

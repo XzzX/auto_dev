@@ -149,8 +149,8 @@ Fill in the plan and stage templates in `<gh-workflow>/templates.md`. Stage file
 at minimum: context, goal, non-goals, acceptance criteria that can be checked by running
 something or reading the diff, files likely touched, interfaces provided and consumed,
 breaking changes, design doc changes, test plan, risks, and the Dependencies section.
-Carry over the parts of the brief each stage needs (target interfaces, the triage test
-and reproducer from a bug brief); don't make agents reconstruct them, and don't make
+Carry over the parts of the brief each stage needs (target interfaces, the triage test,
+reproducer and instance probe from a bug brief); don't make agents reconstruct them, and don't make
 them read the whole brief to understand their stage.
 
 Write acceptance criteria as observable outcomes ("`GET /items` returns 429 after 100
@@ -166,7 +166,7 @@ remain for rule R" as an acceptance criterion. That way the test is designed onc
 the rule, not reinvented per stage. The same stage introduces the one place the rule is
 enforced (see "Prevent by construction" in the conventions), and the completeness test
 if the rule qualifies for one, so later stages route their inputs through it instead of
-fixing each one their own way. Carry a triage test from a bug brief over verbatim.
+fixing each one their own way. Carry a triage test and the instance probe from a bug brief over verbatim.
 
 Code comments and marks must not mention plan slugs or stage numbers: the plan is
 deleted when it's done, and the code outlives it.

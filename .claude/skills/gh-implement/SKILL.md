@@ -166,13 +166,16 @@ cd <worktree> && env -u GH_TOKEN -u GITHUB_TOKEN -u GH_ENTERPRISE_TOKEN \
   changes the design and the section says "None.", that's a deviation: record it and
   update the doc anyway.
 - **Tests follow the Test policy** in the conventions and the stage's Test plan:
-  - Protect the rules the Test plan names, at the public API, over every listed input.
+  - Protect the rules the Test plan names: the contract of the one place that enforces
+    them, or, where the plan names none, the public API over every listed input.
+    Don't add a test per caller of that place (see "Test the one place" in the
+    conventions); run the stage's **instance probe** after the change and confirm no
+    instance still breaks the rule, but don't commit it.
   - Extend the existing tests it names before adding new ones. "No new test; extended
     `test_x`" is a good outcome.
   - If the stage carries a **triage test**, use it as given. You may adapt it to the
-    code as it now is (a renamed fixture, an import path), but don't narrow it: no
-    dropped inputs, no switch from the public API to an internal helper, no weaker
-    assertion. If it seems wrong, ask.
+    code as it now is (a renamed fixture, an import path, where the place ended up), but
+    don't narrow it: no dropped cases, no weaker assertion. If it seems wrong, ask.
   - If the Test plan is thin (no rule, or a rule without inputs), work out the rule
     yourself before writing tests, and record it as a `deviation`.
   - Implement the **Enforcement** line: route every input through the one function or

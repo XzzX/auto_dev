@@ -56,12 +56,13 @@ performance or security requirements, deadlines.>
 - [ ] <Observable, checkable outcome of the whole effort>
 
 ## Rules to protect
-<The rules the change must establish or restore, each in one sentence, with every input
-it spans, where the rule is enforced in one place, and the existing tests that should
-cover it (see Test policy in the conventions). gh-plan turns these into the stages'
-test plans.>
+<The rules the change must establish or restore, each in one sentence, with the inputs
+it spans (these go into the instance probe), where the rule is enforced in one place,
+and the existing tests that should cover it (see Test policy in the conventions).
+gh-plan turns these into the stages' test plans.>
 - <Rule>: inputs <A, B, C>; enforced by <`one_function()` | type | lint rule | can't
-  be, because …>; existing tests: <`test_x` (misses B, C) | none>
+  be, because …>; protected by <contract test of that place | per-input tests, because
+  there is no single place>; existing tests: <`test_x` (misses B, C) | none>
 
 ## Breaking-change register
 | # | What breaks | Who is affected | Strategy | Notes |
@@ -185,8 +186,9 @@ needs. Assume the reader has never seen the discussion that produced this plan.>
 Follow the Test policy in the conventions.
 
 **Rules to protect:**
-- <Rule, in one sentence>: inputs <A, B, C>, observed through <public API entry point
-  and the effect checked>
+- <Rule, in one sentence>: protected by <the contract of `place()`, cases A, B, C |
+  (no single place) inputs A, B, C observed through <public API entry point and the
+  effect checked>>
 
 **Enforcement:** <where the rule is enforced in one place (function, type, schema, lint
 rule) | can't be enforced in one place, because …>; completeness test: <yes, because
@@ -199,6 +201,10 @@ and misses <what>; extend it | none found, add to `<file>`, section `<section>`>
 new test or as a diff to an existing one; use it as given | none>
 
 **Reproducer:** <for bugs, the reproducer script, verbatim, and how to run it | none>
+
+**Instance probe:** <for bugs, the script that runs every entry point the rule applies
+to, verbatim, with its result on the default branch; the implementer runs it after the
+fix and doesn't commit it | none>
 
 **Variant check:** <a plausible different way to break the rule that the tests must
 also catch, e.g. "drop `~` expansion for `storage_path` only">

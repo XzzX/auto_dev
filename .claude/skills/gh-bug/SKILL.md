@@ -127,8 +127,11 @@ Search for every place the rule applies: other arguments, entry points, backends
 copies of the same pattern. Use Grep, or dispatch Explore subagents for a large
 codebase. For each place, record whether it breaks the rule too (check it with a
 variant of the reproducer), already follows it, or is uncertain (e.g. it delegates to a
-library you haven't checked). This list does two jobs: it finds the other instances of
-the bug, and it defines the inputs the regression test must cover.
+library you haven't checked). Write the check as an **instance probe** (see "Reproducer
+vs. regression test" in the conventions): one script outside the repository that runs
+every entry point and reports which break the rule. This list does two jobs: it finds
+the other instances of the bug, and it defines what the fix must reach. The probe is
+discovery; whether its cases also become tests is decided in step 6.
 
 Don't skip this step because the original bug looks isolated. Narrow fixes with narrow
 tests make a PR look finished while the same bug survives next door.
@@ -151,14 +154,22 @@ implementer will use it as given.
 2. **Extend that test if it exists**: add the missing inputs, strengthen the assertion,
    move it to the public API. Add a new test only when nothing suitable exists, in the
    file and section where that behavior is tested.
-3. **Test through the public API, over every input from step 5**, parametrized. Observe
-   the effects a user would see. For the `~` example: set `HOME` to a temporary
-   directory, run something trivial through each entry point that takes a path, and
-   assert the files land under the fake home and no literal `~` directory appears.
-4. **Run it on the default branch**, with credentials hidden. It must fail for every
-   input that breaks the rule, and pass for every input that already follows it. If it
-   passes for an input you recorded as broken, the test or your analysis is wrong; find
-   out which.
+3. **Choose what the test targets**, following "Test the one place" in the conventions.
+   - If the rule can be enforced in one place, the test is the **contract test** of that
+     place, through its own API, parametrized over the contract's cases. Add a
+     per-caller test only for an entry point with logic of its own. The probe from
+     step 5 is not a test; it goes into the stage as evidence.
+   - If it can't, test through the public API over every input from step 5,
+     parametrized, observing the effects a user would see. For the `~` example without
+     a single helper: set `HOME` to a temporary directory, run something trivial
+     through each entry point that takes a path, and assert the files land under the
+     fake home and no literal `~` directory appears.
+4. **Run it on the default branch**, with credentials hidden. The test must fail for the
+   bug and pass for behavior that is already correct; for a contract test of a place
+   that doesn't exist yet, that means it fails to import or run, which is fine, but say
+   so. Run the probe too: it must fail for every instance you recorded as broken and
+   pass for the others. If it disagrees with your analysis, the probe or the analysis is
+   wrong; find out which.
 5. **Decide on a completeness test.** Write one only if it meets the criteria in
    "Completeness tests: only when they pay" in the conventions; most rules don't. If you
    write one, it should pass on the default branch, and fail when you add a dummy input
@@ -213,7 +224,7 @@ Then the plan and its one stage, from the templates:
 - `stages/01/stage.md`, with the Test plan from steps 5 and 6: the rule and its inputs,
   where it's enforced in one place, the existing test that should have caught it and
   why it didn't, the triage test verbatim (and the completeness test, if you wrote one),
-  the reproducer verbatim, and the variant check. Every place that breaks the rule is
+  the reproducer and the instance probe verbatim, and the variant check. Every place that breaks the rule is
   fixed in this stage if it's the same fix; otherwise it gets an entry in
   `<state>/followups.md`, and the triage test marks that input as an expected failure
   whose reason names the rule. Breaking changes: "None.";
@@ -232,7 +243,7 @@ Write `<state>/plans/<slug>/brief.md` from the brief template with `Type: bug`. 
 observed vs. expected behavior. Evidence: reproducer, bisect result, and every place the
 rule applies with its status. Baseline health: exactly what fails, if anything. Rules to
 protect: the rule, its inputs, the existing test that should have caught it, and the
-triage test and reproducer verbatim. Decision: the fix approach and the alternatives you
+triage test, reproducer and instance probe verbatim. Decision: the fix approach and the alternatives you
 considered. Include every breaking change the fix needs in the register, with a
 migration strategy (see the conventions).
 
@@ -245,8 +256,8 @@ with the date. In autonomous mode, leave it `proposed`. The next step is
 Don't write a fix plan. Write the evidence into `<state>/plans/<slug>/brief.md` as a
 draft with `Status: proposed` and `Type: architecture`: Problem and Evidence (the root
 cause as you understand it, the rule and every place it applies, the bisect result, why
-a local fix would be insufficient), Rules to protect (with the triage test and
-reproducer verbatim), and in Decision only "To be decided with gh-architect." That way
+a local fix would be insufficient), Rules to protect (with the triage test,
+reproducer and instance probe verbatim), and in Decision only "To be decided with gh-architect." That way
 the evidence survives this session. In interactive mode, suggest running
 `gh-architect <slug>` now; in autonomous mode, name it in your report.
 
