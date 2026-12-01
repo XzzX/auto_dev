@@ -124,14 +124,23 @@ calls `expanduser`". The rule is what the fix has to restore everywhere, and wha
 regression test protects.
 
 Search for every place the rule applies: other arguments, entry points, backends, or
-copies of the same pattern. Use Grep, or dispatch Explore subagents for a large
-codebase. For each place, record whether it breaks the rule too (check it with a
+copies of the same pattern. **Scope the search by the rule, not by where the symptom
+appeared**: search the whole repository for the pattern (every parameter, call or field
+that handles the kind of value the rule is about), including public APIs far from the
+bug such as constructors, `save`/`load` and settings, and the other packages. A rule
+about user-supplied paths covers a node port, a `save()` argument and a GUI
+constructor alike. Use Grep, or dispatch Explore subagents for a large codebase. For each place, record whether it breaks the rule too (check it with a
 variant of the reproducer), already follows it, or is uncertain (e.g. it delegates to a
 library you haven't checked). Write the check as an **instance probe** (see "Reproducer
 vs. regression test" in the conventions): one script outside the repository that runs
 every entry point and reports which break the rule. This list does two jobs: it finds
 the other instances of the bug, and it defines what the fix must reach. The probe is
 discovery; whether its cases also become tests is decided in step 6.
+
+Record the search itself in the brief's Evidence, so the user can see what was not
+looked at: the patterns you searched for, where (which packages and directories), and
+anything you left out and why. "Out of scope" needs a reason a reviewer can check, never
+"it's a different module".
 
 Don't skip this step because the original bug looks isolated. Narrow fixes with narrow
 tests make a PR look finished while the same bug survives next door.

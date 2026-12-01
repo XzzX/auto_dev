@@ -28,7 +28,8 @@ behavior. For a feature: the user need. For architecture: the root causes.>
 
 ## Evidence
 <What the problem statement rests on: reproducer, bisect result, error output, hotspot
-data, measurements. Short excerpts, not whole logs.>
+data, measurements. Short excerpts, not whole logs. For a bug, also how far you
+searched for other instances: patterns, scope, and what was excluded and why.>
 
 ## Baseline health
 <Default-branch CI, tests, and hooks: green, or exactly what fails. If red, gh-plan
