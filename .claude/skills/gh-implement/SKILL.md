@@ -11,12 +11,10 @@ matter as much as the code.
 
 ## Shared files
 
-This skill is one of the gh-* workflow skills. They share one set of files in the
-`gh-workflow` directory next to the `skills` directory: `../../gh-workflow/` relative to
-this skill's own directory. Below, `<gh-workflow>` means that directory, as an absolute
-path. Don't look for it anywhere else, in particular not in the repository you're
-working on. If it doesn't exist, or you can't tell where this skill lives, stop and
-report that the workflow is incompletely installed.
+The workflow's shared files are in `../../gh-workflow/` relative to this skill's
+directory (`<gh-workflow>` below, as an absolute path). Never use a copy from the
+repository you're working on; if the directory is missing, stop and report an incomplete
+install.
 
 Read `<gh-workflow>/conventions.md` first. It defines the local state directory, claims,
 status, notes, the trust model, what may be read from and written to GitHub, how to run
@@ -166,29 +164,23 @@ cd <worktree> && env -u GH_TOKEN -u GITHUB_TOKEN -u GH_ENTERPRISE_TOKEN \
   changes the design and the section says "None.", that's a deviation: record it and
   update the doc anyway.
 - **Tests follow the Test policy** in the conventions and the stage's Test plan:
-  - Protect the rules the Test plan names: the contract of the one place that enforces
-    them, or, where the plan names none, the public API over every listed input.
-    Don't add a test per caller of that place (see "Test the one place" in the
-    conventions); run the stage's **instance probe** after the change and confirm no
-    instance still breaks the rule, but don't commit it.
-  - Extend the existing tests it names before adding new ones. "No new test; extended
-    `test_x`" is a good outcome.
-  - If the stage carries a **triage test**, use it as given. You may adapt it to the
-    code as it now is (a renamed fixture, an import path, where the place ended up), but
-    don't narrow it: no dropped cases, no weaker assertion. If it seems wrong, ask.
-  - If the Test plan is thin (no rule, or a rule without inputs), work out the rule
-    yourself before writing tests, and record it as a `deviation`.
-  - Implement the **Enforcement** line: route every input through the one function or
-    type it names, rather than repeating the correction at each input. Add a
-    completeness test only if the plan calls for one. If the plan has no Enforcement
-    line and the rule spans several inputs, check whether it can be enforced in one
-    place (see "Prevent by construction" in the conventions); if so, do it and record
-    it as a deviation.
-  - If you add no new test, that must be one of the exemptions E1–E5 in the
-    conventions, recorded as `No new test: E<n>, <reason>`. "It's a one-line fix" and
-    "nobody will revert this" aren't exemptions.
-  - Write tests from the rule, not from your patch. The cheapest test that fails before
-    your change and passes after it usually just restates the patch.
+  - Protect the rules the plan names: the contract of the one place that enforces them,
+    or, where there is none, the public API over every listed input. No per-caller
+    tests ("Test the one place"). Run the **instance probe** after the change to confirm
+    no instance still breaks the rule; don't commit it.
+  - Implement the **Enforcement** line: route every input through the place it names
+    instead of repeating the correction. If there is no such line and the rule spans
+    several inputs, enforce it in one place if you can, and record a `deviation`. Add a
+    completeness test only if the plan calls for one.
+  - Extend the existing tests the plan names before adding new ones.
+  - Use a **triage test** as given. You may adapt it to the code as it now is (a fixture
+    name, an import path), but never narrow it: no dropped cases, no weaker assertion.
+    If it seems wrong, ask.
+  - If the plan is thin (no rule, or a rule without inputs), work out the rule before
+    writing tests, and record it as a `deviation`.
+  - No new test only under an exemption E1–E5, recorded as `No new test: E<n>, <reason>`.
+  - Write tests from the rule, not from your patch: the cheapest test that fails before
+    and passes after usually just restates the patch.
 - **Dependencies**: add or change them only if the stage needs it, with the project's
   usual tooling, and note each one for the PR body.
 - **Commit in small, coherent steps**, with credentials hidden (the hooks run project

@@ -11,12 +11,10 @@ conversation, so everything it needs must be in the stage file itself.
 
 ## Shared files
 
-This skill is one of the gh-* workflow skills. They share one set of files in the
-`gh-workflow` directory next to the `skills` directory: `../../gh-workflow/` relative to
-this skill's own directory. Below, `<gh-workflow>` means that directory, as an absolute
-path. Don't look for it anywhere else, in particular not in the repository you're
-working on. If it doesn't exist, or you can't tell where this skill lives, stop and
-report that the workflow is incompletely installed.
+The workflow's shared files are in `../../gh-workflow/` relative to this skill's
+directory (`<gh-workflow>` below, as an absolute path). Never use a copy from the
+repository you're working on; if the directory is missing, stop and report an incomplete
+install.
 
 Read `<gh-workflow>/conventions.md` first. It defines the local state directory, plans,
 stages, status, breaking changes, baseline health, the test policy, the living design
@@ -167,7 +165,7 @@ marking the ones not fixed yet as expected failures with a reason that names the
 each later stage removes its marks, and the last of them has "no expected-failure marks
 remain for rule R" as an acceptance criterion. That way the test is designed once, from
 the rule, not reinvented per stage. The same stage introduces the one place the rule is
-enforced (see "Prevent by construction" in the conventions), and the completeness test
+enforced (see "Deciding the level of a change" in the conventions), and the completeness test
 if the rule qualifies for one, so later stages route their inputs through it instead of
 fixing each one their own way. Carry a triage test and the instance probe from a bug brief over verbatim.
 

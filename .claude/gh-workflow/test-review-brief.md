@@ -36,8 +36,8 @@ tests that place's **contract** (not each caller of it: per-caller tests only sh
 call was made, and are kept only for an entry point with logic of its own); where it
 can't be, covers **every input the rule spans**, parametrized; fails for **plausible variants** of the bug, not only for the pre-fix
 code; tests the project's code rather than its libraries; uses real effects rather than
-mocks that assume the answer where the rule is about the filesystem, concurrency,
-executors, or saved data; and **extends an existing test** where one should have caught
+mocks that assume the answer where the rule is about the filesystem, processes,
+concurrency, the environment or saved data; and **extends an existing test** where one should have caught
 the bug, rather than adding a one-off. "No new test; extended `test_x`" is a valid
 outcome. A **completeness test** (one that discovers a rule's inputs from the code) is
 only worth its cost when inputs of that kind are added often, a miss would be serious,
@@ -86,7 +86,7 @@ E2, E4).
    `must-fix`.
 10. **Realism.** For rules about the filesystem, environment, processes, concurrency, or
     stored data: does the test exercise the real effect (temporary directories, a fake
-    `HOME`, a real local process), or mock it in a way that assumes the answer?
+    environment, a real local process), or mock it in a way that assumes the answer?
 11. **Leftovers.** Expected-failure marks or comments that mention plan slugs or stage
     numbers: the plan is deleted, the tests stay. Marks should name the rule instead.
 

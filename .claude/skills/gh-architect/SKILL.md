@@ -13,12 +13,10 @@ the user, and records the decision as a brief that gh-plan can execute.
 
 ## Shared files
 
-This skill is one of the gh-* workflow skills. They share one set of files in the
-`gh-workflow` directory next to the `skills` directory: `../../gh-workflow/` relative to
-this skill's own directory. Below, `<gh-workflow>` means that directory, as an absolute
-path. Don't look for it anywhere else, in particular not in the repository you're
-working on. If it doesn't exist, or you can't tell where this skill lives, stop and
-report that the workflow is incompletely installed.
+The workflow's shared files are in `../../gh-workflow/` relative to this skill's
+directory (`<gh-workflow>` below, as an absolute path). Never use a copy from the
+repository you're working on; if the directory is missing, stop and report an incomplete
+install.
 
 Read `<gh-workflow>/conventions.md` first, especially the living design doc, Breaking
 changes, Baseline health and Running project code. The brief template is in

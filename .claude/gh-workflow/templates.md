@@ -286,7 +286,7 @@ to, verbatim, with its result on the default branch; the implementer runs it aft
 fix and doesn't commit it | none>
 
 **Variant check:** <a plausible different way to break the rule that the tests must
-also catch, e.g. "drop `~` expansion for `storage_path` only">
+also catch, e.g. "the fix applied to every input but one">
 
 **No new test:** <`E<n>`, one-sentence reason, naming the existing test (E1) or the
 type, schema or lint rule (E2) | n/a>

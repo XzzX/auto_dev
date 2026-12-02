@@ -23,13 +23,10 @@ gh-deepen ───┬─(refactor)───────────────
   to build and end with an approved **brief**, or for a small bug, a one-stage plan.
   `gh-deepen` is the proactive one: it looks for design improvements before anything
   hurts, and runs only when the user invokes it.
-- **gh-hunt** is the deep search for bugs. gh-bug establishes one bug and the rule it
-  breaks, searches the repository by that rule and probes what it finds; that surfaces
-  most related bugs. When the search overflows, gh-hunt lists every route and candidate
-  blind, with subagents per area, proves each with a reproducer, and groups the confirmed
-  bugs by rule and fix location into an **inventory**. It writes no brief or plan: each group the user picks goes through
-  gh-bug (`gh-bug <hunt>/<group>`), which chooses the level of the fix, writes the
-  regression test and the plan. It runs only when the user invokes it.
+- **gh-hunt** is the deep search, for when gh-bug's search by the rule overflows. It
+  proves every candidate with a reproducer and groups the confirmed bugs into an
+  **inventory**, never a plan: each group goes through gh-bug (`gh-bug <hunt>/<group>`).
+  It runs only when the user invokes it.
 - **gh-plan** turns an approved brief into a plan of stages.
 - **gh-implement** implements one stage and opens its PR.
 - **gh-land** handles review, merging, unblocking, and cleanup.
@@ -146,7 +143,7 @@ the clone is deleted, the state is gone; the PRs remain.
   `<state>/plans/`. A `<hunt>` is a slug of the same form, and must not exist yet under
   `<state>/hunts/`.
 - A hunt's group is `g1`, `g2`, …, referred to as `<hunt>/<group>`, e.g.
-  `copy-equivalence/g2`; its entries are `E1`, `E2`, ….
+  `null-handling/g2`; its entries are `E1`, `E2`, ….
 - `<NN>` is the stage number, two digits, `01`, `02`, ….
 - A stage is referred to as `<plan>/<NN>`, e.g. `rate-limit/02`.
 - A run id identifies one agent run: `<skill>-<UTC time>-<random>`, e.g.
@@ -405,19 +402,19 @@ whichever skill meets it.
    every instance the search found; for a feature, the behavior added where it's used,
    following existing patterns.
 2. **One place**: a function, method or module owns the rule or the behavior, and every
-   input or caller goes through it. For a rule about values that must be stored or
-   hashed exactly as given, the one place applies where the value is used, not where it
+   input or caller goes through it. If the original value must be kept (stored,
+   hashed, shown back), the one place applies where the value is used, not where it
    enters.
 3. **By construction**: a validated type or field (only if the project already uses
    them), a schema, the type checker, or a lint rule, so that getting it wrong fails at
-   assignment or in the build.
+   assignment or in the build. Never add a framework for one rule.
 4. **Restructure**: responsibilities move or an abstraction changes, because 2 and 3
    would only work by bending the design. That is a design decision with its own options
    and migration, and it belongs to gh-architect. (gh-deepen makes that decision itself
    for one module whose interface is used only inside the repository; see that skill.)
 
-See "Prevent by construction" in the Test policy for why levels 2 and 3 are preferred
-when a rule spans several inputs.
+Levels 2 and 3 are preferred when a rule spans several inputs: a correction repeated at
+each input leaves the rule to discipline, and the next input added has the same bug.
 
 ### Weighing the options
 
@@ -445,8 +442,7 @@ is 2.
 
 - **Level 1** only when the places are few, new ones of that kind are rarely added, and
   a miss would be visible and mild (the same criteria as for completeness tests).
-- **Level 3** when the project already has the mechanism. Never add a framework for one
-  rule.
+- **Level 3** when the project already has the mechanism.
 - **Level 4** when 2 and 3 would only work by bending the design. Then the entry skill
   stops deciding and hands over to gh-architect with a draft brief (`Status: proposed`,
   `Type: architecture`, Decision "To be decided with gh-architect.").
@@ -517,171 +513,120 @@ checks.
 
 ## Test policy
 
-Every skill that writes, plans, or reviews tests follows this policy. It exists because
-"write a failing test, then make it pass" is easy to follow literally: the cheapest
-failing test mirrors the patch, so each fix adds a small test shaped like that fix. The
-test count goes up while the suite gets no better at catching bugs.
-
-Tests are also the durable record of the project's rules. A design doc can go stale
-silently; a test for a rule that stopped being true fails.
+Every skill that writes, plans or reviews tests follows this policy. "Write a failing
+test, then make it pass" is easy to follow literally: the cheapest failing test mirrors
+the patch, so the test count rises while the suite catches no more bugs. Tests are also
+the durable record of the project's rules: a design doc goes stale silently, a test for
+a rule that stopped being true fails.
 
 ### Reproducer vs. regression test
 
-- A **reproducer** proves a bug exists. It should be minimal, and it can be a throwaway
-  script. It's evidence, not part of the suite.
-- A **regression test** protects a **rule** so the whole class of bug can't come back.
-  It's written from the rule, not from the reproducer or the patch.
+Three artifacts, each with its own job:
 
-Never promote a reproducer into the suite just because it fails.
-
-Finding every instance of a bug is **discovery**, and it takes a third artifact, the
-**instance probe**: a throwaway script that runs each entry point the rule applies to
-and reports which ones break it (for the `~` example: every path argument, with `HOME`
-set to a temporary directory). Probes are how you learn how far the bug reaches and,
-after the fix, confirm that every instance is fixed. Like the reproducer, a probe is
-evidence: it lives in the stage file, not in the suite, unless the rule can't be
-enforced in one place (see "Test the one place" below).
+- A **reproducer** proves a bug exists: minimal, throwaway, evidence. Never promote one
+  into the suite just because it fails.
+- An **instance probe** finds how far the bug reaches: a throwaway script that runs every
+  entry point the rule applies to and reports which break it. It runs during triage and
+  again after the fix. It is evidence too, kept in the stage file, not the suite.
+- A **regression test** protects a **rule**, so the whole class of bug can't come back.
+  It is written from the rule, not from the reproducer or the patch.
 
 ### What a good test does
 
-1. **Protects a rule, stated in one sentence.** "Every user-supplied path has `~`
-   expanded", not "`resolve_cache_directory('~/x')` returns `$HOME/x`". If you can't
-   state the rule, you don't know what the test is for.
-2. **Tests through the public API**: the entry points users or other modules actually
-   call, observed through effects they'd see (return values, files written, errors
-   raised). Test an internal helper only when the rule can't be observed from outside,
-   and say why in the test.
-3. **Covers every input the rule spans**, parametrized, when the rule can't be enforced
-   in one place. Use the instance search (gh-bug's search by the rule, or a hunt's
-   inventory) to find them: every argument, entry point, or backend the rule applies to. A test over one input leaves
-   the others unguarded. When the rule *is* enforced in one place, the test covers that
-   place instead (see "Test the one place"), and the search results go into the
-   instance probe.
+1. **Protects a rule, stated in one sentence** in terms a user would recognize: "every
+   export contains every row the query returns", not "`write_csv()` handles `None`". If
+   you can't state the rule, you don't know what the test is for.
+2. **Tests through the public API**, observing effects users would see (return values,
+   files written, errors raised). Test an internal helper only when the rule can't be
+   observed from outside, and say why in the test.
+3. **Targets the one place the rule is enforced**, if there is one (see "Test the one
+   place"); otherwise **covers every input the rule spans**, parametrized, as found by
+   the instance search (gh-bug's search by the rule, or a hunt's inventory).
 4. **Fails for plausible variants of the bug**, not only for the pre-fix code. Check it:
-   break the rule in a different way or place (drop the fix for a different input, add a
-   different off-by-one), confirm the test fails, revert. Where the project has mutation
-   testing configured (e.g. mutmut, Stryker, cargo-mutants), run it on the changed code:
-   a new test should kill at least one mutant that no existing test kills.
-5. **Tests the project's code, not its libraries.** A test that only confirms
-   `pathlib` or the framework works as documented adds nothing.
-6. **Prefers invariants and corpora over single examples.** Where a rule holds over a
-   space of inputs (round trips, serialization, hashing, parsers), use property-based
-   tests (e.g. hypothesis, fast-check) or add a case to an existing corpus, rather than
-   writing a new example-based test function.
+   break the rule a different way (drop the fix for another input, a different
+   off-by-one), confirm the test fails, revert. Where mutation testing is configured
+   (e.g. mutmut, Stryker, cargo-mutants), a new test should kill a mutant that no
+   existing test kills.
+5. **Tests the project's code, not its libraries.**
+6. **Prefers invariants and corpora over single examples** where a rule holds over a
+   space of inputs (round trips, parsers, serialization): a property-based test (e.g.
+   hypothesis, fast-check) or a new case in an existing corpus.
 7. **Lives where the rule lives**: in the test file and section for that behavior, not
    in a new section created for one test.
+8. **Exercises the real thing** where serious bugs live and unit tests don't look:
+   concurrency, processes, the filesystem, the environment, network boundaries, saved
+   data from older versions. Use temporary directories, a fake environment, a local
+   service or a slow/nightly marker, not mocks that assume the answer.
 
 ### Extend before you add
 
 Before writing a new test, find the existing test that should have caught the bug (or
-that covers the behavior being changed) and say why it didn't: missing input, wrong
-level, wrong assertion, no test at all. If such a test exists, extend it: add the
-missing inputs, strengthen the assertion, move it to the public API. **"No new test;
-extended `test_x`" is an acceptable outcome, and often the best one.** Report the answer
-either way; for bugs it shows where the suite has gaps.
+covers the behavior being changed) and say why it didn't: missing input, wrong level,
+wrong assertion, or no test at all. If it exists, extend it. **"No new test; extended
+`test_x`" is an acceptable outcome, and often the best one.** Report the answer either
+way; for bugs it shows where the suite has gaps.
 
-### Prevent by construction
+### Test the one place
 
-When a rule spans several inputs, first ask whether it can be enforced in **one
-place**, so that it holds for every input, including ones added later:
+When a rule is enforced in one place (level 2 or 3 in "Deciding the level of a
+change"), the regression test targets that place's **contract** through its own API,
+parametrized over the contract's cases: what goes in, what comes out, and the behaviors
+that are the project's own (equivalent input forms give the same result, inputs the
+rule doesn't cover pass through unchanged, the input isn't mutated). This isn't
+tautological even for a thin wrapper: any later change to the rule lands there, and the
+test pins it.
 
-- **One function** every input goes through (`expand_user_path()`, `parse_timeout()`).
-  Where values must be stored or hashed exactly as the user gave them, apply it where
-  the value is used rather than where it enters, but still through that one function.
-- **A type or validated field** that applies the rule when a value is assigned, if the
-  project already uses validated models (pydantic, attrs). Don't add such a framework
-  just for one rule.
-- **A schema, the type checker, or a lint rule**, where those can express the rule.
+Don't commit per-caller tests ("each entry point calls the helper"). They only show a
+call was made, miss a new input that never calls it, and must change whenever the
+contract does. Instead, run the instance probe before and after the fix; keep a
+per-caller test only for an entry point with logic of its own that the contract test
+can't see; and rely on review (and a type or lint rule where one exists) for new inputs.
 
-A fix that repeats the same correction at each input leaves the rule to discipline: the
-next input someone adds will have the same bug. The one place, plus reviewers checking
-that new inputs go through it, is usually enough. When the rule can't be enforced in one
-place, say why in the Test plan. Which of these applies is chosen with the user, on the
-scale in "Deciding the level of a change".
-
-#### Test the one place
-
-When a rule is enforced in one place, the regression test targets that place's
-**contract**, through its own API: what goes in, what comes out, and the behaviors that
-are the project's own (a `str` and a `Path` give the same result; other paths are left
-alone; the input is not mutated). This is not tautological even when the place is a thin
-wrapper, because it is where any later change to the rule lands (say, also expanding
-`$VAR`), and the test pins it. Parametrize over the contract's cases, not over its
-callers.
-
-Tests per caller ("each entry point calls the helper") only show that a call was made.
-They don't catch a new input that never calls it, and they pin the wrong thing: when the
-contract changes, they have to change too. So don't commit them. Instead:
-
-- run the instance probe during triage and again after the fix, to confirm every
-  instance goes through the place;
-- keep a per-caller test only for an entry point with logic of its own that the
-  contract test can't see (for example `resolve_cache_directory`, which chooses between
-  the home directory, the data storage and an absolute path);
-- rely on review (and a type or lint rule where one exists) for new inputs.
-
-If the rule can't be enforced in one place, per-input tests are the only protection and
-stay, as described under "What a good test does".
+If the rule can't be enforced in one place, say why in the Test plan; per-input tests
+are then the only protection.
 
 #### Completeness tests: only when they pay
 
-A **completeness test** finds the inputs a rule applies to from the code itself
-(parameters matched by name or annotation, config keys, registered backends), compares
-them with the inputs the behavioral tests cover plus a list of exemptions with reasons,
-and fails on anything new. It's a test about the tests, and it costs: a second list to
-keep in sync, coupling to how the code exposes its inputs, and, when discovery relies on
-naming, false confidence, since an input named differently slips through. Add one only
-if at least one of these holds:
+A **completeness test** discovers the inputs a rule applies to from the code
+(parameters by name or annotation, config keys, registered backends), compares them with
+the inputs the tests cover plus listed exemptions, and fails on anything new. It costs a
+second list to keep in sync and coupling to how inputs are exposed, and it gives false
+confidence when discovery relies on naming. Add one only if at least one holds:
 
-- **Inputs of that kind are added often**, so forgetting the rule is a recurring risk.
-- **A miss is serious**: a security hole, data loss, or silently wrong results, rather
-  than an error or an oddity the user notices quickly.
-- **Discovery is reliable and cheap**: inputs are declared through typed fields, a
-  schema, or a registry the test can read, not guessed from names.
+- inputs of that kind are **added often**;
+- a miss is **serious**: a security hole, data loss, or silently wrong results;
+- discovery is **reliable and cheap**: typed fields, a schema, or a registry.
 
-Otherwise, don't. Record the decision on the Test plan's Enforcement line either way:
-"completeness test: no; path inputs are rarely added, a miss is visible and mild, and
-review checks that new inputs use `expand_user_path()`".
+Record the decision on the Test plan's Enforcement line either way, e.g. "completeness
+test: no; inputs of this kind are rarely added, a miss is visible, and review checks
+that new ones go through `normalize()`".
 
 ### When not to add a test
 
 Don't add a test when one of these holds, and say which:
 
-- **E1. The rule is already protected.** An existing test covers this rule and these
-  inputs, and fails for the bug or the change. (If it misses inputs, extend it; that's
-  not a new test.)
-- **E2. The rule is enforced by construction.** The type checker, compiler, a schema, or
-  a lint rule already makes the violation impossible or fails the build.
-- **E3. No behavior to protect.** Typos in docs, comments or log text, pure renames,
-  formatting, a config value change with no rule attached.
-- **E4. Any test would be tautological.** The only possible test restates the
-  implementation, or checks that a library works as documented. A contract test of the
-  single place a rule is enforced doesn't qualify (see "Test the one place").
-- **E5. The cost exceeds the risk.** The only meaningful test would be slow, flaky, or
-  need mocks so heavy they assume the answer, and the rule isn't critical. Needs the
-  strongest justification, and a follow-up entry for the missing test layer (e.g. a
-  slow or nightly-marked test).
+- **E1. The rule is already protected**: an existing test covers this rule and these
+  inputs, and fails for the bug. (If it misses inputs, extend it.)
+- **E2. The rule is enforced by construction**: the type checker, compiler, a schema or
+  a lint rule already makes the violation fail the build.
+- **E3. No behavior to protect**: typos in docs, comments or log text, pure renames,
+  formatting, a config value with no rule attached.
+- **E4. Any test would be tautological**: it could only restate the implementation or
+  check that a library works as documented. (A contract test of the one place doesn't
+  count as tautological.)
+- **E5. The cost exceeds the risk**: the only meaningful test would be slow, flaky or
+  need mocks that assume the answer, and the rule isn't critical. Needs the strongest
+  justification, and a follow-up entry for the missing test layer.
 
-These are **not** reasons: "it's a one-line fix", "it's obviously correct", "nobody will
-revert this". They're about the patch, not the rule. Almost no fix is reverted
-literally; rules are broken by new inputs and refactors.
+"It's a one-line fix", "it's obviously correct" and "nobody will revert this" are not
+reasons: they are about the patch, and rules are broken by new inputs and refactors.
+**Bug fixes** qualify only for E1, E2 and E4: a bug that happened proves the rule can be
+broken.
 
-**Bug fixes** only qualify for E1, E2 and E4. A bug that happened is evidence the rule
-can be broken.
-
-An exemption is an explicit decision, never a silent omission. Write it in the Test
-plan and the PR body as `No new test: E<n>, <one-sentence reason>`, naming the existing
-test for E1 and the type, schema or lint rule for E2. The patch-blind test review checks
-it like any other finding; where mutation testing is configured, it settles E1: if the
-existing suite already kills the relevant mutants, no new test is needed.
-
-### Where the effort pays
-
-Many serious bugs live where small unit tests don't look: real executors and queues,
-concurrency, the filesystem, saved data from older versions, network boundaries. When a
-rule is about one of those, the test has to exercise it for real (with temporary
-directories, a fake `HOME`, a local service, or a slow/nightly marker), not through
-mocks that assume the answer.
+An exemption is written, never silent: `No new test: E<n>, <one-sentence reason>` in the
+Test plan and the PR body, naming the existing test (E1) or the type, schema or lint
+rule (E2). The patch-blind test review checks it; where mutation testing is configured,
+it settles E1.
 
 ### Independence
 
@@ -691,17 +636,15 @@ A test written by the agent that wrote the fix shares the fix's blind spots. So:
   fix exists. The implementer uses it as given and may not narrow it (fewer inputs, an
   internal API instead of a public one) without asking.
 - Every implementation gets a **patch-blind test review**: a reviewer that sees the
-  stage's rule and the test changes, but not the source diff, and judges what the tests
-  would catch.
+  stage's rules and the test changes, not the source diff.
 
 ### In stage files
 
-Stage files state the test requirements as rules: "the rule R is protected by the
-contract of `place()`", or, where there is no single place, "at the public API for inputs
-A, B, C", not "tests covering X exist". The `## Test plan` section (see `templates.md`)
-names the rules, how each rule is enforced in one place (or why it can't be), the tests
-that protect it, the instance probe and its results, the existing tests to extend, and
-any exemption.
+Stage files state test requirements as rules ("rule R is protected by the contract of
+`place()`", or "at the public API for inputs A, B, C"), not as "tests covering X exist".
+The `## Test plan` section (see `templates.md`) names the rules, where each is enforced
+(or why it can't be), the tests that protect it, the instance probe and its results, the
+existing tests to extend, and any exemption.
 
 ## Branches and worktrees
 
