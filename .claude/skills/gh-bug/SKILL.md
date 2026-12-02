@@ -17,8 +17,7 @@ there). Never use a copy from the repository you're working on; if the directory
 missing, stop and report an incomplete install.
 
 Read first: `conventions.md`, `plans.md`, `levels.md`, `testing.md`, `design-doc.md`.
-Templates:
-`templates/brief.md`, `templates/plan.md`, `templates/hunt.md` (seed).
+Templates: `templates/brief.md`, `templates/plan.md`, `templates/hunt.md` (seed).
 
 ## Budget
 
@@ -41,8 +40,8 @@ Usually a description or a pasted error from the user. It may also be:
 
 The facts come from `<state>/hunts/<hunt>/inventory.md` and its `repro/`:
 
-- step 2 reads the group (rule, entries, proposed level, consumers, design doc, notes) instead of
-  questioning the user;
+- step 2 reads the group (rule, entries, proposed level, consumers, design doc, notes)
+  instead of questioning the user;
 - step 3 re-runs the group's reproducers on the latest default branch and reports any
   that no longer fail;
 - step 4 is skipped unless the user wants it;
@@ -59,10 +58,10 @@ other groups (ordering, a shared helper) in the brief.
 Run the Tooling checks and work out `<state>`.
 
 If the bug could plausibly be a vulnerability (auth bypass, injection, data exposure,
-privilege escalation, memory corruption, leaking secrets, an attacker-triggerable crash),
-follow "Security-sensitive findings" in `conventions.md`. Investigation may continue
-locally, but nothing leaves the machine until the user decides on disclosure; record
-that decision in the brief's Constraints, so the PR describes the fix neutrally.
+privilege escalation, memory corruption, leaking secrets, an attacker-triggerable
+crash), follow "Security-sensitive findings" in `conventions.md`. Investigation may
+continue locally, but nothing leaves the machine until the user decides on disclosure;
+record that decision in the brief's Constraints, so the PR describes the fix neutrally.
 
 ## 2. Pin down the report
 
@@ -155,9 +154,9 @@ Trace from the symptom to the first place where the program's state goes wrong. 
 to say in one or two sentences why the bug happens and why the code was written that
 way.
 
-Then state the **rule** the code breaks, in one sentence a user would recognize. The rule
-is what the fix restores everywhere and what the test protects; it is the most important
-judgement in this skill.
+Then state the **rule** the code breaks, in one sentence a user would recognize. The
+rule is what the fix restores everywhere and what the test protects; it is the most
+important judgement in this skill.
 
 - **Make it a guarantee of the code path, not a fact about the report.** A report names
   one input and one symptom; the rule covers everything the same path serves. Ask: what
@@ -189,8 +188,8 @@ constraints for the brief.
 - What happens on its error, cancellation, retry or concurrent paths?
 
 A plausible yes is a candidate for a **different rule**: it gets a probe row; if it
-fails, it goes to `<state>/followups.md` with its rule and probe row, not into this plan,
-unless the user decides otherwise.
+fails, it goes to `<state>/followups.md` with its rule and probe row, not into this
+plan, unless the user decides otherwise.
 
 ## 6. Search for other instances, and probe them
 
@@ -312,12 +311,13 @@ Write `<state>/plans/<slug>/brief.md` from the template with `Type: bug`: Proble
 (observed vs. expected), Evidence (reproducer, bisect result, search, probe rows, the
 `Hunt:` line), the rule, Decision (level, where the rule is enforced), Alternatives
 considered (the other levels), `Breaking-change register: None.`, Design doc changes
-(below), and `Source`.
+(step 9), and `Source`.
 
 Then `plan.md` with one stage `01`, an empty `stages/01/inbox/`, and
 `stages/01/stage.md` whose Test plan carries steps 6 and 8: the rule and its inputs, the
 enforcement, the existing test and why it missed, the triage test, reproducer and probe
-verbatim, and the variant check. Every broken instance with the same fix is fixed in
+verbatim, and the variant check; its `## Design doc` section carries the brief's Design
+doc changes. Every broken instance with the same fix is fixed in
 this stage; any other gets a follow-up entry (in group mode, a note in the inventory),
 and the triage test marks it expected-failure with a reason naming the rule.
 
@@ -331,18 +331,18 @@ and the triage test marks it expected-failure with a reason naming the rule.
 
 Write `<state>/plans/<slug>/brief.md` with `Type: bug`: Problem, Evidence (as in 10a),
 Baseline health, Rules to protect (the rule, inputs, existing test, triage test,
-reproducer and probe verbatim), Decision, Alternatives considered, and every breaking
-change in the register with a migration strategy. Interactive: walk the user through it
-and set `Status: approved` on their yes. Autonomous: leave it `proposed`. Next:
-`gh-plan <slug>`.
+reproducer and probe verbatim), Decision, Alternatives considered, Design doc changes
+(step 9), and every breaking change in the register with a migration strategy.
+Interactive: walk the user through it and set `Status: approved` on their yes.
+Autonomous: leave it `proposed`. Next: `gh-plan <slug>`.
 
 ## 10c. Systemic: escalate
 
-Write a draft `<state>/plans/<slug>/brief.md` (`Status: proposed`, `Type: architecture`):
-Problem and Evidence (root cause, rule, probe rows, bisect result, why lower levels fall
-short), Rules to protect (triage test, reproducer and probe verbatim), and Decision "To
-be decided with gh-architect." Suggest `gh-architect <slug>` (interactive) or name it in
-the report (autonomous).
+Write a draft `<state>/plans/<slug>/brief.md` (`Status: proposed`, `Type:
+architecture`): Problem and Evidence (root cause, rule, probe rows, bisect result, why
+lower levels fall short), Rules to protect (triage test, reproducer and probe verbatim),
+and Decision "To be decided with gh-architect." Suggest `gh-architect <slug>`
+(interactive) or name it in the report (autonomous).
 
 ## 11. Clean up and report
 

@@ -1,7 +1,7 @@
 # Template: PR body
 
-Replace every `<...>`. Delete optional sections that don't apply rather than leaving them
-empty. Keep headings and field names exactly as shown: agents parse them.
+Replace every `<...>`. Delete optional sections that don't apply rather than leaving
+them empty. Keep headings and field names exactly as shown: agents parse them.
 
 Public. Check it against "Writing to GitHub" in `github.md` before posting. Since
 the plan is deleted when it's done, the PR body is the lasting record of the stage:

@@ -1,7 +1,7 @@
 # Templates: hunt seed and inventory
 
-Replace every `<...>`. Delete optional sections that don't apply rather than leaving them
-empty. Keep headings and field names exactly as shown: agents parse them.
+Replace every `<...>`. Delete optional sections that don't apply rather than leaving
+them empty. Keep headings and field names exactly as shown: agents parse them.
 
 Local, in `<state>/hunts/<hunt>/`, next to `repro/` (the reproducers, each with a header
 naming its entry). A hunt produces an inventory, never a plan: gh-bug turns each group
@@ -52,7 +52,7 @@ Rules: <primary rule; secondary rules, each as a guarantee>
 | g1 | <rule> | E1, E3, E4 | gh-bug | M | first | none yet |
 | g2 | <rule> | E2 | gh-architect | L | after g1 | none yet |
 
-## g1: <title>
+### g1: <title>
 **Rule:** <one sentence>.
 **Proposed level:** <1–4 on the scale in "Deciding the level of a change", and where the
 rule would be enforced, or why not; gh-bug decides with the user>.
@@ -63,7 +63,7 @@ rules` | none>.
 **Notes:** <ordering, overlap with a plan in flight, what a fix must not break>.
 
 ## Entries
-## E1: <short title>
+### E1: <short title>
 Status: <confirmed | refuted | suspected | not covered | reported | dismissed>
 Group: <g1 | none>
 Where: <`file:line`, public entry point>

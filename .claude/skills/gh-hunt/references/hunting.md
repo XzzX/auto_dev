@@ -2,8 +2,8 @@
 
 ## Subagent brief: the blind lister
 
-Fill in the `<...>`. Give the subagent the rules and the boundary only: not the report,
-the reproducer, or what has been found so far.
+Fill in the `<...>`. Give the subagent the rules, the boundary and the repository
+specifics only: not the report, the reproducer, or what has been found so far.
 
 ~~~markdown
 Repository: <absolute path of the scratch worktree>. Read-only investigation; do not
@@ -70,9 +70,9 @@ Candidates: <list: id, file:line, rule, what looks wrong>
 
 Use it to widen the rules (step 2) and to check what a lister covered. Under each
 dimension, add this repository's concrete items from the design doc's `## Boundaries and
-rules` section and the project guidance. Skip a dimension
-that doesn't apply with a reason, never silently. Every dimension asks the same thing:
-does the guarantee still hold when this varies?
+rules` section and the project guidance. Skip a dimension that doesn't apply with a
+reason, never silently. Every dimension asks the same thing: does the guarantee still
+hold when this varies?
 
 - **Kinds of input**: the reported one, every other kind the code accepts or branches
   on, nested or composite inputs, the container or owner of the input itself.
@@ -104,8 +104,8 @@ does the guarantee still hold when this varies?
 
 ## Entry statuses
 
-- **confirmed**: a reproducer you ran fails (exit 1) with its control passing. Only these
-  are bugs.
+- **confirmed**: a reproducer you ran fails (exit 1) with its control passing. Only
+  these are bugs.
 - **refuted**: a valid reproducer passes, or the code was misread. Keep the reproducer.
 - **suspected**: looks wrong, no valid reproducer yet; say what is missing.
 - **not covered**: could not be tested; say what it would take.
@@ -126,6 +126,6 @@ Split a group when fixes differ in kind, when one part needs a design decision (
 route it to gh-architect), when one part needs a breaking change the rest doesn't, or
 when it wouldn't fit one reviewable PR. A breaking change alone doesn't mean
 gh-architect: gh-bug handles it as a planned fix. Write ordering explicitly ("g2 reuses
-the helper g1 adds"), give groups stable ids (`g1`, `g2`, …), and put each bug in exactly
-one group. One starting rule often yields several groups; that is a result, not a
-failure.
+the helper g1 adds"), give groups stable ids (`g1`, `g2`, …), and put each bug in
+exactly one group. One starting rule often yields several groups; that is a result, not
+a failure.

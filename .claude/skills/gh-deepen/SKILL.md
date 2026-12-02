@@ -44,9 +44,9 @@ Deepening pays off where code keeps changing, so decide where to look before loo
 
 Tell the user the scope in one or two sentences before exploring.
 
-Run the Tooling checks and work out `<state>`. Create a detached
-scratch worktree of the latest default branch, so the exploration sees what's merged,
-not whatever is checked out:
+Run the Tooling checks and work out `<state>`. Create a detached scratch worktree of
+the latest default branch, so the exploration sees what's merged, not whatever is
+checked out:
 
 ```bash
 git fetch origin
@@ -94,8 +94,8 @@ time, with concrete options where you can:
 
 - **What the module owns**: which concept, which rules, which state. What moves in from
   the callers, and what stays outside.
-- **What sits behind the seam**, if there is one: which adapters exist today, and whether
-  a second one is real (tests count) or hypothetical.
+- **What sits behind the seam**, if there is one: which adapters exist today, and
+  whether a second one is real (tests count) or hypothetical.
 - **Callers**: which change, and how. Is anything outside this repository affected?
 - **Tests**: which tests move to the new interface, which merge into rule-level tests,
   which become redundant, and which rules lose protection if nothing replaces them.

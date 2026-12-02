@@ -21,16 +21,16 @@ Read first: `conventions.md`, `plans.md`, `stages.md`, `github.md`, `testing.md`
 
 ## 1. Preflight
 
-Run the Tooling checks. Confirm you're in the main checkout of the
-right repository, note its default branch, and work out `<state>`.
+Run the Tooling checks. Confirm you're in the main checkout of the right repository,
+note its default branch, and work out `<state>`.
 
 **Input**: a stage `<plan>/<NN>`, or a plan `<plan>` alone. Validate the plan slug and
 the stage number (`^[0-9]{2}$`) before using them in any path. If you were given
 anything else (an issue number, a URL, several stages), ask.
 
 - Given a stage: `<stage-dir>` is `<state>/plans/<plan>/stages/<NN>`. It must exist.
-- Given a plan: list its stages whose `status` is `ready`. In interactive mode, show them
-  and ask which. In autonomous mode, try them in ascending order: the first one you
+- Given a plan: list its stages whose `status` is `ready`. In interactive mode, show
+  them and ask which. In autonomous mode, try them in ascending order: the first one you
   manage to claim in step 4 is yours. If none is ready, report that and stop.
 
 Pick a run id (`implement-<UTC time>-<random>`) and use it for everything you write.
@@ -63,9 +63,9 @@ gh pr diff <sibling-pr> --name-only
 
 Only read these diffs; never check out or run a sibling's code.
 
-From all this, write down for yourself: what this stage must deliver, which interfaces it
-provides and consumes, which files siblings are touching, and every amendment and inbox
-message that changes the stage.
+From all this, write down for yourself: what this stage must deliver, which interfaces
+it provides and consumes, which files siblings are touching, and every amendment and
+inbox message that changes the stage.
 
 ## 3. Check preconditions
 
@@ -73,7 +73,8 @@ Stop and report, without claiming, if any of these fail:
 
 - **The brief is approved.** Its header says `Status: approved` or `Status: planned`,
   with an `Approved:` date.
-- **The stage is `ready`.** If it's `in-progress`, someone owns it (see "Claiming" in `stages.md`); continue only if the user explicitly asked you to resume it and the
+- **The stage is `ready`.** If it's `in-progress`, someone owns it (see "Claiming" in
+  `stages.md`); continue only if the user explicitly asked you to resume it and the
   worktree in `claim/owner` exists, and then resume from where that run left off. If
   it's `blocked`, `needs-clarification`, `in-review` or `merged`, stop.
 - **Every stage in `Blocked by` is merged**, on both counts: its `status` is `merged`,
@@ -117,11 +118,10 @@ Also ask first, before implementing, if your change would:
 - deviate from the plan in a way another stage would notice;
 - make a planned stage unnecessary, or reveal that the plan is wrong.
 
-"Ask" follows "Interactive vs. autonomous mode": in interactive mode ask the user; in autonomous mode
-append a `question` entry to `notes.md` naming the affected stages, set
-`needs-clarification`, and stop. Small deviations that affect only your stage don't
-need permission; record them as a `deviation` entry in `notes.md`, and later in the PR
-body.
+"Ask" follows "Interactive vs. autonomous mode": in interactive mode ask the user; in
+autonomous mode append a `question` entry to `notes.md` naming the affected stages, set
+`needs-clarification`, and stop. Small deviations that affect only your stage don't need
+permission; record them as a `deviation` entry in `notes.md`, and later in the PR body.
 
 ## 6. Set up the worktree
 
@@ -135,9 +135,10 @@ Use the absolute path this prints for every command and file edit from here on (
 "Running in Claude Code" in `conventions.md`). If the worktree path already exists,
 inspect it instead of deleting it: it may hold another agent's unpushed work.
 
-Worktrees share the repository but **not** untracked files. Install dependencies with the
-project's usual command and lockfile, with credentials hidden as described in "Running project code" in `conventions.md`. If the project needs untracked local files such as
-`.env`, ask rather than copying secrets around.
+Worktrees share the repository but **not** untracked files. Install dependencies with
+the project's usual command and lockfile, with credentials hidden as described in
+"Running project code" in `conventions.md`. If the project needs untracked local files
+such as `.env`, ask rather than copying secrets around.
 
 Make sure the hooks will run. If `.pre-commit-config.yaml` exists and the pre-commit
 framework's hooks aren't installed (`ls "$(git rev-parse --git-common-dir)/hooks"`),
@@ -157,7 +158,7 @@ cd <worktree> && env -u GH_TOKEN -u GITHUB_TOKEN -u GH_ENTERPRISE_TOKEN \
   source of conflicts between agents.
 - **Follow existing patterns** in the codebase, and the stage's implementation notes.
 - **Update the living design doc** as the stage's `## Design doc` section says, in this
-  branch. Current state only: no history, no dates (see `conventions.md`). If the stage
+  branch. Current state only: no history, no dates (see `design-doc.md`). If the stage
   changes the design and the section says "None.", that's a deviation: record it and
   update the doc anyway.
 - **Tests follow the Test policy** (`testing.md`) and the stage's Test plan:
@@ -175,7 +176,8 @@ cd <worktree> && env -u GH_TOKEN -u GITHUB_TOKEN -u GH_ENTERPRISE_TOKEN \
     If it seems wrong, ask.
   - If the plan is thin (no rule, or a rule without inputs), work out the rule before
     writing tests, and record it as a `deviation`.
-  - No new test only under an exemption E1–E5, recorded as `No new test: E<n>, <reason>`.
+  - No new test only under an exemption E1–E5, recorded as `No new test: E<n>,
+    <reason>`.
   - Write tests from the rule, not from your patch: the cheapest test that fails before
     and passes after usually just restates the patch.
 - **Dependencies**: add or change them only if the stage needs it, with the project's
@@ -195,7 +197,9 @@ tests or checks to quarantine: quarantine exactly those, each with a one-line re
 the code and an entry in `<state>/followups.md`.
 
 **If you find a vulnerability** at any point (in the code you're changing, in a
-dependency, or one your change would introduce), stop and follow "Security-sensitive findings" in `conventions.md`. Nothing about it goes into commits, the branch, or the PR.
+dependency, or one your change would introduce), stop and follow "Security-sensitive
+findings" in `conventions.md`. Nothing about it goes into commits, the branch, or the
+PR.
 
 ## 8. Verify
 
@@ -247,8 +251,8 @@ git -C <worktree> diff --name-only origin/<default-branch>...HEAD     # pick the
 git -C <worktree> diff origin/<default-branch>...HEAD -- <test files> > <test-review-dir>/tests.diff
 ```
 
-Give each reviewer absolute paths only, never a path for it to search for. Regenerate the
-files before every review round.
+Give each reviewer absolute paths only, never a path for it to search for. Regenerate
+the files before every review round.
 
 ### Code review
 
@@ -292,9 +296,9 @@ review summary that the test review wasn't independent.
 | Valid but outside this stage's scope | Add to `<state>/followups.md` |
 | You disagree with it | Keep the code; record the reasoning |
 
-After fixing, re-verify (step 8) and run again whichever reviews had findings. Stop after
-**three rounds**. If must-fix findings remain after three rounds, the problem is probably
-in the design, not the details: ask, rather than continuing to patch.
+After fixing, re-verify (step 8) and run again whichever reviews had findings. Stop
+after **three rounds**. If must-fix findings remain after three rounds, the problem is
+probably in the design, not the details: ask, rather than continuing to patch.
 
 Append a `review` entry to `notes.md`: rounds of each review, what was fixed, the test
 reviewer's verdict on which rules are protected, follow-up entries added, and
@@ -303,10 +307,10 @@ disagreements with their reasoning. The PR body paraphrases it.
 ## 10. Notify affected stages
 
 For every sibling stage your work affects (a changed interface, a shared file, a plan
-deviation), write an `impact` message into **that** stage's `inbox/`, using the template,
-saying what changed, where, and what the other stage needs to do differently. Record each
-as `impact-sent` in your own `notes.md`. Agents read their inbox before starting and
-before opening their PR, which is how they find out.
+deviation), write an `impact` message into **that** stage's `inbox/`, using the
+template, saying what changed, where, and what the other stage needs to do differently.
+Record each as `impact-sent` in your own `notes.md`. Agents read their inbox before
+starting and before opening their PR, which is how they find out.
 
 ## 11. Sync with the default branch and push
 
@@ -319,7 +323,8 @@ git -C <worktree> rebase origin/<default-branch>
 
 Resolve conflicts carefully. If a conflict is in code another stage owns and you aren't
 sure how its intent and yours combine, abort the rebase (`git rebase --abort`) and ask.
-After a rebase that changed anything, rerun the tests and the push-stage checks (step 8).
+After a rebase that changed anything, rerun the tests and the push-stage checks
+(step 8).
 
 Push, then record what you pushed:
 
@@ -341,11 +346,11 @@ someone else pushed to your branch: stop and report.
 Re-read `stage.md` (amendments included) and `inbox/` one last time; anything new may
 change what the PR must contain.
 
-Write the PR body from the template `templates/pr-body.md` into a file in a
-`mktemp -d` directory, using the Write tool. Fill the Context section from the brief: the
-plan is deleted when it's done, so the PR is the lasting record of why. Then check it
-against "Writing to GitHub" in `github.md`: no secrets, no machine details, no
-vulnerability details, short log excerpts only.
+Write the PR body from the template `templates/pr-body.md` into a file in a `mktemp -d`
+directory, using the Write tool. Fill the Context section from the brief: the plan is
+deleted when it's done, so the PR is the lasting record of why. Then check it against
+"Writing to GitHub" in `github.md`: no secrets, no machine details, no vulnerability
+details, short log excerpts only.
 
 ```bash
 gh pr create --base <default-branch> --head gw/<plan>/s<NN> \
@@ -392,10 +397,10 @@ If you pushed fixes, update the PR body's Review or Deviations sections
 ## 14. Hand over and report
 
 Only now, with CI green and nothing left for you to do on the branch, set the status to
-`in-review`. This is your last change to the stage: from here on, gh-land may take it over
-at any moment, so don't touch the worktree, the branch, the PR or the stage files after
-this point. If you stopped earlier (CI still red, an open question), the status stays
-`in-progress` or `needs-clarification`, and gh-land won't touch the stage.
+`in-review`. This is your last change to the stage: from here on, gh-land may take it
+over at any moment, so don't touch the worktree, the branch, the PR or the stage files
+after this point. If you stopped earlier (CI still red, an open question), the status
+stays `in-progress` or `needs-clarification`, and gh-land won't touch the stage.
 
 Leave the worktree and the claim in place: review feedback will need them, and gh-land
 takes both over. Finish with the report described in "Final report", including the PR

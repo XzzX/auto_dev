@@ -86,7 +86,8 @@ about to change, and which parts actually hurt. Revise until they agree.
 
 ## 4. Establish constraints (redesign mode)
 
-Ask about what the code can't tell you. For each interface a likely redesign would touch:
+Ask about what the code can't tell you. For each interface a likely redesign would
+touch:
 
 - **Consumers**: only code in this repository, other internal teams or services, or
   external users and clients?
@@ -106,8 +107,8 @@ Ask about what the code can't tell you. For each interface a likely redesign wou
 For each root-cause cluster, develop two or three options, always including the
 **minimal fix**: the smallest change that addresses the symptoms without redesign,
 usually the lowest level on the scale in `levels.md` that could work. Label every
-option with its level, so the user can compare
-them with what gh-bug or gh-feature would have proposed. Prefer options that remove
+option with its level, so the user can compare them with what gh-bug or gh-feature
+would have proposed. Prefer options that remove
 several root causes at once. Evaluate each, on the criteria in `levels.md` (coverage now
 and later, test target, size, risks, fit) and these:
 
@@ -124,7 +125,7 @@ and later, test target, size, risks, fit) and these:
 design doc. Don't propose an option it rules out unless the diagnosis shows its reason
 no longer holds; then say so, name the entry, and include its removal in the design doc
 changes. A rejected option whose reason a future reviewer would need becomes a new
-entry (see `conventions.md`).
+entry (see `design-doc.md`).
 
 **Guard against speculative design.** "More flexible" and "more future-proof" are only
 arguments when tied to a requirement from step 4. Every abstraction layer, plugin point,
@@ -133,19 +134,20 @@ that may never come, and it's still the code agents will have to work in.
 
 ## 6. Choose a migration path
 
-For each breaking change in the leading options, pick a strategy from "Breaking changes" in `plans.md`
-(expand–contract, strangler, versioned, big-bang) that fits the consumers and the
-coexistence answer. Then work out the sequencing constraints gh-plan must respect.
-These almost always include:
+For each breaking change in the leading options, pick a strategy from "Breaking changes"
+in `plans.md` (expand–contract, strangler, versioned, big-bang) that fits the consumers
+and the coexistence answer. Then work out the sequencing constraints gh-plan must
+respect. These almost always include:
 
 1. **Get to green** if the baseline is red: fix what's quick, quarantine the rest with
    follow-up entries.
 2. **Characterization tests** around every area being restructured: tests that pin down
-   what the code does today, right or wrong, written to the Test policy (`testing.md`). They're how an intended change is told apart from an accidental
-   regression. Tests that capture known-wrong behavior get a comment saying so, and are
-   updated deliberately by the stage that fixes it.
-3. **New interfaces first**, defined in their own stage, so parallel stages build against
-   something fixed.
+   what the code does today, right or wrong, written to the Test policy in `testing.md`.
+   They're how an intended change is told apart from an accidental regression. Tests
+   that capture known-wrong behavior get a comment saying so, and are updated
+   deliberately by the stage that fixes it.
+3. **New interfaces first**, defined in their own stage, so parallel stages build
+   against something fixed.
 4. **Old forms removed last**, after every consumer has migrated.
 
 ### Checkpoint 2: decide

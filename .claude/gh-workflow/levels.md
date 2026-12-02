@@ -36,13 +36,14 @@ For every level that could work, write down briefly:
 - **Coverage later**: whether an input or caller added later gets it right without
   anyone remembering the rule.
 - **Test target**: the contract of the one place (levels 2 and 3, see "Test the one
-  place") or every entry point (level 1).
+  place" in `testing.md`) or every entry point (level 1).
 - **Size**: one PR or several.
-- **Breaking changes**: anything in the definition below. A breaking change doesn't by
-  itself mean level 4; it means a register entry and a migration strategy.
+- **Breaking changes**: anything in the definition in `plans.md`. A breaking change
+  doesn't by itself mean level 4; it means a register entry and a migration strategy.
 - **Risks**: what could go wrong, and what would be hard to undo.
-- **Fit**: conflicts with the living design doc or its Deliberate choices. An option that
-  contradicts an entry is only valid if that entry's reason no longer holds; say so.
+- **Fit**: conflicts with the living design doc or its Deliberate choices. An option
+  that contradicts an entry is only valid if that entry's reason no longer holds; say
+  so.
 
 Skip a level that can't work, with a one-line reason.
 
@@ -69,5 +70,5 @@ The brief records the outcome: `Level: <1–4>` and the approach in its Decision
 the other levels with their trade-offs in Alternatives considered. Stages carry it on
 their Test plan's Enforcement line.
 
-gh-hunt only proposes a level per group, in the inventory; the choice is made when gh-bug
-takes the group.
+gh-hunt only proposes a level per group, in the inventory; the choice is made when
+gh-bug takes the group.

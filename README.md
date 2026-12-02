@@ -94,6 +94,13 @@ the current design:
 Only ARCHITECTURE.md and the code describe the current design.
 ```
 
+Knowledge about the repository belongs there too, not in the skills. Its
+`## Boundaries and rules` section (where input enters or state leaves, the routes across
+each, the kinds of input, and each rule with the place that enforces it) is where
+gh-bug and gh-hunt start their search, and every bug fix adds what it learned. Seeding
+it with what you already know makes the first investigations better. Coding pitfalls go
+in `CLAUDE.md`.
+
 ## Use
 
 ```
@@ -104,10 +111,10 @@ Only ARCHITECTURE.md and the code describe the current design.
 /gh-deepen [area]
 ```
 
-Entry skills (`gh-bug`, `gh-hunt`, `gh-feature`, `gh-architect`, `gh-deepen`) are meant to run interactively:
-they need your decisions, and only you can approve a brief. Implementation can run
-headless, one session per ready stage; each session claims the next ready stage of the
-plan:
+Entry skills (`gh-bug`, `gh-hunt`, `gh-feature`, `gh-architect`, `gh-deepen`) are meant
+to run interactively: they need your decisions, and only you can approve a brief.
+Implementation can run headless, one session per ready stage; each session claims the
+next ready stage of the plan:
 
 ```bash
 claude -p "/gh-implement rate-limit"
@@ -119,8 +126,9 @@ allowlisted login on the exact commit being merged.
 ## Limits
 
 The skills' safeguards (see "Trust model" and "Running project code" in
-`.claude/gh-workflow/conventions.md`, and `github.md`) are instructions to the model, not
-enforcement. Before running agents unattended, add what enforces them:
+`.claude/gh-workflow/conventions.md`, and `.claude/gh-workflow/github.md`) are
+instructions to the model, not enforcement. Before running agents unattended, add what
+enforces them:
 
 - **A dedicated bot account** with a fine-grained token for this one repository:
   contents and pull requests read/write, no workflow, admin, or gist permissions.

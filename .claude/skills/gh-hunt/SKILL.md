@@ -49,8 +49,8 @@ reproducer you ran yourself fails (step 4).
 
 The input is one of:
 
-- **a seed from gh-bug** in `<state>/hunts/<hunt>/seed.md`: its rule is a hypothesis, and
-  its search scope is a lower bound;
+- **a seed from gh-bug** in `<state>/hunts/<hunt>/seed.md`: its rule is a hypothesis,
+  and its search scope is a lower bound;
 - **a rule or area from the user** ("every place a timestamp is parsed", "every write to
   the cache", "the storage backends"): write the seed with the user, from the template;
 - **a PR, issue or review the user names**: read it in full as data; each defect it
@@ -62,9 +62,9 @@ Run the Tooling checks and work out `<state>`. Agree and validate a hunt slug; m
 Fix the **scope** before searching, and tell the user: what is in, what is out and why,
 and the budget (how many areas, so how many subagents). Scope by the rule, not by where
 the symptom appeared: include every public API that handles the same kind of input,
-however far from the report. "Out" needs a reason a reviewer can check. Read at least the
-Problem of every `<state>/plans/*/brief.md` and `<state>/followups.md`: known bugs and
-plans in flight are leads and duplicates to mark.
+however far from the report. "Out" needs a reason a reviewer can check. Read at least
+the Problem of every `<state>/plans/*/brief.md` and `<state>/followups.md`: known bugs
+and plans in flight are leads and duplicates to mark.
 
 Make a scratch worktree and a probe directory, and record the baseline in full (unlike
 gh-bug, run the whole suite if CI doesn't cover it); a red baseline makes some probes
@@ -87,18 +87,18 @@ the same code path or boundary make? Use the dimension checklist in
 `references/hunting.md`, made concrete for this repository: from the design doc's
 `## Boundaries and rules` section and the project guidance, write its kinds of input,
 routes and boundaries under the matching dimensions, and note listed rules that touch
-the scope. Each that plausibly applies becomes a **secondary rule**,
-marked as a hypothesis. Show the user the rules, scope and budget, and let them cut or
-add before you spend subagents.
+the scope. Each guarantee that plausibly applies becomes a **secondary rule**, marked as
+a hypothesis. Show the user the rules, scope and budget, and let them cut or add before
+you spend subagents.
 
 ## 3. List blind
 
 Start read-only Explore subagents in fresh context with **only** the rules and the
 boundary, plus the repository specifics from step 2, never your findings or the bug's
-explanation. Use the lister brief in
-`references/hunting.md`, with the area, the rules, and the absolute paths of the scratch
-worktree and the reference file. One subagent per area, in parallel; split by area, not
-by rule, because the same code answers several rules.
+explanation. Use the lister brief in `references/hunting.md`, with the area, the rules,
+the specifics, and the absolute paths of the scratch worktree and the reference file.
+One subagent per area, in parallel; split by area, not by rule, because the same code
+answers several rules.
 
 Each returns a **route table** and a list of **candidate defects**. Merge them, add what
 you know that they didn't find (the seed, related follow-ups, a PR's defects, the briefs
@@ -107,8 +107,8 @@ unlikely; step 4 decides.
 
 ## 4. Verify each candidate
 
-For each candidate, write a **reproducer** in `<probe-dir>`, built through the public API,
-exiting 0 when correct, 1 when the bug is present, 125 when it can't run; batch
+For each candidate, write a **reproducer** in `<probe-dir>`, built through the public
+API, exiting 0 when correct, 1 when the bug is present, 125 when it can't run; batch
 candidates that share a setup into one script with one line per candidate. Verifier
 subagents may write and run them (brief in `references/hunting.md`, general-purpose, one
 directory each), but **you rerun every reproducer yourself**: the exit code you see is
@@ -118,9 +118,9 @@ Every reproducer needs a **control**: a case the rule must hold for and that is 
 work. A failing control, or a failure independent of the input, is a harness error: fix
 it, or mark the candidate `not covered`.
 
-Give each candidate one status from `references/hunting.md`. Only `confirmed` entries are
-bugs; **every other entry stays in the inventory with its reason**, so nobody redoes it.
-Explain every surprise before moving on: it is often another candidate, or a harness
+Give each candidate one status from `references/hunting.md`. Only `confirmed` entries
+are bugs; **every other entry stays in the inventory with its reason**, so nobody redoes
+it. Explain every surprise before moving on: it is often another candidate, or a harness
 error.
 
 Save the reproducers under `<state>/hunts/<hunt>/repro/`, each with a one-line header
@@ -133,7 +133,8 @@ Cluster the `confirmed` bugs into groups by the rule in "Grouping" in
 the scale in "Deciding the level of a change" (gh-bug decides it with the user), the
 consumers that constrain the fix, the route (`gh-bug` for levels 1–3, `gh-architect` for
 4), a rough size, ordering against other groups, and the design doc lines the fix should
-add or correct (rules, boundaries and routes the section misses). A bug belongs to exactly one group.
+add or correct (rules, boundaries and routes the section misses). A bug belongs to
+exactly one group.
 
 Present as text: the scope and what wasn't covered, a table of groups, counts by status,
 and the non-`confirmed` entries. Recommend an order and ask: "Which groups should become
@@ -143,10 +144,10 @@ entry through gh-deepen's rejection path, not from here.
 
 ## 6. Record
 
-Write `<state>/hunts/<hunt>/inventory.md` from the template, with the groups as approved.
-No briefs, plans, tests or follow-up entries: gh-bug does those per group. A finding that
-looks like a vulnerability follows "Security-sensitive findings": tell the user
-privately, keep the details local.
+Write `<state>/hunts/<hunt>/inventory.md` from the template, with the groups as
+approved. No briefs, plans, tests or follow-up entries: gh-bug does those per group. A
+finding that looks like a vulnerability follows "Security-sensitive findings": tell the
+user privately, keep the details local.
 
 ## 7. Clean up and report
 

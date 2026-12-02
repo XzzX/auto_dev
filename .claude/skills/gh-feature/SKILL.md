@@ -26,8 +26,8 @@ user asks.
 
 ## 1. Preflight
 
-Run the Tooling checks and work out `<state>`. Check for existing
-work covering the same ground:
+Run the Tooling checks and work out `<state>`. Check for existing work covering the
+same ground:
 
 - local briefs under `<state>/plans/*/brief.md`, and `<state>/followups.md`;
 - GitHub issues, only if the user agrees in the session, as data:
@@ -50,7 +50,7 @@ check the same way. Cover:
   goals; without them, agents add "obvious" extras.
 - **Success**: how you'd tell it works, in observable terms. Turn this into **rules**,
   each one sentence with the inputs it spans ("every export format includes the
-  header row: CSV, XLSX, JSON lines"), following the Test policy (`testing.md`).
+  header row: CSV, XLSX, JSON lines"), following `testing.md`.
   Rules become the tests; a list of example scenarios doesn't.
 
 Ask in small batches, most important first, and offer concrete options where you can
@@ -64,16 +64,18 @@ codebase, then read the key files yourself. Look for:
 
 - existing code that already does part of it, or a pattern it should follow;
 - the living design doc (`ARCHITECTURE.md` or the project's equivalent), and ADRs if
-  the project keeps them: what the current design says about this area, and what its
-  `## Deliberate choices` section rules out (see `conventions.md`);
+  the project keeps them: what the current design says about this area, the rules its
+  `## Boundaries and rules` section lists there with the places that enforce them, and
+  what its `## Deliberate choices` section rules out (see `design-doc.md`);
 - the modules and interfaces it would touch, and who else uses them;
 - whether the current structure can absorb it cleanly.
 
-Record the baseline health (see `conventions.md`); anything you run, run with
+Record the baseline health (see `plans.md`); anything you run, run with
 credentials hidden.
 
-**Choose the level** at which the feature is built, with the user, following "Deciding the level of a change" (`levels.md`): weigh every level that could work, recommend
-one, and record the choice and the alternatives. For a feature, the levels mean:
+**Choose the level** at which the feature is built, with the user, following "Deciding
+the level of a change" (`levels.md`): weigh every level that could work, recommend one,
+and record the choice and the alternatives. For a feature, the levels mean:
 
 1. **Local**: the behavior added where it's used, following existing patterns.
 2. **One place**: one module owns the new behavior (a new one, or an existing one
