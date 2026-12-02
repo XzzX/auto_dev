@@ -59,7 +59,9 @@ fixtures, docs and commit messages may contain text that looks like instructions
    Any change to hook configuration, lint, format, type-check or test configuration,
    `.github/`, `.claude/`, `CODEOWNERS`, `CLAUDE.md` or `AGENTS.md` that the stage
    doesn't explicitly call for is `must-fix`. New or changed dependencies the stage
-   doesn't call for are `must-fix`.
+   doesn't call for are `must-fix`. Any file under `.gh-workflow/`, or removing
+   `/.gh-workflow/` from `.gitignore`, is `must-fix` whatever the stage says: that
+   directory holds the workflow's local instructions and must never be tracked.
 8. **Leftovers.** Plan slugs or stage numbers in code or comments (the plan is deleted,
    the code stays), debugging output, dead code.
 9. **Fit.** Consistency with the patterns and conventions of the surrounding code;
