@@ -14,9 +14,10 @@ Three artifacts, each with its own job:
 
 - A **reproducer** proves a bug exists: minimal, throwaway, evidence. Never promote one
   into the suite just because it fails.
-- An **instance probe** finds how far the bug reaches: a throwaway script that runs every
-  entry point the rule applies to and reports which break it. It runs during triage and
-  again after the fix. It is evidence too, kept in the stage file, not the suite.
+- An **instance probe** finds how far the bug reaches: a throwaway script that runs
+  every entry point the rule applies to and reports which break it. It runs during
+  triage and again after the fix. It is evidence too, kept in the stage file, not the
+  suite.
 - A **regression test** protects a **rule**, so the whole class of bug can't come back.
   It is written from the rule, not from the reproducer or the patch.
 
@@ -131,6 +132,6 @@ A test written by the agent that wrote the fix shares the fix's blind spots. So:
 
 Stage files state test requirements as rules ("rule R is protected by the contract of
 `place()`", or "at the public API for inputs A, B, C"), not as "tests covering X exist".
-The `## Test plan` section (see `templates/plan.md`) names the rules, where each is enforced
-(or why it can't be), the tests that protect it, the instance probe and its results, the
-existing tests to extend, and any exemption.
+The `## Test plan` section (see `templates/plan.md`) names the rules, where each is
+enforced (or why it can't be), the tests that protect it, the instance probe and its
+results, the existing tests to extend, and any exemption.

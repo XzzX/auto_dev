@@ -50,7 +50,8 @@ Check the stage's `status`. If it's `in-progress` or `needs-clarification`, its
 implementer isn't done: stop. If it's `merged`, take the stage over (below), then skip
 to step 6: it may still need unblocking or cleanup. Otherwise it should be `in-review`.
 
-**Take over the stage** as described in "Handing over to gh-land" in `stages.md`:
+**Take over the stage** as described in "Handing over to gh-land" (under "Claiming" in
+`stages.md`):
 `mkdir <stage-dir>/landing` (if that fails, another gh-land run is working on it: stop),
 then rewrite `claim/owner` with your run id, the branch, and the worktree path. Remove
 `landing/` whenever you finish or stop.
@@ -88,8 +89,8 @@ gh api --paginate repos/{owner}/{repo}/issues/<pr>/comments \
 (and the same for `pulls/<pr>/comments` and `pulls/<pr>/reviews`). Report the counts so
 the user can look at those comments and forward what matters.
 
-Work in the stage's worktree (`../<repo-name>-worktrees/<plan>-s<NN>`, absolute path). If
-it's gone, recreate it from the pushed branch:
+Work in the stage's worktree (`../<repo-name>-worktrees/<plan>-s<NN>`, absolute path).
+If it's gone, recreate it from the pushed branch:
 
 ```bash
 git fetch origin
@@ -110,7 +111,8 @@ For each piece of allowlisted feedback:
 - **Disagree**: don't change the code; explain why in the reply.
 - **Conflicts with the plan or another stage**: ask before changing anything. Only the
   user can amend the plan.
-- **Points at a vulnerability**: stop and follow "Security-sensitive findings" in `conventions.md`. Don't reply with details on the PR.
+- **Points at a vulnerability**: stop and follow "Security-sensitive findings" in
+  `conventions.md`. Don't reply with details on the PR.
 
 Push as in gh-implement step 11 (with the lease on `<stage-dir>/pushed`, then update
 it). Then reply to each inline comment so the reviewer can see what happened. Write the
@@ -123,13 +125,13 @@ gh api -X POST repos/{owner}/{repo}/pulls/<pr>/comments/<comment-id>/replies \
 ```
 
 For feedback in reviews or conversation comments (no thread to reply to), cover it in
-one PR comment posted the same way with `gh pr comment <pr> --body-file`. Leave resolving
-threads to the reviewer.
+one PR comment posted the same way with `gh pr comment <pr> --body-file`. Leave
+resolving threads to the reviewer.
 
 Update the PR body's Review and Deviations sections (`gh pr edit <pr> --body-file ...`),
-and append a `review` entry to `notes.md`. Watch CI again
-(`gh pr checks <pr> --watch --fail-fast`), with the same three-attempt limit and the same
-handling of logs as gh-implement step 13.
+and append a `review` entry to `notes.md`. Watch CI again (`gh pr checks <pr> --watch
+--fail-fast`), with the same three-attempt limit and the same handling of logs as
+gh-implement step 13.
 
 ## 3. Check merge readiness
 
@@ -192,9 +194,9 @@ Only after `state` is `MERGED`: set the stage's `status` to `merged` (atomically
 ## 6. Unblock dependents
 
 Find the dependents: the stages in this stage's `Blocks:` line, and every stage of the
-plan whose `Blocked by:` line names this one, in case the two disagree (report it if they
-do). For each dependent that is `blocked`, check **all** of its blockers. Only if every
-one is merged (status `merged` and its PR `MERGED` on GitHub):
+plan whose `Blocked by:` line names this one, in case the two disagree (report it if
+they do). For each dependent that is `blocked`, check **all** of its blockers. Only if
+every one is merged (status `merged` and its PR `MERGED` on GitHub):
 
 - set the dependent's status to `ready`;
 - write an `unblocked` message into its `inbox/`: "<NN> merged in <pr-url>. All
@@ -205,8 +207,8 @@ merged and which are still outstanding, but leave the status alone.
 
 For stages that are `in-progress` and touch files this PR changed (compare their stage
 file's Files likely touched with `gh pr diff <pr> --name-only`), write an `impact`
-message into their `inbox/`: the default branch moved, which files changed, and that they
-should rebase before opening their PR. Don't touch their branches or worktrees.
+message into their `inbox/`: the default branch moved, which files changed, and that
+they should rebase before opening their PR. Don't touch their branches or worktrees.
 
 Record all of this as `impact-sent` in this stage's `notes.md`.
 
@@ -222,7 +224,8 @@ git branch -D gw/<plan>/s<NN>          # -D is safe here: the PR is confirmed ME
 If `git worktree remove` refuses because of uncommitted changes, don't force it. Report
 what's there; it may be work someone didn't push.
 
-Delete the remote branch only under the conditions in "Merging and deleting" in `github.md`: PR `MERGED`, `isCrossRepository` false, the name matches
+Delete the remote branch only under the conditions in "Merging and deleting" in
+`github.md`: PR `MERGED`, `isCrossRepository` false, the name matches
 `^gw/<plan>/s[0-9]{2}$`, and no open PR uses it as its base:
 
 ```bash
@@ -238,10 +241,10 @@ Then release the stage: `rm -r <stage-dir>/claim <stage-dir>/landing`.
 If every stage of the plan is now `merged`:
 
 1. **Check the design doc.** Compare the brief's `## Design doc changes` with the living
-   design doc on `origin/<default-branch>` (`git show origin/<default-branch>:ARCHITECTURE.md`,
-   or the project's equivalent). If something the brief says the doc must state is
-   missing or contradicted, don't fix it on the default branch: report it, and add a
-   follow-up entry.
+   design doc on `origin/<default-branch>` (`git show
+   origin/<default-branch>:ARCHITECTURE.md`, or the project's equivalent). If something
+   the brief says the doc must state is missing or contradicted, don't fix it on the
+   default branch: report it, and add a follow-up entry.
 2. **Collect loose ends.** Every `question` entry in the stages' `notes.md` without a
    later `answer`, every unread inbox message, and every entry in `followups.md` from
    this plan. These go into the report, because deleting the plan deletes the notes.
@@ -252,8 +255,8 @@ If every stage of the plan is now `merged`:
      that the plan is complete and that `gh-land <plan>` in an interactive session will
      clean it up.
 
-The PRs remain the record; the follow-up entries stay in `<state>/followups.md` until the
-user triages them.
+The PRs remain the record; the follow-up entries stay in `<state>/followups.md` until
+the user triages them.
 
 ## 9. Report
 

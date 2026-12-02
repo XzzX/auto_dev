@@ -11,9 +11,9 @@ Use these terms exactly, in the report and in the brief. Don't drift into "compo
 - **Interface**: everything a caller has to know to use the module: names, parameters,
   types, errors, ordering rules, side effects, configuration it expects.
 - **Implementation**: everything the caller doesn't have to know.
-- **Depth**: how much implementation sits behind how little interface. A **deep**
-  module hides a lot behind a small interface; a **shallow** module's interface is nearly
-  as complex as its implementation, so it adds a name without removing any thinking.
+- **Depth**: how much implementation sits behind how little interface. A **deep** module
+  hides a lot behind a small interface; a **shallow** module's interface is nearly as
+  complex as its implementation, so it adds a name without removing any thinking.
 - **Seam**: a place where behavior can be swapped without editing the callers, e.g. an
   interface with more than one implementation, or an injected dependency.
 - **Adapter**: an implementation that sits behind a seam and translates to something
@@ -40,7 +40,8 @@ Use these terms exactly, in the report and in the brief. Don't drift into "compo
 - **Deepen where change happens.** Deepening pays off by making future changes cheaper,
   so it matters most in code that changes often. Code nobody touches can stay shallow.
 - **Enforce rules in one place.** A rule implemented separately at each input is a sign
-  of missing depth: the module that should own the rule doesn't exist yet (see "Deciding the level of a change" (`levels.md`)).
+  of missing depth: the module that should own the rule doesn't exist yet (see
+  `levels.md`).
 
 ## Friction questions for the exploration
 

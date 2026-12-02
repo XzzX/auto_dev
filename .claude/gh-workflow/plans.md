@@ -6,8 +6,8 @@ Part of the gh-workflow conventions (`conventions.md`, same directory).
 
 A brief records a decision about what to build: the problem, the evidence, the chosen
 approach, constraints, acceptance criteria, the rules to protect, and every approved
-breaking change. Its structure is in `templates/brief.md`. Whichever entry skill wrote it,
-gh-plan consumes it the same way and treats its decisions as settled: planning works
+breaking change. Its structure is in `templates/brief.md`. Whichever entry skill wrote
+it, gh-plan consumes it the same way and treats its decisions as settled: planning works
 within them, and if a decision turns out to be unworkable, the planner asks rather than
 quietly deciding otherwise.
 
@@ -25,8 +25,8 @@ current interactive session. In autonomous mode, entry skills stop at `proposed`
 
 `plan.md` lists the stages, their dependencies, which can run in parallel and why, and
 the breaking-change register entries each implements. Each stage has its own
-`stages/<NN>/stage.md` with the stage template from `templates/plan.md`, written so that an
-agent with no other context can implement it.
+`stages/<NN>/stage.md` with the stage template from `templates/plan.md`, written so that
+an agent with no other context can implement it.
 
 Every stage file has this section with these exact field names, because agents parse it:
 
@@ -104,8 +104,8 @@ Each approved breaking change names its migration strategy:
 ## Baseline health
 
 Agents verify their work with hooks, tests, and CI. If those already fail on the default
-branch, every agent stops at its first commit. Entry skills check the baseline and record
-it in the brief:
+branch, every agent stops at its first commit. Entry skills check the baseline and
+record it in the brief:
 
 ```bash
 gh run list --branch <default-branch> --limit 5 --json conclusion,name,createdAt

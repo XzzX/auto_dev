@@ -1,7 +1,7 @@
 # Template: brief
 
-Replace every `<...>`. Delete optional sections that don't apply rather than leaving them
-empty. Keep headings and field names exactly as shown: agents parse them.
+Replace every `<...>`. Delete optional sections that don't apply rather than leaving
+them empty. Keep headings and field names exactly as shown: agents parse them.
 
 Path: `<state>/plans/<plan>/brief.md`. Local, never leaves the machine, so it may hold
 details a PR must not (see "Security-sensitive findings" in `conventions.md`).
@@ -33,7 +33,7 @@ grep across <scope>").>
 puts a "get to green" stage first.>
 
 ## Decision
-Level: <1 local | 2 one place | 3 by construction | 4 restructure> (see "Deciding the level of a change" (`levels.md`))
+Level: <1 local | 2 one place | 3 by construction | 4 restructure> (see `levels.md`)
 
 <The chosen approach, specific enough to plan from: components, data flow, the
 interfaces that change. Name the files and modules involved.>
@@ -58,7 +58,7 @@ performance or security requirements, deadlines.>
 ## Rules to protect
 <The rules the change must establish or restore, each in one sentence, with the inputs
 it spans (these go into the instance probe), where the rule is enforced in one place,
-and the existing tests that should cover it (see the Test policy (`testing.md`)).
+and the existing tests that should cover it (see `testing.md`).
 gh-plan turns these into the stages' test plans.>
 - <Rule>: inputs <A, B, C>; enforced by <`one_function()` | type | lint rule | can't
   be, because …>; protected by <contract test of that place | per-input tests, because
@@ -82,8 +82,9 @@ decision introduces or changes them. Optional for small briefs.>
 ## Design doc changes
 <What the living design doc (`ARCHITECTURE.md` or the project's equivalent) must say
 once this is done: the sections to add, change, or delete, written as current state.
-"None." if the design doesn't change. If the user asked for an ADR, its full text in a
-`<details>` block, and a sequencing constraint that the first stage adds it.>
+For a bug, the lines for `## Boundaries and rules` (see `design-doc.md`). "None." if
+the design and that section already say it all. If the user asked for an ADR, its full
+text in a `<details>` block, and a sequencing constraint that the first stage adds it.>
 
 ## Open questions
 <Anything still undecided. A brief with open questions can't be approved.>

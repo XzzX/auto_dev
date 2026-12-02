@@ -1,7 +1,7 @@
 # Templates: plan and stage
 
-Replace every `<...>`. Delete optional sections that don't apply rather than leaving them
-empty. Keep headings and field names exactly as shown: agents parse them.
+Replace every `<...>`. Delete optional sections that don't apply rather than leaving
+them empty. Keep headings and field names exactly as shown: agents parse them.
 
 Paths are relative to `<state>/plans/<plan>/`. These files are local.
 
@@ -95,7 +95,7 @@ needs. Assume the reader has never seen the discussion that produced this plan.>
 <The changes to the living design doc this stage makes, as current state, or "None.">
 
 ## Test plan
-Follow the Test policy (`testing.md`).
+Follow the Test policy in `testing.md`.
 
 **Rules to protect:**
 - <Rule, in one sentence>: protected by <the contract of `place()`, cases A, B, C |

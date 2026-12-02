@@ -38,8 +38,9 @@ The normal input is a plan slug. Validate it, then read
 - `Status: planned` or `done`, or stages already have status files: stop and ask
   whether to extend the existing plan (see "Extending a plan" below).
 - It has open questions: it can't be planned; ask.
-- Its Decision names no `Level:` (see "Deciding the level of a change" (`levels.md`)): ask, rather than choosing one yourself. The level decides where each
-  stage enforces the rule and what its tests target.
+- Its Decision names no `Level:` (see `levels.md`): ask, rather than choosing one
+  yourself. The level decides where each stage enforces the rule and what its tests
+  target.
 
 **The brief's decisions are settled.** Plan within them: the decision, the scope, the
 target interfaces, the breaking-change register, the design doc changes, and the
@@ -144,27 +145,28 @@ then depend on it and build against something that won't move.
 
 ## 5. Write the stage files
 
-Fill in the plan and stage templates in `templates/plan.md`. Stage files need,
-at minimum: context, goal, non-goals, acceptance criteria that can be checked by running
+Fill in the plan and stage templates in `templates/plan.md`. Stage files need, at
+minimum: context, goal, non-goals, acceptance criteria that can be checked by running
 something or reading the diff, files likely touched, interfaces provided and consumed,
 breaking changes, design doc changes, test plan, risks, and the Dependencies section.
 Carry over the parts of the brief each stage needs (target interfaces, the triage test,
-reproducer and instance probe from a bug brief); don't make agents reconstruct them, and don't make
-them read the whole brief to understand their stage.
+reproducer and instance probe from a bug brief); don't make agents reconstruct them, and
+don't make them read the whole brief to understand their stage.
 
 Write acceptance criteria as observable outcomes ("`GET /items` returns 429 after 100
 requests per minute from one IP"), not activities ("implement rate limiting").
 
-Fill each stage's Test plan from the brief's "Rules to protect", following the Test policy (`testing.md`). Every rule is assigned to a stage, with its inputs, the
-existing tests to extend, and a variant check. When a rule's inputs are fixed by
-different stages, the first of them writes the parametrized test over all the inputs,
-marking the ones not fixed yet as expected failures with a reason that names the rule;
-each later stage removes its marks, and the last of them has "no expected-failure marks
-remain for rule R" as an acceptance criterion. That way the test is designed once, from
-the rule, not reinvented per stage. The same stage introduces the one place the rule is
-enforced (see "Deciding the level of a change" (`levels.md`)), and the completeness test
-if the rule qualifies for one, so later stages route their inputs through it instead of
-fixing each one their own way. Carry a triage test and the instance probe from a bug brief over verbatim.
+Fill each stage's Test plan from the brief's "Rules to protect", following `testing.md`.
+Every rule is assigned to a stage, with its inputs, the existing tests to extend, and a
+variant check. When a rule's inputs are fixed by different stages, the first of them
+writes the parametrized test over all the inputs, marking the ones not fixed yet as
+expected failures with a reason that names the rule; each later stage removes its marks,
+and the last of them has "no expected-failure marks remain for rule R" as an acceptance
+criterion. That way the test is designed once, from the rule, not reinvented per stage.
+The same stage introduces the one place the rule is enforced (see `levels.md`), and the
+completeness test if the rule qualifies for one, so later stages route their inputs
+through it instead of fixing each one their own way. Carry a triage test and the
+instance probe from a bug brief over verbatim.
 
 Code comments and marks must not mention plan slugs or stage numbers: the plan is
 deleted when it's done, and the code outlives it.
@@ -186,8 +188,8 @@ implementer can claim a stage of a half-written plan:
 2. For each stage `<NN>`: `stages/<NN>/stage.md`, and an empty `stages/<NN>/inbox/`
    directory.
 3. Only when every stage file is written and checked (step 8): for each stage, its
-   `status` file, `ready` if `Blocked by` is `none`, otherwise `blocked` (atomically, see
-   `stages.md`).
+   `status` file, `ready` if `Blocked by` is `none`, otherwise `blocked` (atomically,
+   see `stages.md`).
 
 ## 8. Verify and report
 
