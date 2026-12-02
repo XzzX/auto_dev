@@ -83,16 +83,17 @@ directory, never the repository; those worth keeping go into the stage file or P
 
 ## Local state
 
-The state directory is inside the repository's git directory, so every worktree of the
-same clone shares it, nothing in it is ever pushed, and nobody outside this machine can
-write to it:
+The state directory is `.gh-workflow/` at the root of the main worktree (the original
+clone, not a linked worktree), so every worktree of the clone shares one copy. The
+project's `.gitignore` lists `/.gh-workflow/`; never commit anything in it, and never
+run `git clean -x` in the main worktree, which deletes it:
 
 ```bash
-git rev-parse --path-format=absolute --git-common-dir    # <git-common-dir>
-mkdir -p "<git-common-dir>/gh-workflow/plans"
+git worktree list --porcelain | sed -n '1s/^worktree //p'    # <main-worktree>
+mkdir -p "<main-worktree>/.gh-workflow/plans"
 ```
 
-Below, `<state>` means `<git-common-dir>/gh-workflow`, as an absolute path.
+Below, `<state>` means `<main-worktree>/.gh-workflow`, as an absolute path.
 
 **All agents of one plan must run on the same machine, in the same clone.** A second
 clone, another machine, or an ephemeral cloud container has its own, empty state. If
@@ -163,7 +164,7 @@ gh auth status
 gh repo view --json nameWithOwner,defaultBranchRef \
   --jq '{repo: .nameWithOwner, default: .defaultBranchRef.name}'
 gh api user --jq .login                                   # the login agents act as
-git rev-parse --path-format=absolute --git-common-dir     # for <state>
+git worktree list --porcelain | sed -n '1s/^worktree //p' # for <state>, see "Local state"
 ```
 
 Use the reported `nameWithOwner` as `{owner}/{repo}` and the default branch as the base.

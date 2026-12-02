@@ -41,7 +41,7 @@ and rejected candidates recorded in the design doc's "Deliberate choices" sectio
 
 | What | Where |
 |---|---|
-| Briefs, plans, stages, claims, status, notes between agents | Local: `.git/gh-workflow/` of your clone (shared by all its worktrees, never pushed) |
+| Briefs, plans, stages, claims, status, notes between agents | Local: `.gh-workflow/` at the root of your clone (git-ignored, shared by all its worktrees, never pushed) |
 | Code, tests, and one living design doc (`ARCHITECTURE.md`) | The repository: only what is true now |
 | Why each change was made, reviews, test evidence | The PR body |
 
@@ -79,12 +79,26 @@ Install all of it: the skills depend on `gh-workflow/` and on each other.
 
 ### Per repository
 
-Tell the agents whose PR reviews they may act on, one GitHub login per line. Without
-this file, they act on no review feedback:
+Git-ignore the workflow's state directory, and commit that line:
 
 ```bash
-mkdir -p "$(git rev-parse --git-common-dir)/gh-workflow"
-printf '%s\n' <your-login> <teammate-login> > "$(git rev-parse --git-common-dir)/gh-workflow/allowlist"
+printf '/.gh-workflow/\n' >> .gitignore
+```
+
+Tell the agents whose PR reviews they may act on, one GitHub login per line. Without
+this file, they act on no review feedback. Run this at the root of your clone:
+
+```bash
+mkdir -p .gh-workflow
+printf '%s\n' <your-login> <teammate-login> > .gh-workflow/allowlist
+```
+
+`git clean -x` deletes the directory.
+
+If you used an earlier version, move the old state out of `.git`:
+
+```bash
+mv "$(git rev-parse --git-common-dir)/gh-workflow" .gh-workflow
 ```
 
 Add this line to the project's `CLAUDE.md`, so readers don't mistake old material for
