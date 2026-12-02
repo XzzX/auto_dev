@@ -89,18 +89,16 @@ Tell the agents whose PR reviews they may act on, one GitHub login per line. Wit
 this file, they act on no review feedback. Run this at the root of your clone:
 
 ```bash
-mkdir -p .gh-workflow && printf '*\n' > .gh-workflow/.gitignore
+mkdir -p .gh-workflow
 printf '%s\n' <your-login> <teammate-login> > .gh-workflow/allowlist
 ```
 
-The directory ignores itself (`.gh-workflow/.gitignore`), so nothing in it is committed
-even before the `.gitignore` line lands. Agents refuse to use it if any of it is tracked
-in git. `git clean -x` deletes it.
+`git clean -x` deletes the directory.
 
 If you used an earlier version, move the old state out of `.git`:
 
 ```bash
-mv "$(git rev-parse --git-common-dir)/gh-workflow" .gh-workflow && printf '*\n' > .gh-workflow/.gitignore
+mv "$(git rev-parse --git-common-dir)/gh-workflow" .gh-workflow
 ```
 
 Add this line to the project's `CLAUDE.md`, so readers don't mistake old material for

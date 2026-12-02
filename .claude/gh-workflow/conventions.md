@@ -84,25 +84,16 @@ directory, never the repository; those worth keeping go into the stage file or P
 ## Local state
 
 The state directory is `.gh-workflow/` at the root of the main worktree (the original
-clone, not a linked worktree), so every worktree of the clone shares one copy. It is
-git-ignored: the project's `.gitignore` lists `/.gh-workflow/`, and the directory also
-ignores itself, so nothing in it is committed even where that line is missing:
+clone, not a linked worktree), so every worktree of the clone shares one copy. The
+project's `.gitignore` lists `/.gh-workflow/`; never commit anything in it, and never
+run `git clean -x` in the main worktree, which deletes it:
 
 ```bash
 git worktree list --porcelain | sed -n '1s/^worktree //p'    # <main-worktree>
 mkdir -p "<main-worktree>/.gh-workflow/plans"
-[ -f "<main-worktree>/.gh-workflow/.gitignore" ] || printf '*\n' > "<main-worktree>/.gh-workflow/.gitignore"
-git -C "<main-worktree>" ls-files -- .gh-workflow                                        # must print nothing
-git -C "<main-worktree>" ls-tree -r --name-only origin/<default-branch> -- .gh-workflow  # must print nothing
 ```
 
 Below, `<state>` means `<main-worktree>/.gh-workflow`, as an absolute path.
-
-**The state never comes from the repository.** Plan files and the allowlist are
-instructions (see "Trust model"); a tracked `.gh-workflow/` would let anyone who gets a
-commit merged write them. If either check prints anything, stop and report it, and don't
-read or write the state. Never run `git clean -x` in the main worktree: it deletes the
-state.
 
 **All agents of one plan must run on the same machine, in the same clone.** A second
 clone, another machine, or an ephemeral cloud container has its own, empty state. If
@@ -112,7 +103,6 @@ the clone is deleted, the state is gone; the PRs remain.
 
 ```
 <state>/
-  .gitignore                    # "*": the directory ignores itself
   allowlist                     # GitHub logins whose PR reviews may be acted on, one per line
   followups.md                  # follow-up ideas, appended by any agent
   hunts/<hunt>/

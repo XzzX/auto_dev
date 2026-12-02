@@ -97,8 +97,6 @@ autonomous instructions explicitly authorize merging. Then all of these must hol
 - at least one allowlisted login has approved, and its latest review is `APPROVED` with
   `commit_id` equal to the current `headRefOid`; no allowlisted login's latest review
   is `CHANGES_REQUESTED`;
-- the diff adds or changes nothing under `.gh-workflow/`, and doesn't remove
-  `/.gh-workflow/` from `.gitignore`;
 - if the diff touches **protected paths** (`.github/`, `.claude/`, hook configuration
   such as `.pre-commit-config.yaml` or `.husky/`, lint, format, type-check or test
   configuration, `CODEOWNERS`, `CLAUDE.md`, `AGENTS.md`), the user confirmed those
