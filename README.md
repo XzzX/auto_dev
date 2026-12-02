@@ -118,15 +118,19 @@ allowlisted login on the exact commit being merged.
 
 ## Limits
 
-The skills' safeguards (see "Trust model", "Running project code" and "Merging and
-deleting" in `.claude/gh-workflow/conventions.md`) are instructions to the model, not
+The skills' safeguards (see "Trust model" and "Running project code" in
+`.claude/gh-workflow/conventions.md`, and `github.md`) are instructions to the model, not
 enforcement. Before running agents unattended, add what enforces them:
 
 - **A dedicated bot account** with a fine-grained token for this one repository:
   contents and pull requests read/write, no workflow, admin, or gist permissions.
-- **Branch protection** on the default branch: required human review, required checks,
-  and CODEOWNERS for `.github/`, `.claude/`, hook and lint configuration, `CLAUDE.md`
-  and `AGENTS.md`.
+- **Branch protection** on the default branch: pull requests required; at least one
+  approval, with stale approvals dismissed on new commits and approval of the most
+  recent push required; required status checks, including a job that runs the
+  repository's hooks (e.g. `pre-commit run --all-files`), so skipped hooks turn CI red;
+  force-pushes and deletion blocked; no bypass, administrators included; CODEOWNERS for
+  `.github/`, `.claude/`, hook and lint configuration, `CLAUDE.md` and `AGENTS.md`.
+  (On a private repository this needs a paid GitHub plan.)
 - **A sandbox or container** with limited network egress, and the token stored where
   project code can't read it. Agents hide credentials from builds and tests, but that
   only stops accidents and the simplest theft: pre-push hooks still run with

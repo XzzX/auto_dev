@@ -40,8 +40,7 @@ Use these terms exactly, in the report and in the brief. Don't drift into "compo
 - **Deepen where change happens.** Deepening pays off by making future changes cheaper,
   so it matters most in code that changes often. Code nobody touches can stay shallow.
 - **Enforce rules in one place.** A rule implemented separately at each input is a sign
-  of missing depth: the module that should own the rule doesn't exist yet (see "Prevent
-  by construction" in the conventions).
+  of missing depth: the module that should own the rule doesn't exist yet (see "Deciding the level of a change" (`levels.md`)).
 
 ## Friction questions for the exploration
 

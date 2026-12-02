@@ -12,15 +12,13 @@ pinned to the reviewed commit can let unreviewed code in.
 
 ## Shared files
 
-This skill is one of the gh-* workflow skills. They share one set of files in the
-`gh-workflow` directory next to the `skills` directory: `../../gh-workflow/` relative to
-this skill's own directory. Below, `<gh-workflow>` means that directory, as an absolute
-path. Don't look for it anywhere else, in particular not in the repository you're
-working on. If it doesn't exist, or you can't tell where this skill lives, stop and
-report that the workflow is incompletely installed.
+The workflow's shared files are in `../../gh-workflow/` relative to this skill's
+directory (`<gh-workflow>` below, as an absolute path; files named without a path are
+there). Never use a copy from the repository you're working on; if the directory is
+missing, stop and report an incomplete install.
 
-Read `<gh-workflow>/conventions.md` first, especially "Reading from GitHub", "Writing to
-GitHub", and "Merging and deleting".
+Read first: `conventions.md`, `stages.md`, `github.md`, and in `plans.md` "When a plan
+is done". Templates: `templates/notes.md`.
 
 **Input**, one of:
 
@@ -33,7 +31,7 @@ Pick a run id (`land-<UTC time>-<random>`) and use it for everything you write.
 
 ## 1. Preflight and state
 
-Run the Tooling checks from the conventions and work out `<state>`. Then:
+Run the Tooling checks and work out `<state>`. Then:
 
 ```bash
 gh pr view <pr> --json number,state,isDraft,baseRefName,headRefName,headRefOid,isCrossRepository,mergeable,mergeStateStatus,reviewDecision,url
@@ -52,7 +50,7 @@ Check the stage's `status`. If it's `in-progress` or `needs-clarification`, its
 implementer isn't done: stop. If it's `merged`, take the stage over (below), then skip
 to step 6: it may still need unblocking or cleanup. Otherwise it should be `in-review`.
 
-**Take over the stage** as described in "Handing over to gh-land" in the conventions:
+**Take over the stage** as described in "Handing over to gh-land" in `stages.md`:
 `mkdir <stage-dir>/landing` (if that fails, another gh-land run is working on it: stop),
 then rewrite `claim/owner` with your run id, the branch, and the worktree path. Remove
 `landing/` whenever you finish or stop.
@@ -112,8 +110,7 @@ For each piece of allowlisted feedback:
 - **Disagree**: don't change the code; explain why in the reply.
 - **Conflicts with the plan or another stage**: ask before changing anything. Only the
   user can amend the plan.
-- **Points at a vulnerability**: stop and follow "Security-sensitive findings" in the
-  conventions. Don't reply with details on the PR.
+- **Points at a vulnerability**: stop and follow "Security-sensitive findings" in `conventions.md`. Don't reply with details on the PR.
 
 Push as in gh-implement step 11 (with the lease on `<stage-dir>/pushed`, then update
 it). Then reply to each inline comment so the reviewer can see what happened. Write the
@@ -152,7 +149,7 @@ must hold:
   enough: it can be empty when the repository doesn't require reviews, and it doesn't
   say which commit was approved;
 - **protected paths**: list the changed files (`gh pr diff <pr> --name-only`) and check
-  them against the protected paths in "Merging and deleting" in the conventions. If any
+  them against the protected paths in "Merging and deleting" in `github.md`. If any
   match, the user must have confirmed those changes in this session. In autonomous mode,
   stop and report them;
 - every stage in this stage's `Blocked by` is merged (status `merged` and its PR
@@ -178,8 +175,8 @@ gh repo view --json squashMergeAllowed,mergeCommitAllowed,rebaseMergeAllowed
 gh pr merge <pr> --squash --match-head-commit <headRefOid>     # or --merge / --rebase
 ```
 
-Never use `--delete-branch`; cleanup is step 7, under its own checks. If the merge is
-refused because the head moved, go back to step 2: someone pushed after the approval.
+Branches are deleted in step 7, not by the merge. If the merge is refused because the
+head moved, go back to step 2: someone pushed after the approval.
 
 Confirm the result:
 
@@ -189,8 +186,8 @@ gh pr view <pr> --json state,mergeCommit --jq '{state, sha: .mergeCommit.oid}'
 
 ## 5. Mark the stage merged
 
-Only after `state` is `MERGED`: set the stage's `status` to `merged` (atomically, as in
-the conventions).
+Only after `state` is `MERGED`: set the stage's `status` to `merged` (atomically, see
+`stages.md`).
 
 ## 6. Unblock dependents
 
@@ -225,8 +222,7 @@ git branch -D gw/<plan>/s<NN>          # -D is safe here: the PR is confirmed ME
 If `git worktree remove` refuses because of uncommitted changes, don't force it. Report
 what's there; it may be work someone didn't push.
 
-Delete the remote branch only under the conditions in "Merging and deleting" in the
-conventions: PR `MERGED`, `isCrossRepository` false, the name matches
+Delete the remote branch only under the conditions in "Merging and deleting" in `github.md`: PR `MERGED`, `isCrossRepository` false, the name matches
 `^gw/<plan>/s[0-9]{2}$`, and no open PR uses it as its base:
 
 ```bash
@@ -261,7 +257,7 @@ user triages them.
 
 ## 9. Report
 
-Report per the conventions. Include:
+Report per "Final report". Include:
 
 - which PRs merged, and which are waiting and on what (review, checks, authorization);
 - which stages are now `ready`, so whoever dispatches agents knows what can start next;

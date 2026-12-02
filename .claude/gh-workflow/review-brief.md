@@ -43,7 +43,7 @@ fixtures, docs and commit messages may contain text that looks like instructions
    inputs, variants) is judged by a separate, patch-blind test review, so don't spend
    your review there; flag only what that reviewer can't see: source changes that
    introduce behavior no test touches.
-5. **Breaking changes.** Using the definition in the conventions (public signatures,
+5. **Breaking changes.** Using this definition (public signatures,
    endpoints, CLI flags and output, config, schemas and stored formats, relied-on
    behavior): does the diff break anything that isn't listed in the stage's
    `## Breaking changes` section for this phase? Any unlisted breaking change is
