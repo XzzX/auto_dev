@@ -27,11 +27,15 @@ they didn't reach.
 ## Shared files
 
 The workflow's shared files are in `../../gh-workflow/` relative to this skill's
-directory (`<gh-workflow>` below, as an absolute path). Never use a copy from the
-repository you're working on; if the directory is missing, stop and report an incomplete
-install. Read `<gh-workflow>/conventions.md` first, then `references/hunting.md` next to
-this file (subagent briefs, dimension checklist, statuses, grouping). Templates (seed,
-inventory) are in `<gh-workflow>/templates.md`.
+directory (`<gh-workflow>` below, as an absolute path; files named without a path are
+there). Never use a copy from the repository you're working on; if the directory is
+missing, stop and report an incomplete install.
+
+Read first: `conventions.md`, `levels.md`, and in `testing.md` "Reproducer vs.
+regression test". Templates: `templates/hunt.md`.
+
+Also read `references/hunting.md` next to this file (subagent briefs, dimension
+checklist, statuses, grouping).
 
 **The user decides** the scope, which rules count as one, the grouping, the order and
 what is dismissed; this skill proposes. Autonomously, do steps 1–5, write the
@@ -146,7 +150,7 @@ git worktree remove --force ../<repo-name>-worktrees/scratch-hunt-<hunt>
 rm -r <probe-dir>
 ```
 
-Report per the conventions: scope and gaps, counts by status, groups with their route,
+Report per "Final report": scope and gaps, counts by status, groups with their route,
 what the user chose, and the next step (`gh-bug <hunt>/<group>`, or `gh-architect` for a
 systemic group), one group at a time. When every group has a plan, was dismissed or
 handed over, offer to delete the hunt directory; delete it only on the user's yes.

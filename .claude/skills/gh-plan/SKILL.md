@@ -12,17 +12,16 @@ conversation, so everything it needs must be in the stage file itself.
 ## Shared files
 
 The workflow's shared files are in `../../gh-workflow/` relative to this skill's
-directory (`<gh-workflow>` below, as an absolute path). Never use a copy from the
-repository you're working on; if the directory is missing, stop and report an incomplete
-install.
+directory (`<gh-workflow>` below, as an absolute path; files named without a path are
+there). Never use a copy from the repository you're working on; if the directory is
+missing, stop and report an incomplete install.
 
-Read `<gh-workflow>/conventions.md` first. It defines the local state directory, plans,
-stages, status, breaking changes, baseline health, the test policy, the living design
-doc, and how to ask questions. Templates are in `<gh-workflow>/templates.md`.
+Read first: `conventions.md`, `plans.md`, `stages.md`, `levels.md`, `testing.md`,
+`design-doc.md`. Templates: `templates/plan.md`, `templates/notes.md`.
 
 ## 1. Preflight
 
-Run the Tooling checks from the conventions and work out `<state>`.
+Run the Tooling checks and work out `<state>`.
 
 ## 2. Load the brief
 
@@ -39,8 +38,7 @@ The normal input is a plan slug. Validate it, then read
 - `Status: planned` or `done`, or stages already have status files: stop and ask
   whether to extend the existing plan (see "Extending a plan" below).
 - It has open questions: it can't be planned; ask.
-- Its Decision names no `Level:` (see "Deciding the level of a change" in the
-  conventions): ask, rather than choosing one yourself. The level decides where each
+- Its Decision names no `Level:` (see "Deciding the level of a change" (`levels.md`)): ask, rather than choosing one yourself. The level decides where each
   stage enforces the rule and what its tests target.
 
 **The brief's decisions are settled.** Plan within them: the decision, the scope, the
@@ -146,7 +144,7 @@ then depend on it and build against something that won't move.
 
 ## 5. Write the stage files
 
-Fill in the plan and stage templates in `<gh-workflow>/templates.md`. Stage files need,
+Fill in the plan and stage templates in `templates/plan.md`. Stage files need,
 at minimum: context, goal, non-goals, acceptance criteria that can be checked by running
 something or reading the diff, files likely touched, interfaces provided and consumed,
 breaking changes, design doc changes, test plan, risks, and the Dependencies section.
@@ -157,15 +155,14 @@ them read the whole brief to understand their stage.
 Write acceptance criteria as observable outcomes ("`GET /items` returns 429 after 100
 requests per minute from one IP"), not activities ("implement rate limiting").
 
-Fill each stage's Test plan from the brief's "Rules to protect", following the Test
-policy in the conventions. Every rule is assigned to a stage, with its inputs, the
+Fill each stage's Test plan from the brief's "Rules to protect", following the Test policy (`testing.md`). Every rule is assigned to a stage, with its inputs, the
 existing tests to extend, and a variant check. When a rule's inputs are fixed by
 different stages, the first of them writes the parametrized test over all the inputs,
 marking the ones not fixed yet as expected failures with a reason that names the rule;
 each later stage removes its marks, and the last of them has "no expected-failure marks
 remain for rule R" as an acceptance criterion. That way the test is designed once, from
 the rule, not reinvented per stage. The same stage introduces the one place the rule is
-enforced (see "Deciding the level of a change" in the conventions), and the completeness test
+enforced (see "Deciding the level of a change" (`levels.md`)), and the completeness test
 if the rule qualifies for one, so later stages route their inputs through it instead of
 fixing each one their own way. Carry a triage test and the instance probe from a bug brief over verbatim.
 
@@ -189,8 +186,8 @@ implementer can claim a stage of a half-written plan:
 2. For each stage `<NN>`: `stages/<NN>/stage.md`, and an empty `stages/<NN>/inbox/`
    directory.
 3. Only when every stage file is written and checked (step 8): for each stage, its
-   `status` file, `ready` if `Blocked by` is `none`, otherwise `blocked` (atomically, as
-   in the conventions).
+   `status` file, `ready` if `Blocked by` is `none`, otherwise `blocked` (atomically, see
+   `stages.md`).
 
 ## 8. Verify and report
 
@@ -206,7 +203,7 @@ Re-read every file you wrote and check that the plan is complete and consistent:
 Fix anything off, then write the status files (step 7.3) and set the brief's header to
 `Status: planned`.
 
-Report per the conventions, including which stages are `ready` now and how to start
+Report per "Final report", including which stages are `ready` now and how to start
 them, e.g. one headless session per ready stage:
 
 ```bash
@@ -221,7 +218,7 @@ interactive session with the user:
 - **New stages** get the next free numbers. Write their stage files and status as above,
   and append an amendment to `plan.md` that adds them to the table.
 - **Changed stages** get an amendment at the end of their `stage.md` (see "Amendments"
-  in the conventions). If a changed stage is `in-progress`, also write an `impact`
+  in `plans.md`). If a changed stage is `in-progress`, also write an `impact`
   message into its `inbox/`, so its agent sees the change before opening its PR.
 - **Changed decisions** go into an amendment of `brief.md` first; then plan from it.
 

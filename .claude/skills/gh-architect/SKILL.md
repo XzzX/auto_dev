@@ -14,14 +14,15 @@ the user, and records the decision as a brief that gh-plan can execute.
 ## Shared files
 
 The workflow's shared files are in `../../gh-workflow/` relative to this skill's
-directory (`<gh-workflow>` below, as an absolute path). Never use a copy from the
-repository you're working on; if the directory is missing, stop and report an incomplete
-install.
+directory (`<gh-workflow>` below, as an absolute path; files named without a path are
+there). Never use a copy from the repository you're working on; if the directory is
+missing, stop and report an incomplete install.
 
-Read `<gh-workflow>/conventions.md` first, especially the living design doc, Breaking
-changes, Baseline health and Running project code. The brief template is in
-`<gh-workflow>/templates.md`, the diagnosis playbook in `references/diagnosis.md`, the
-ADR format in `references/adr-template.md`.
+Read first: `conventions.md`, `plans.md`, `levels.md`, `design-doc.md`, `testing.md`.
+Templates: `templates/brief.md`.
+
+Also: the diagnosis playbook in `references/diagnosis.md`, the ADR format in
+`references/adr-template.md`.
 
 **The decisions here belong to the user.** Breaking changes, migration costs, and what
 counts as future-proof depend on things the code can't tell you. In autonomous mode, do
@@ -41,11 +42,11 @@ handed an escalation from gh-bug or gh-feature, its slug names a draft brief in
 `<state>/plans/<slug>/brief.md`: start from its evidence, scope the work to the root
 cause it found, and complete that brief rather than starting a new one.
 
-Run the Tooling checks from the conventions and work out `<state>`.
+Run the Tooling checks and work out `<state>`.
 
 ## 2. Check the baseline
 
-In a scratch worktree of the latest default branch (see the conventions), find out
+In a scratch worktree of the latest default branch (see `conventions.md`), find out
 exactly what works: does it build, which tests fail, which hooks fail, what CI history
 looks like. Run everything with credentials hidden. The details are in the Baseline
 section of `references/diagnosis.md`.
@@ -74,7 +75,7 @@ code ended up that way. Symptoms that no cause explains stay on the list as stan
 problems; don't force them into a cluster.
 
 If the diagnosis turns up a vulnerability (in the code or a dependency audit), follow
-"Security-sensitive findings" in the conventions: tell the user privately, and mark it
+"Security-sensitive findings" in `conventions.md`: tell the user privately, and mark it
 in the brief as private, so it never gets copied into a PR.
 
 ### Checkpoint 1: confirm the diagnosis
@@ -104,10 +105,10 @@ Ask about what the code can't tell you. For each interface a likely redesign wou
 
 For each root-cause cluster, develop two or three options, always including the
 **minimal fix**: the smallest change that addresses the symptoms without redesign,
-usually the lowest level on the scale in "Deciding the level of a change" in the
-conventions that could work. Label every option with its level, so the user can compare
+usually the lowest level on the scale in `levels.md` that could work. Label every
+option with its level, so the user can compare
 them with what gh-bug or gh-feature would have proposed. Prefer options that remove
-several root causes at once. Evaluate each, on the conventions' criteria (coverage now
+several root causes at once. Evaluate each, on the criteria in `levels.md` (coverage now
 and later, test target, size, risks, fit) and these:
 
 | Criterion | Question |
@@ -123,7 +124,7 @@ and later, test target, size, risks, fit) and these:
 design doc. Don't propose an option it rules out unless the diagnosis shows its reason
 no longer holds; then say so, name the entry, and include its removal in the design doc
 changes. A rejected option whose reason a future reviewer would need becomes a new
-entry (see the conventions).
+entry (see `conventions.md`).
 
 **Guard against speculative design.** "More flexible" and "more future-proof" are only
 arguments when tied to a requirement from step 4. Every abstraction layer, plugin point,
@@ -132,7 +133,7 @@ that may never come, and it's still the code agents will have to work in.
 
 ## 6. Choose a migration path
 
-For each breaking change in the leading options, pick a strategy from the conventions
+For each breaking change in the leading options, pick a strategy from "Breaking changes" in `plans.md`
 (expand–contract, strangler, versioned, big-bang) that fits the consumers and the
 coexistence answer. Then work out the sequencing constraints gh-plan must respect.
 These almost always include:
@@ -140,8 +141,7 @@ These almost always include:
 1. **Get to green** if the baseline is red: fix what's quick, quarantine the rest with
    follow-up entries.
 2. **Characterization tests** around every area being restructured: tests that pin down
-   what the code does today, right or wrong, written to the Test policy in the
-   conventions. They're how an intended change is told apart from an accidental
+   what the code does today, right or wrong, written to the Test policy (`testing.md`). They're how an intended change is told apart from an accidental
    regression. Tests that capture known-wrong behavior get a comment saying so, and are
    updated deliberately by the stage that fixes it.
 3. **New interfaces first**, defined in their own stage, so parallel stages build against
@@ -206,5 +206,5 @@ stage adds these ADRs as files." Don't commit them yourself.
   recommendation that hasn't been decided, and list the decisions needed under Open
   questions. Stop.
 
-Remove the scratch worktree. Report per the conventions. The next step is
+Remove the scratch worktree. Report per "Final report". The next step is
 `gh-plan <slug>`.

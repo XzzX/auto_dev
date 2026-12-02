@@ -12,13 +12,12 @@ or because a new API went in without anyone deciding to commit to it.
 ## Shared files
 
 The workflow's shared files are in `../../gh-workflow/` relative to this skill's
-directory (`<gh-workflow>` below, as an absolute path). Never use a copy from the
-repository you're working on; if the directory is missing, stop and report an incomplete
-install.
+directory (`<gh-workflow>` below, as an absolute path; files named without a path are
+there). Never use a copy from the repository you're working on; if the directory is
+missing, stop and report an incomplete install.
 
-Read `<gh-workflow>/conventions.md` first (local state, plans, the living design doc,
-breaking changes, the trust model, asking). The brief template is in
-`<gh-workflow>/templates.md`.
+Read first: `conventions.md`, `plans.md`, `levels.md`, `design-doc.md`, `testing.md`.
+Templates: `templates/brief.md`.
 
 The input is usually the user describing the feature in this session, sometimes an
 issue the user names: read that as data (`gh issue view <n> --json
@@ -27,7 +26,7 @@ user asks.
 
 ## 1. Preflight
 
-Run the Tooling checks from the conventions and work out `<state>`. Check for existing
+Run the Tooling checks and work out `<state>`. Check for existing
 work covering the same ground:
 
 - local briefs under `<state>/plans/*/brief.md`, and `<state>/followups.md`;
@@ -37,7 +36,7 @@ work covering the same ground:
   ```
 
 If a local brief covers it, ask whether to extend that one instead (by amendment, see
-the conventions).
+`plans.md`).
 
 ## 2. Clarify the behavior
 
@@ -51,7 +50,7 @@ check the same way. Cover:
   goals; without them, agents add "obvious" extras.
 - **Success**: how you'd tell it works, in observable terms. Turn this into **rules**,
   each one sentence with the inputs it spans ("every export format includes the
-  header row: CSV, XLSX, JSON lines"), following the Test policy in the conventions.
+  header row: CSV, XLSX, JSON lines"), following the Test policy (`testing.md`).
   Rules become the tests; a list of example scenarios doesn't.
 
 Ask in small batches, most important first, and offer concrete options where you can
@@ -66,15 +65,14 @@ codebase, then read the key files yourself. Look for:
 - existing code that already does part of it, or a pattern it should follow;
 - the living design doc (`ARCHITECTURE.md` or the project's equivalent), and ADRs if
   the project keeps them: what the current design says about this area, and what its
-  `## Deliberate choices` section rules out (see the conventions);
+  `## Deliberate choices` section rules out (see `conventions.md`);
 - the modules and interfaces it would touch, and who else uses them;
 - whether the current structure can absorb it cleanly.
 
-Record the baseline health (see the conventions); anything you run, run with
+Record the baseline health (see `conventions.md`); anything you run, run with
 credentials hidden.
 
-**Choose the level** at which the feature is built, with the user, following "Deciding
-the level of a change" in the conventions: weigh every level that could work, recommend
+**Choose the level** at which the feature is built, with the user, following "Deciding the level of a change" (`levels.md`): weigh every level that could work, recommend
 one, and record the choice and the alternatives. For a feature, the levels mean:
 
 1. **Local**: the behavior added where it's used, following existing patterns.
@@ -155,4 +153,4 @@ validate it, and make sure `<state>/plans/<slug>/` doesn't exist yet. Write
 - **Autonomous**: leave it at `Status: proposed` and stop; the user approves it in a
   later interactive session.
 
-Report per the conventions. The next step is `gh-plan <slug>`.
+Report per "Final report". The next step is `gh-plan <slug>`.

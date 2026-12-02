@@ -12,10 +12,12 @@ patch the symptom, and the symptom is often one of several caused by the same fl
 ## Shared files
 
 The workflow's shared files are in `../../gh-workflow/` relative to this skill's
-directory (`<gh-workflow>` below, as an absolute path). Never use a copy from the
-repository you're working on; if the directory is missing, stop and report an incomplete
-install. Read `<gh-workflow>/conventions.md` first; templates are in
-`<gh-workflow>/templates.md`.
+directory (`<gh-workflow>` below, as an absolute path; files named without a path are
+there). Never use a copy from the repository you're working on; if the directory is
+missing, stop and report an incomplete install.
+
+Read first: `conventions.md`, `plans.md`, `levels.md`, `testing.md`. Templates:
+`templates/brief.md`, `templates/plan.md`, `templates/hunt.md` (seed).
 
 ## Budget
 
@@ -53,11 +55,11 @@ other groups (ordering, a shared helper) in the brief.
 
 ## 1. Preflight and security check
 
-Run the Tooling checks from the conventions and work out `<state>`.
+Run the Tooling checks and work out `<state>`.
 
 If the bug could plausibly be a vulnerability (auth bypass, injection, data exposure,
 privilege escalation, memory corruption, leaking secrets, an attacker-triggerable crash),
-follow "Security-sensitive findings" in the conventions. Investigation may continue
+follow "Security-sensitive findings" in `conventions.md`. Investigation may continue
 locally, but nothing leaves the machine until the user decides on disclosure; record
 that decision in the brief's Constraints, so the PR describes the fix neutrally.
 
@@ -240,7 +242,7 @@ questions, so the limits of the search stay visible.
 
 ## 7. Choose the level of the fix
 
-Follow "Deciding the level of a change" in the conventions: weigh every level that could
+Follow "Deciding the level of a change" (`levels.md`): weigh every level that could
 restore the rule, recommend one, and record the choice and the alternatives. For a bug,
 coverage now is what the probe shows; coverage later is whether the next input of that
 kind would be right without anyone remembering the rule. Without a hunt, coverage now is
@@ -339,6 +341,6 @@ git worktree remove --force ../<repo-name>-worktrees/scratch-bug-<slug>
 rm -r <repro-dir>
 ```
 
-(`--force` is fine: the worktree is detached scratch.) Report per the conventions: the
+(`--force` is fine: the worktree is detached scratch.) Report per "Final report": the
 plan or hunt slug, the level, how far the search went and what stayed `not checked`, new
 follow-up entries, and the next skill to run.

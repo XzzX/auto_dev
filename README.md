@@ -54,7 +54,8 @@ fresh clone, another machine, or an ephemeral cloud session starts with empty st
 
 ## Install
 
-Requires the [Claude Code](https://code.claude.com) CLI and the `gh` CLI, logged in.
+Requires the [Claude Code](https://code.claude.com) CLI, the `gh` CLI (logged in), and
+`python3` for the guard hook.
 
 **For all your projects**, symlink into `~/.claude`. Pin a reviewed version rather than
 following a branch, since these files steer agents in every project:
@@ -76,6 +77,35 @@ rm ~/.claude/skills/gh-implement-issue
 **For one project**, copy the three directories into that project's `.claude/`.
 
 Install all of it: the skills depend on `gh-workflow/` and on each other.
+
+### Guard hook
+
+`gh-workflow/hooks/guard.py` blocks the most dangerous git and gh commands: skipping
+hooks, force-pushing without an explicit lease, pushing to or deleting the default
+branch, deleting branches the workflow doesn't own, unpinned merges, and force-removing
+non-scratch worktrees. Hooks in settings also apply to subagents. Add it to
+`~/.claude/settings.json` (or a project's `.claude/settings.json`, with
+`"$CLAUDE_PROJECT_DIR"/.claude/gh-workflow/hooks/guard.py` as the command):
+
+```json
+{
+  "hooks": {
+    "PreToolUse": [
+      {
+        "matcher": "Bash",
+        "hooks": [
+          { "type": "command", "command": "python3 \"$HOME\"/.claude/gh-workflow/hooks/guard.py" }
+        ]
+      }
+    ]
+  }
+}
+```
+
+It acts only in repositories that have the workflow's state directory (created in "Per
+repository" below), so your other projects are unaffected. Start Claude Code with
+`GH_WORKFLOW_GUARD=off` to disable it. It matches command text: a guardrail against
+mistakes, not a security boundary. Its tests: `python3 .claude/gh-workflow/hooks/test_guard.py`.
 
 ### Per repository
 
@@ -118,9 +148,9 @@ allowlisted login on the exact commit being merged.
 
 ## Limits
 
-The skills' safeguards (see "Trust model", "Running project code" and "Merging and
-deleting" in `.claude/gh-workflow/conventions.md`) are instructions to the model, not
-enforcement. Before running agents unattended, add what enforces them:
+Apart from the guard hook, the skills' safeguards (see "Trust model" and "Running
+project code" in `.claude/gh-workflow/conventions.md`, and `github.md`) are instructions
+to the model, not enforcement. Before running agents unattended, add what enforces them:
 
 - **A dedicated bot account** with a fine-grained token for this one repository:
   contents and pull requests read/write, no workflow, admin, or gist permissions.
