@@ -12,8 +12,8 @@ main way an outsider could steer them.
 
 | Skill | Does |
 |---|---|
-| `gh-bug` | Reproduces a bug, finds the root cause and the rule it breaks, runs a quick bounded check of the neighbouring routes, writes a rule-level regression test, and writes a one-stage plan or a brief. Kept fast: breadth is left to `gh-hunt` |
-| `gh-hunt` | Hunts every instance of a rule a bug broke: blind subagents list routes and candidates per area, each candidate is proven with a reproducer, and confirmed bugs are grouped into an inventory, one plan per group (each through `gh-bug`). Only runs when you invoke it |
+| `gh-bug` | Reproduces a bug, finds the root cause and the rule it breaks, searches the repository for other instances of the rule and probes them, writes a rule-level regression test, and writes a one-stage plan or a brief |
+| `gh-hunt` | Deep search for when gh-bug's search overflows: blind subagents list routes and candidates per area, each candidate is proven with a reproducer, and confirmed bugs are grouped into an inventory, one plan per group (each through `gh-bug`). Only runs when you invoke it |
 | `gh-feature` | Turns a feature idea into an approved brief: behavior, non-goals, public API, rollout |
 | `gh-architect` | Diagnoses a struggling codebase, traces symptoms to root causes, and decides a redesign (including approved breaking changes) with you |
 | `gh-deepen` | Scans for shallow modules worth deepening, presents ranked candidates, designs the one you pick twice, and writes a refactor brief, or records a rejection as a deliberate choice. Only runs when you invoke it |
@@ -24,7 +24,7 @@ main way an outsider could steer them.
 ```
 gh-bug ──────┬─(one PR)────────────────────────► one-stage plan ─┐
              ├─(systemic)──► gh-architect                        │
-             └─(rule has many instances)──► gh-hunt ──► inventory
+             └─(search overflows)─────────► gh-hunt ──► inventory
                                               └─ per group ──► gh-bug ┘
 gh-feature ──┬────────────────────────► brief ──► gh-plan ──► gh-implement ──► gh-land
              └─(breaking)──► gh-architect ──► brief             │

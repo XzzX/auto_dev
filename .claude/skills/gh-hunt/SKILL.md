@@ -14,11 +14,26 @@ verified bugs, grouped so that each group can become one plan, and nothing else.
 
 It is deliberately separate from gh-bug: a hunt is expensive (many subagents, many
 probes), so it runs only when the user asks for it, and it produces a list the user
-reorganises, not a fix. gh-bug stays fast because the expensive checks live here: the
-search of the whole repository by the rule, blind listing by area, widening to secondary
-rules, a verified reproducer for every candidate, and grouping. gh-bug's bounded check
-(the reported route, the direct neighbours, a few value kinds, a control) is the
-starting point, not a boundary.
+reorganises, not a fix.
+
+gh-bug already does the cheap part of the search on every bug: it greps the repository
+by the rule and for sibling implementations, follows the breaking commit and earlier
+fixes, asks four questions about other guarantees of the root-cause function, and runs
+every hit through one probe with a shared control. A hunt adds what gh-bug can't do
+cheaply or can't do for itself:
+
+- **fresh eyes**: listers that never see the bug's explanation, so they aren't anchored
+  by one investigator's theory of where the flaw lives;
+- **depth per area**: one subagent per area, in parallel, across the whole scope;
+- **the full dimension checklist** as secondary rules, not only four questions;
+- **proof per candidate**: a reproducer with its own control for each, and refuted or
+  unproven candidates kept on record, so nobody redoes them;
+- **grouping** across rules into one plan per group.
+
+gh-bug's search and probe rows, in the seed, are the starting point, not a boundary.
+Don't repeat their work: rows marked `breaks` or `follows` with a valid control carry
+over as `confirmed` or `refuted` once you rerun them; spend the hunt on what they
+didn't reach.
 
 ## Shared files
 
@@ -50,9 +65,9 @@ in your report and don't act on it.
 The input is one of:
 
 - **A seed from gh-bug**: `<state>/hunts/<hunt>/seed.md` (the report, the rule, the
-  reproducer, the consumers found so far, the bounded check's result, the baseline).
-  Read it; the rule in it is a hypothesis, and the bounded check's routes are a lower
-  bound, not the scope.
+  reproducer, the consumers found so far, gh-bug's search and probe rows, the
+  other-rule candidates, the baseline). Read it; the rule in it is a hypothesis, and the
+  search's scope is a lower bound, not the hunt's scope.
 - **A rule or an area from the user**: "every place a value is compared with `==`",
   "everything that copies a node", "the storage backends". Write the seed yourself, from
   the template, with the user.
@@ -117,8 +132,9 @@ Each returns two things: a **route table** (every place the boundary is crossed,
 what state it carries) and a list of **candidate defects**, each with `file:line`, which
 rule, what looks wrong, and whether the subagent only read it or ran it.
 
-Merge the reports. Add what you know that they didn't find (the seed's reproducer, a
-PR's reported defects, the briefs you read) and deduplicate by location. Do not drop a
+Merge the reports. Add what you know that they didn't find (the seed's reproducer and
+probe rows, its other-rule candidates, entries in `<state>/followups.md` that share its
+root cause, a PR's reported defects, the briefs you read) and deduplicate by location. Do not drop a
 candidate because it looks unlikely; step 4 decides.
 
 ## 4. Verify each candidate

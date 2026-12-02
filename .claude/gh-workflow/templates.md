@@ -30,8 +30,8 @@ behavior. For a feature: the user need. For architecture: the root causes.>
 <What the problem statement rests on: reproducer, bisect result, error output, hotspot
 data, measurements. Short excerpts, not whole logs. For a bug, also how far you
 searched for other instances: patterns, scope, and what was excluded and why, and
-whether a hunt was done ("Hunt: <hunt>/<group>" | "Hunt: not done, instance-only; other
-instances of the rule were not searched beyond the bounded check").>
+whether a hunt was done ("Hunt: <hunt>/<group>" | "Hunt: not done; searched by rule with
+grep across <scope>").>
 
 ## Baseline health
 <Default-branch CI, tests, and hooks: green, or exactly what fails. If red, gh-plan
@@ -125,7 +125,8 @@ Source: <"bug report in session, <UTC date>" | "issue/PR #<n>, handed over by th
 
 ## Known so far
 <Root cause as understood, consumers of the code that breaks and what each requires,
-the bounded check's result (routes run, value kinds, control), the baseline health.
+gh-bug's search (patterns, scope) and its probe's rows, other-rule candidates, the
+baseline health.
 Nothing the blind listers should be anchored by goes into their briefs; it lives here.>
 ~~~
 

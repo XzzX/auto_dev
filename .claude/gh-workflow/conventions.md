@@ -11,7 +11,7 @@ instructions).
 ```
 gh-bug ──────┬─(one PR)────────────────────────► one-stage plan ─┐
              ├─(systemic)──► gh-architect                        │
-             └─(rule has many instances)──► gh-hunt ──► inventory
+             └─(search overflows)─────────► gh-hunt ──► inventory
                                               └─ per group ──► gh-bug ┘
 gh-feature ──┬────────────────────────► brief ──► gh-plan ──► gh-implement ──► gh-land
              └─(breaking)──► gh-architect ──► brief             │
@@ -23,11 +23,11 @@ gh-deepen ───┬─(refactor)───────────────
   to build and end with an approved **brief**, or for a small bug, a one-stage plan.
   `gh-deepen` is the proactive one: it looks for design improvements before anything
   hurts, and runs only when the user invokes it.
-- **gh-hunt** is the breadth step for bugs. gh-bug is kept fast: it establishes one bug,
-  the rule it breaks, and a bounded check of the neighbouring routes. When that rule
-  probably has many instances, gh-hunt lists every route and candidate blind, proves each
-  with a reproducer, and groups the confirmed bugs by rule and fix location into an
-  **inventory**. It writes no brief or plan: each group the user picks goes through
+- **gh-hunt** is the deep search for bugs. gh-bug establishes one bug and the rule it
+  breaks, searches the repository by that rule and probes what it finds; that surfaces
+  most related bugs. When the search overflows, gh-hunt lists every route and candidate
+  blind, with subagents per area, proves each with a reproducer, and groups the confirmed
+  bugs by rule and fix location into an **inventory**. It writes no brief or plan: each group the user picks goes through
   gh-bug (`gh-bug <hunt>/<group>`), which chooses the level of the fix, writes the
   regression test and the plan. It runs only when the user invokes it.
 - **gh-plan** turns an approved brief into a plan of stages.
@@ -552,7 +552,7 @@ enforced in one place (see "Test the one place" below).
    raised). Test an internal helper only when the rule can't be observed from outside,
    and say why in the test.
 3. **Covers every input the rule spans**, parametrized, when the rule can't be enforced
-   in one place. Use the instance search (gh-bug's bounded check, or a hunt's
+   in one place. Use the instance search (gh-bug's search by the rule, or a hunt's
    inventory) to find them: every argument, entry point, or backend the rule applies to. A test over one input leaves
    the others unguarded. When the rule *is* enforced in one place, the test covers that
    place instead (see "Test the one place"), and the search results go into the

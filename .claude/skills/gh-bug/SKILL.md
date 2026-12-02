@@ -1,6 +1,6 @@
 ---
 name: gh-bug
-description: Investigate a bug before anyone fixes it - reproduce it, bisect regressions, find the root cause and the rule it breaks, run a quick bounded check of the neighbouring routes, let the user choose the level of the fix (patch each instance, one place every input goes through, enforcement by construction, or restructuring), and write a rule-level regression test - then turn it into a local one-stage plan (small fix) or a brief for gh-plan (larger fix), escalate to gh-architect when the cause is structural, or hand the rule to gh-hunt when it probably has many instances. Also takes one group of a gh-hunt inventory (`<hunt>/<group>`) to a plan. Use whenever the user reports a bug, crash, error, regression, wrong output or flaky behavior and wants it fixed or tracked, even if they just paste an error message or name an issue.
+description: Investigate a bug before anyone fixes it - reproduce it, bisect regressions, find the root cause and the rule it breaks, search the repository for other instances of the rule (sibling implementations, the breaking commit, other guarantees of the same code) and probe them, let the user choose the level of the fix (patch each instance, one place every input goes through, enforcement by construction, or restructuring), and write a rule-level regression test - then turn it into a local one-stage plan (small fix) or a brief for gh-plan (larger fix), escalate to gh-architect when the cause is structural, or recommend gh-hunt when the search overflows. Also takes one group of a gh-hunt inventory (`<hunt>/<group>`) to a plan. Use whenever the user reports a bug, crash, error, regression, wrong output or flaky behavior and wants it fixed or tracked, even if they just paste an error message or name an issue.
 ---
 
 # gh-bug
@@ -25,20 +25,24 @@ asking). Templates are in `<gh-workflow>/templates.md`.
 
 ## Budget: what gh-bug does, and what it leaves to gh-hunt
 
-gh-bug is meant to be fast and cheap. It keeps the checks that are either quick or that
-a plan can't do without, and leaves breadth to gh-hunt, which the user runs separately.
+gh-bug runs on every bug, so it keeps the checks that surface most related bugs for
+little cost: they look where related bugs usually sit (every place that handles the same
+kind of value, sibling implementations, the commit that broke it, the other guarantees of
+the function already open). gh-hunt, which the user runs only sometimes, keeps what is
+expensive or needs fresh eyes.
 
 | gh-bug (every bug) | gh-hunt (only when the user invokes it) |
 |---|---|
-| Security check; the facts of the report; related local plans, hunts and a PR the user names | Search of the whole repository by the rule, including APIs far from the bug |
-| One reproducer through the public API; bisect if it's a regression | Blind lister subagents per area, unanchored by this bug |
-| Root cause, the rule as a guarantee, the consumers of the broken code | Secondary rules from the dimension checklist |
-| **One** instance probe: the reported route for real, the direct neighbours found by grep, 2–3 value kinds, a control | A verified reproducer with a control for every candidate |
-| The level of the fix, the regression test, the plan | Grouping confirmed bugs into one plan each |
+| Security check; the facts of the report; related local plans, hunts and a PR the user names | |
+| One reproducer through the public API; bisect if it's a regression, and what else the breaking commit changed | |
+| Root cause, the rule as a guarantee, the consumers; four questions about other guarantees of the same code | Secondary rules from the full dimension checklist, across the scope |
+| Search of the whole repository by the rule and for sibling implementations, by you with grep (one Explore subagent for a large codebase) | Blind lister subagents, one per area, unanchored by this bug's explanation |
+| **One** instance probe: every hit a row, a few value kinds, one shared control | A reproducer with its own control for every candidate; refuted and unproven candidates kept on record |
+| The level of the fix, the regression test, the plan; other-rule bugs to `followups.md` | Grouping confirmed bugs, across rules, into one plan each |
 
-So, in gh-bug: **no subagents for discovery, one reproducer, one probe, and no full
-local test-suite run** unless CI can't tell you the baseline. When the check below
-outgrows one probe, that is the signal for a hunt, not for a bigger check.
+So, in gh-bug: **at most one Explore subagent, one reproducer, one probe, and no full
+local test-suite run** unless CI can't tell you the baseline. When the search outgrows
+one probe, that is the signal for a hunt, not for a bigger probe.
 
 ## Input
 
@@ -59,7 +63,7 @@ reproducers in its `repro/`, so most of the work is already done:
 - step 3 re-runs the group's reproducers on the latest default branch, and tells the user
   about any that no longer fail;
 - step 4 (bisect) is skipped unless the user wants it;
-- step 5 traces the root cause and confirms the rule; step 6 does no new discovery: the
+- step 5 traces the root cause and confirms the rule; step 6 does no new search: the
   group's entries are the instances, and the probe runs them, plus a control;
 - steps 7 to 11 are unchanged; the proposed level is a starting point, not a decision.
 
@@ -164,6 +168,14 @@ known-good point, `git log -L` on the failing function or `git log -S '<identifi
 is cheaper and usually enough. The offending commit, and its PR, explain the intent the
 fix must preserve.
 
+Then use the history for the search in step 6; it costs two commands:
+
+- **What else the breaking commit changed** (`git show --stat <commit>`): the other files
+  it touched often got the same change, and the same bug.
+- **Earlier fixes of the same code** (`git log --oneline -L :<function>:<file>`, or
+  `git log -S`): a rule fixed before and broken again is usually broken elsewhere too;
+  note the places those fixes touched.
+
 ## 5. Root cause, rule and consumers
 
 Trace from the symptom to the cause: the first place where the program's state goes
@@ -193,44 +205,79 @@ field or format, and note what each requires. A fix location that looks clean ma
 read by a save format, a hash or a database; those are constraints on the fix, and they
 go into the brief.
 
-## 6. Bounded check of the neighbours
+**Other guarantees of the same code.** You have the root-cause function open; ask four
+questions about it, the ones that most often find a second bug next to the first:
 
-One **instance probe** (see "Reproducer vs. regression test" in the conventions): a
-single script in `<repro-dir>`, built through the public API, that prints one line per
-case. It is not a hunt; its job is to show the reported route is understood, to find
-the obvious second instance, and to say whether a hunt is needed. Its rows:
+- Does it carry or handle correctly the state *other than* the reported value (other
+  fields, flags, connections, identity, anything set after construction)?
+- Can a user value equal the sentinel or default it uses for "unset", and does an
+  explicit `None` or default survive?
+- Does it compare or truth-test user values (`==`, `in`, `if value`) that may be
+  arrays, frames or other objects without a plain boolean result?
+- Does one representation serve both a save format (JSON, database, hash) and an exact
+  copy (worker, undo, sweep)?
+
+A yes is a candidate for a **different rule**. It gets a row in the probe (step 6); if
+it fails, it goes to `<state>/followups.md` with the rule and the probe row, not into
+this plan, unless the user decides otherwise.
+
+## 6. Search for other instances, and probe them
+
+**Scope the search by the rule, not by where the symptom appeared.** Do it yourself with
+Grep; in a large codebase, at most one Explore subagent, given the rule and the patterns
+to search for. Search for:
+
+- **Every place the rule applies**: every parameter, field or call that handles the kind
+  of value the rule is about, in the whole repository, including public APIs far from
+  the bug (constructors, `save`/`load`, settings, a GUI, the other packages). A rule
+  about user-supplied paths covers a node port, a `save()` argument and a GUI
+  constructor alike.
+- **Every route across the boundary**: the callers of the function, field or format named
+  in the root cause, and every other place the object crosses the boundary the report
+  names (worker, executor, queue, file, database, network, copy).
+- **Sibling implementations**: other subclasses, backends or implementations of the same
+  interface, and copies of the same code (search for a distinctive line of the broken
+  function). Copied code tends to carry the same bug.
+- **The places from the history** in step 4.
+
+Then write one **instance probe** (see "Reproducer vs. regression test" in the
+conventions): a single script in `<repro-dir>`, built through the public API, that
+prints one line per row and its status. Its rows:
 
 - **The route named in the report, for real**: the real executor, queue or file, not a
   stand-in. This one is never "not covered": run it, or stop and ask.
-- **The direct neighbours**: grep (yourself, no subagents) for the callers of the
-  function, field or format named in the root cause, and for the other places the
-  object crosses the boundary the report names (worker, executor, queue, file,
-  database, network, copy). Run those that are quick to run; list the rest.
+- **Every hit from the search** that applies, run through its public entry point. A hit
+  that would need a cluster, a service or a long setup is listed as "not checked", with
+  what it would take.
 - **Two or three other value or object kinds** the code treats specially.
+- **The other-guarantee candidates** from step 5.
 - **The cases of a PR or issue** found in step 2; say what it adds and what the probe
   doesn't confirm.
-- **A control**: a case the rule must hold for and that works, green on every route. A
-  failing control, or a failure that doesn't depend on the input, is a harness error:
-  fix it and rerun, and report what couldn't be made valid as "not covered".
+- **One control**, shared by all rows: a case the rule must hold for and that works,
+  green on every route. A failing control, or a failure that doesn't depend on the
+  input, is a harness error: fix it and rerun, and report what couldn't be made valid as
+  "not checked".
 
-When a row surprises you (a case that should fail passes, two similar objects behave
-differently), explain it before going on: it's often another bug or a harness error.
+Mark each row `breaks`, `follows`, or `not checked` (with the reason). When a row
+surprises you (a case that should fail passes, two similar objects behave differently),
+explain it before going on: it's often another bug or a harness error.
 
-Record in the brief's Evidence what you grepped for, where, what ran, and what you left
-out and why ("out of scope" needs a reason a reviewer can check, never "it's a
-different module"). Say plainly that the check is bounded.
+Record in the brief's Evidence the patterns you searched for, where (which packages and
+directories), the probe's rows, and anything you left out and why ("out of scope" needs a
+reason a reviewer can check, never "it's a different module"). This list does two jobs:
+it finds the other instances, and it defines what the fix must reach.
 
-### Hunt or instance-only
+### Hunt or not
 
-Decide, and tell the user, whether the rule probably has many instances. Recommend a
-hunt if any of these holds:
+Most bugs end here: the search found the instances, and the fix covers them. Recommend a
+hunt to the user only when the search itself overflows:
 
-- the code decides by a value type or a flag;
-- the boundary is a copy, a serialisation, a comparison, or a shared helper many things
-  go through;
-- the probe found a second instance, or a surprise you couldn't fully explain;
-- the neighbours didn't fit one probe (another package, many routes to set up);
-- the user says the repository is known to be buggy.
+- the hits don't fit one probe (several packages, many routes that each need their own
+  setup), or many rows stay `not checked`;
+- the instances that break the rule need different kinds of fix, so they'd be several
+  plans;
+- `followups.md` gains several other-rule bugs from this one root cause;
+- a surprise in the probe stays unexplained, so you don't trust the search.
 
 To hand over: agree a hunt slug with the user and validate it, write the seed from the
 template to `<state>/hunts/<hunt>/seed.md` (the rule, the reproducer verbatim, the root
@@ -238,11 +285,10 @@ cause, the consumers, the probe's result, the baseline), copy the reproducer and
 into `<state>/hunts/<hunt>/repro/`, tell the user to run `/gh-hunt <hunt>`, and go to
 step 11. gh-hunt is invoked by the user only; don't start it yourself.
 
-If the user prefers to go on, or the bug is a local logic error with no shared rule,
-continue as **instance-only**: the brief and the stage say so ("other instances of the
-rule were not searched beyond the bounded check"), and the neighbours the check didn't
-cover go into the brief's Open questions. A narrow fix with a narrow test makes a PR
-look finished while the same bug survives next door; the label keeps that visible.
+Otherwise, or if the user prefers to go on, continue. The brief's `Hunt:` line says what
+was done ("Hunt: not done; searched by rule with grep across <scope>"), and every
+`not checked` row goes into its Open questions. That keeps the limits of the search
+visible: a fix that covers what was found can still look more finished than it is.
 
 ## 7. Choose the level of the fix
 
@@ -259,9 +305,9 @@ one, record the choice and the alternatives. For a bug:
 4. **Restructure**: hand over to gh-architect (step 10c).
 
 Coverage now is what the probe shows; coverage later is whether the next input of that
-kind would be right without anyone remembering the rule. For an instance-only fix,
-"coverage now" is only as wide as the bounded check: level 2 or 3 is then worth more,
-because it also reaches instances nobody has found.
+kind would be right without anyone remembering the rule. Without a hunt, "coverage now"
+is only as wide as the search: level 2 or 3 is worth more, because it also reaches
+instances the search missed.
 
 ## 8. Write the regression test
 
@@ -323,8 +369,8 @@ Agree a plan slug with the user (in autonomous mode, derive one from the rule, e
 ## 10a. Single fix: a one-stage plan
 
 Write `<state>/plans/<slug>/brief.md` from the brief template with `Type: bug`: Problem
-(observed vs. expected), Evidence (reproducer, bisect result, the probe's rows with their
-status, the `Hunt:` line), the rule, Decision (the level and where the rule is enforced)
+(observed vs. expected), Evidence (reproducer, bisect result, the search, the probe's rows
+with their status, the `Hunt:` line), the rule, Decision (the level and where the rule is enforced)
 and Alternatives considered (the other levels with their trade-offs),
 `Breaking-change register: None.`, Design doc changes (usually "None."), and `Source`.
 
@@ -382,4 +428,5 @@ rm -r <repro-dir>
 
 `--force` is fine here: the scratch worktree is detached and holds only your
 investigation. Report per the conventions: the plan slug (or hunt slug), the level
-chosen, whether the plan is `instance-only`, and the next skill to run.
+chosen, how far the search went and what stayed `not checked`, new follow-up entries
+(other-rule bugs), and the next skill to run.
