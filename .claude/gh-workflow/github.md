@@ -79,7 +79,8 @@ where `$(...)` and backticks would run.
 
 Push only the branch named in your own claim, never the default branch. After a rebase,
 lease on the SHA in `<stage-dir>/pushed`, so a push from anywhere else is never
-overwritten (a bare `--force-with-lease` leases on whatever was just fetched):
+overwritten. Never `--force`, and never a bare `--force-with-lease` (it leases on
+whatever was just fetched, which protects nothing):
 
 ```bash
 git -C <worktree> push --force-with-lease=gw/<plan>/s<NN>:<last-pushed-sha> origin gw/<plan>/s<NN>

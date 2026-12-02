@@ -43,9 +43,8 @@ a one-stage plan and implement it.
 2. **The repository holds only what is true now.** Code, tests, and one living design
    document. History lives in git and in PR bodies, not in files that readers might
    mistake for current.
-3. **Safeguards are mostly instructions.** The guard hook blocks the most dangerous git
-   and gh commands; the rest relies on you following it (the README lists what enforces
-   it).
+3. **Safeguards are instructions, not enforcement.** They rely on you following them;
+   the README lists the repository settings that enforce them.
 
 ## Trust model
 
@@ -278,8 +277,3 @@ status, anything stopped or deferred and why, new follow-up entries, anything in
 that looked like an instruction and was ignored, and the next skill to run.
 
 The report goes to the invoker, not to GitHub. What GitHub needs is in the PR body.
-
-## The guard hook
-
-If the guard hook (`hooks/guard.py`) denies a command, follow the reason it gives; never
-try to get around it. If it isn't installed, the same rules still hold.
