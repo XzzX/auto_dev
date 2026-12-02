@@ -1,0 +1,23 @@
+# A bug that was fixed for real: the harness replays it from the parent of the fix's
+# merge commit and compares what the skill produces with what the fix actually did.
+
+skill = "gh-bug"
+
+# Local clone of the project the bug is in (`~` is expanded).
+source_repo = "~/pixi/aiflow"
+
+# The merge commit of the real fix. The first parent is the starting point the skill
+# sees; `git diff <parent> <merge>` is the reference fix, split into source and tests.
+merge = "0d4b1b8"
+
+# Runs per skill version, to see the spread and not only one sample.
+runs = 3
+
+# How to run one test file in this project. `{file}` is replaced by the test path, and
+# the command runs at the root of a checkout. Used by the fail-to-pass grader.
+test_command = "pixi run pytest -x -q {file}"
+
+# Optional. What a correct triage should conclude, for the judge. Anything left out is
+# judged against the reference fix alone.
+expected_level = ""          # e.g. "2"
+expected_classification = "" # "single" | "planned" | "systemic"

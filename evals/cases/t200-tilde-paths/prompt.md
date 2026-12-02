@@ -1,0 +1,1 @@
+/gh-bug `~` is not expanded in paths users supply. `SlurmExecutor(cache_directory="~/cache_slurm")` treats the path as relative and puts the cache in `<data storage>/executorlib_cache/~/cache_slurm`, a directory literally named `~`, and recovery reads the same wrong place.
