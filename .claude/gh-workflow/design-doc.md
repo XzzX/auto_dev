@@ -15,6 +15,23 @@ another file. If it doesn't exist, the first stage that changes the design creat
 The project's `CLAUDE.md` should say: "Only `ARCHITECTURE.md` and the code describe the
 current design." Propose adding that line if it's missing.
 
+## Boundaries and rules
+
+The design doc has a `## Boundaries and rules` section: the repository's map for finding
+where a bug may sit and what a change must keep true. gh-bug and gh-hunt start their
+search from it.
+
+- **Boundaries**: where input enters, or state leaves the place it was built (public
+  entry points, persistence, process or network boundaries, copies, caches, plugin
+  interfaces), each with the routes across it and the kinds of input that cross it.
+- **Rules**: one sentence each, as a guarantee, with the one place that enforces it (or
+  "per input, because …") and the test that protects it.
+
+One line per entry, current state only, no bug history. Entries change like any other
+design doc change, through a stage's `## Design doc` section: a fix that restores an
+unlisted rule adds it with its one place; a fix that moves enforcement updates the line.
+Coding pitfalls ("never truth-test user values") go in `CLAUDE.md`, not here.
+
 ## Deliberate choices
 
 The design doc ends with a `## Deliberate choices` section: designs the project has

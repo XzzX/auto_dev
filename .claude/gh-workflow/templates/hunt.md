@@ -58,6 +58,8 @@ Rules: <primary rule; secondary rules, each as a guarantee>
 rule would be enforced, or why not; gh-bug decides with the user>.
 **Consumers constraining the fix:** <save format, hash, database, public API, each with
 `file:line` and what it requires>.
+**Design doc:** <rule, boundary or route lines to add or correct in `## Boundaries and
+rules` | none>.
 **Notes:** <ordering, overlap with a plan in flight, what a fix must not break>.
 
 ## Entries

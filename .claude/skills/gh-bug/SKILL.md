@@ -16,7 +16,8 @@ directory (`<gh-workflow>` below, as an absolute path; files named without a pat
 there). Never use a copy from the repository you're working on; if the directory is
 missing, stop and report an incomplete install.
 
-Read first: `conventions.md`, `plans.md`, `levels.md`, `testing.md`. Templates:
+Read first: `conventions.md`, `plans.md`, `levels.md`, `testing.md`, `design-doc.md`.
+Templates:
 `templates/brief.md`, `templates/plan.md`, `templates/hunt.md` (seed).
 
 ## Budget
@@ -40,7 +41,7 @@ Usually a description or a pasted error from the user. It may also be:
 
 The facts come from `<state>/hunts/<hunt>/inventory.md` and its `repro/`:
 
-- step 2 reads the group (rule, entries, proposed level, consumers, notes) instead of
+- step 2 reads the group (rule, entries, proposed level, consumers, design doc, notes) instead of
   questioning the user;
 - step 3 re-runs the group's reproducers on the latest default branch and reports any
   that no longer fail;
@@ -144,6 +145,12 @@ its PR show the intent the fix must preserve. Note for step 6:
 
 ## 5. Root cause, rule and consumers
 
+Read the design doc's `## Boundaries and rules` section and the project guidance
+(`CLAUDE.md`, `AGENTS.md`) for the code involved. If a listed rule covers this bug, its
+one place is either wrong or bypassed by this input; that shapes the rule and the fix.
+The listed boundaries, routes and kinds of input feed the rest of this step and
+step 6.
+
 Trace from the symptom to the first place where the program's state goes wrong. Be able
 to say in one or two sentences why the bug happens and why the code was written that
 way.
@@ -195,7 +202,7 @@ patterns. Look for:
   the kind of input the rule is about, across the whole repository, including public
   APIs far from the report;
 - **every route to the broken code**: its callers, and other paths across the same
-  boundary the report crosses;
+  boundary the report crosses, including the routes the design doc lists for it;
 - **sibling implementations**: other implementations of the same interface, and copies
   of the code (search for a distinctive line);
 - **the places from step 4's history**.
@@ -207,7 +214,8 @@ API, printing one line per row with its status. Rows:
   service, not a stand-in); never "not checked": run it, or stop and ask;
 - **every applicable search hit**, through its public entry point; one that needs heavy
   setup is "not checked", with what it would take;
-- **two or three other kinds of input** the code treats specially;
+- **two or three other kinds of input** the code treats specially, or the design doc
+  lists for this boundary;
 - **the other-guarantee candidates** from step 5;
 - **the cases of a PR or issue** from step 2;
 - **one control** shared by all rows: a case the rule must hold for that works on every
@@ -293,13 +301,18 @@ appears.
 Agree a plan slug with the user (in autonomous mode, derive one from the rule), validate
 it, and make sure `<state>/plans/<slug>/` doesn't exist.
 
+**Design doc changes**, for every route: the rule and its one place for the
+`## Boundaries and rules` section if it isn't listed, a corrected line if the fix moves
+enforcement or the listed one was wrong, and any boundary or route the search found that
+the section misses. "None." only if the section already says all of it.
+
 ## 10a. Single fix: a one-stage plan
 
 Write `<state>/plans/<slug>/brief.md` from the template with `Type: bug`: Problem
 (observed vs. expected), Evidence (reproducer, bisect result, search, probe rows, the
 `Hunt:` line), the rule, Decision (level, where the rule is enforced), Alternatives
 considered (the other levels), `Breaking-change register: None.`, Design doc changes
-(usually "None."), and `Source`.
+(below), and `Source`.
 
 Then `plan.md` with one stage `01`, an empty `stages/01/inbox/`, and
 `stages/01/stage.md` whose Test plan carries steps 6 and 8: the rule and its inputs, the

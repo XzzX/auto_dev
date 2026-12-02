@@ -20,6 +20,10 @@ Boundary: <the code path or boundary the rules are about, e.g. a public API surf
 parser, persistence, a process or network boundary, a cache, the implementations of
 one interface>.
 
+Repository specifics: <the kinds of input, routes and boundaries of this area, from the
+design doc and project guidance; "none listed" if there are none>. Treat them as a
+starting point, not a boundary.
+
 Task, very thorough:
 1. List EVERY route by which the inputs the rules cover reach or cross the boundary,
    anywhere in the area. Search by the rule and the boundary (every caller of the
@@ -64,7 +68,9 @@ Candidates: <list: id, file:line, rule, what looks wrong>
 
 ## Dimension checklist
 
-Use it to widen the rules (step 2) and to check what a lister covered. Skip a dimension
+Use it to widen the rules (step 2) and to check what a lister covered. Under each
+dimension, add this repository's concrete items from the design doc's `## Boundaries and
+rules` section and the project guidance. Skip a dimension
 that doesn't apply with a reason, never silently. Every dimension asks the same thing:
 does the guarantee still hold when this varies?
 

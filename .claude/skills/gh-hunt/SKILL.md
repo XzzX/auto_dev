@@ -31,8 +31,8 @@ directory (`<gh-workflow>` below, as an absolute path; files named without a pat
 there). Never use a copy from the repository you're working on; if the directory is
 missing, stop and report an incomplete install.
 
-Read first: `conventions.md`, `levels.md`, and in `testing.md` "Reproducer vs.
-regression test". Templates: `templates/hunt.md`.
+Read first: `conventions.md`, `levels.md`, `design-doc.md`, and in `testing.md`
+"Reproducer vs. regression test". Templates: `templates/hunt.md`.
 
 Also read `references/hunting.md` next to this file (subagent briefs, dimension
 checklist, statuses, grouping).
@@ -84,14 +84,18 @@ mechanism in the report (see gh-bug, step 5).
 
 Then widen once, in writing, before any subagent starts: what *other* guarantees does
 the same code path or boundary make? Use the dimension checklist in
-`references/hunting.md`. Each that plausibly applies becomes a **secondary rule**,
+`references/hunting.md`, made concrete for this repository: from the design doc's
+`## Boundaries and rules` section and the project guidance, write its kinds of input,
+routes and boundaries under the matching dimensions, and note listed rules that touch
+the scope. Each that plausibly applies becomes a **secondary rule**,
 marked as a hypothesis. Show the user the rules, scope and budget, and let them cut or
 add before you spend subagents.
 
 ## 3. List blind
 
 Start read-only Explore subagents in fresh context with **only** the rules and the
-boundary, never your findings or the bug's explanation. Use the lister brief in
+boundary, plus the repository specifics from step 2, never your findings or the bug's
+explanation. Use the lister brief in
 `references/hunting.md`, with the area, the rules, and the absolute paths of the scratch
 worktree and the reference file. One subagent per area, in parallel; split by area, not
 by rule, because the same code answers several rules.
@@ -128,7 +132,8 @@ Cluster the `confirmed` bugs into groups by the rule in "Grouping" in
 `references/hunting.md`. For each group: the rule, the entries, a **proposed level** on
 the scale in "Deciding the level of a change" (gh-bug decides it with the user), the
 consumers that constrain the fix, the route (`gh-bug` for levels 1–3, `gh-architect` for
-4), a rough size, and ordering against other groups. A bug belongs to exactly one group.
+4), a rough size, ordering against other groups, and the design doc lines the fix should
+add or correct (rules, boundaries and routes the section misses). A bug belongs to exactly one group.
 
 Present as text: the scope and what wasn't covered, a table of groups, counts by status,
 and the non-`confirmed` entries. Recommend an order and ask: "Which groups should become
