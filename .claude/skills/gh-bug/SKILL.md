@@ -1,6 +1,6 @@
 ---
 name: gh-bug
-description: Investigate a bug before anyone fixes it - reproduce it, bisect regressions, find the root cause and the rule it breaks, search for the same flaw elsewhere and write a rule-level regression test at the public API - then turn it into a local one-stage plan (small fix) or a brief for gh-plan (larger fix), or escalate to gh-architect when the cause is structural. Use whenever the user reports a bug, crash, error, regression, wrong output or flaky behavior and wants it fixed or tracked, even if they just paste an error message or name an issue.
+description: Investigate a bug before anyone fixes it - reproduce it, bisect regressions, find the root cause and the rule it breaks, search for the same flaw elsewhere, let the user choose the level of the fix (patch each instance, one place every input goes through, enforcement by construction, or restructuring), and write a rule-level regression test - then turn it into a local one-stage plan (small fix) or a brief for gh-plan (larger fix), or escalate to gh-architect when the cause is structural. Use whenever the user reports a bug, crash, error, regression, wrong output or flaky behavior and wants it fixed or tracked, even if they just paste an error message or name an issue.
 ---
 
 # gh-bug
@@ -145,11 +145,51 @@ anything you left out and why. "Out of scope" needs a reason a reviewer can chec
 Don't skip this step because the original bug looks isolated. Narrow fixes with narrow
 tests make a PR look finished while the same bug survives next door.
 
-Then ask whether the rule can be **enforced in one place** (see "Prevent by
-construction" in the conventions): one function every input goes through, a validated
-type, a schema, a lint rule. Decide where it applies: where the value enters, or, if the
-value must be stored or hashed exactly as given, where it's used. If the rule can't be
-enforced in one place, note why; that answer feeds the classification in step 7.
+### Choose the level of the fix
+
+The same bug can be fixed at different levels, and the level decides what the fix
+protects in the future, what the test targets (step 6), and the route (step 7). Work out
+which of these levels could restore the rule (see "Prevent by construction" in the
+conventions):
+
+1. **Patch each instance**: the same correction at every place the probe found.
+2. **One place every input goes through**: a function or method that owns the rule.
+   Decide where it applies: where the value enters, or, if the value must be stored or
+   hashed exactly as given, where it's used.
+3. **Enforced by construction**: a validated type or field (only if the project
+   already uses them), a schema, the type checker, or a lint rule, so that violating
+   the rule fails at assignment or in the build.
+4. **Restructure**: the rule can't be owned by one place without moving
+   responsibilities or changing an abstraction. That's a design decision, so it goes to
+   gh-architect.
+
+For every level that could work, write down, briefly: what changes (files, roughly how
+many places), which instances it covers now, whether **an input added later** is covered
+without anyone remembering the rule, what the test targets (the one place's contract, or
+every entry point), the size of the change, any breaking change (public signatures,
+observable behavior), and the risks. Skip a level that can't work, with a one-line
+reason. Check the options against the living design doc and its `## Deliberate choices`
+section; an option that contradicts an entry needs that entry's reason to no longer
+hold.
+
+Recommend one. As a rule, pick the lowest level that also protects future inputs,
+usually 2:
+
+- level 1 only when the instances are few, inputs of that kind are rarely added, and a
+  miss would be visible and mild (the same criteria as for completeness tests in the
+  conventions);
+- level 3 when the project already has the mechanism; never add a framework for one
+  rule;
+- level 4 when 2 and 3 would only work by bending the design.
+
+- **Interactive**: show the user the options side by side, in a short list or table,
+  with your recommendation and why, and let them choose. The rest of this skill follows
+  their choice.
+- **Autonomous**: take your recommendation, and record the other options with their
+  trade-offs, so the user sees them when approving the brief.
+
+Either way, the chosen level and the alternatives go into the brief (Decision and
+Alternatives considered) and the stage's Enforcement line.
 
 ## 6. Write the regression test
 
@@ -164,11 +204,11 @@ implementer will use it as given.
    move it to the public API. Add a new test only when nothing suitable exists, in the
    file and section where that behavior is tested.
 3. **Choose what the test targets**, following "Test the one place" in the conventions.
-   - If the rule can be enforced in one place, the test is the **contract test** of that
-     place, through its own API, parametrized over the contract's cases. Add a
+   - If the chosen level enforces the rule in one place (level 2 or 3), the test is the
+     **contract test** of that place, through its own API, parametrized over the contract's cases. Add a
      per-caller test only for an entry point with logic of its own. The probe from
      step 5 is not a test; it goes into the stage as evidence.
-   - If it can't, test through the public API over every input from step 5,
+   - At level 1, test through the public API over every input from step 5,
      parametrized, observing the effects a user would see. For the `~` example without
      a single helper: set `HOME` to a temporary directory, run something trivial
      through each entry point that takes a path, and assert the files land under the
@@ -196,7 +236,9 @@ the rule, never a plan or stage.
 
 ## 7. Classify
 
-Decide the route, and in interactive mode confirm it with the user:
+The route follows from the level chosen in step 5: level 4 is systemic; levels 1–3 are
+a single or a planned fix, depending on size, breaking changes and the baseline. Decide
+it, and in interactive mode confirm it with the user:
 
 - **Single fix**: the fix is the same kind of change at every instance, possibly
   through a small shared function, it fits in one reviewable PR, it needs no breaking
@@ -206,10 +248,10 @@ Decide the route, and in interactive mode confirm it with the user:
 - **Planned fix**: the fix is clear but spans several PRs (too large, or parts worth
   landing separately), needs an approved breaking change, or the baseline is red and a
   get-to-green stage must come first. Go to step 8b.
-- **Systemic**: fixing it needs a **design decision**: responsibilities have to move, an
-  abstraction has to change, the instances need different fixes because the design is
-  inconsistent, or the rule can't be enforced in one place without restructuring. This
-  is the case for leaky abstractions, shared mutable state, and duplicated logic that
+- **Systemic**: the chosen level is 4, because fixing it needs a **design decision**:
+  responsibilities have to move, an abstraction has to change, the instances need
+  different fixes because the design is inconsistent, or the rule can't be enforced in
+  one place without restructuring. This is the case for leaky abstractions, shared mutable state, and duplicated logic that
   has drifted apart. Patching each instance would leave the cause in place. Go to step
   8c.
 
@@ -223,7 +265,9 @@ the rule, e.g. `expand-user-paths`), validate it, and make sure
 
 Write `<state>/plans/<slug>/brief.md` from the brief template with `Type: bug`: problem
 (observed vs. expected), evidence (reproducer, bisect result, every place the rule
-applies with its status), the rule, `Breaking-change register: None.`, design doc
+applies with its status), the rule, Decision (the chosen level of the fix and where
+the rule is enforced) and Alternatives considered (the other levels from step 5, with
+their trade-offs), `Breaking-change register: None.`, design doc
 changes (usually "None." for a bug), and `Source` (the session, or the issue the user
 handed over).
 
@@ -252,8 +296,9 @@ Write `<state>/plans/<slug>/brief.md` from the brief template with `Type: bug`. 
 observed vs. expected behavior. Evidence: reproducer, bisect result, and every place the
 rule applies with its status. Baseline health: exactly what fails, if anything. Rules to
 protect: the rule, its inputs, the existing test that should have caught it, and the
-triage test, reproducer and instance probe verbatim. Decision: the fix approach and the alternatives you
-considered. Include every breaking change the fix needs in the register, with a
+triage test, reproducer and instance probe verbatim. Decision: the chosen level of the
+fix from step 5 and how it's carried out; Alternatives considered: the other levels,
+with their trade-offs. Include every breaking change the fix needs in the register, with a
 migration strategy (see the conventions).
 
 In interactive mode, walk the user through it; if they approve, set `Status: approved`
