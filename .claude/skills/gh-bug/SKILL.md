@@ -148,48 +148,20 @@ tests make a PR look finished while the same bug survives next door.
 ### Choose the level of the fix
 
 The same bug can be fixed at different levels, and the level decides what the fix
-protects in the future, what the test targets (step 6), and the route (step 7). Work out
-which of these levels could restore the rule (see "Prevent by construction" in the
-conventions):
+protects in the future, what the test targets (step 6), and the route (step 7). Choose it
+with the user, following "Deciding the level of a change" in the conventions: weigh
+every level that could restore the rule, recommend one, and record the choice and the
+alternatives. For a bug, the levels mean:
 
-1. **Patch each instance**: the same correction at every place the probe found.
-2. **One place every input goes through**: a function or method that owns the rule.
-   Decide where it applies: where the value enters, or, if the value must be stored or
-   hashed exactly as given, where it's used.
-3. **Enforced by construction**: a validated type or field (only if the project
-   already uses them), a schema, the type checker, or a lint rule, so that violating
-   the rule fails at assignment or in the build.
-4. **Restructure**: the rule can't be owned by one place without moving
-   responsibilities or changing an abstraction. That's a design decision, so it goes to
-   gh-architect.
+1. **Local**: the same correction at every instance the probe found.
+2. **One place**: a function or method that owns the rule, which every input goes
+   through.
+3. **By construction**: a validated type, a schema, the type checker or a lint rule.
+4. **Restructure**: hand over to gh-architect (step 8c).
 
-For every level that could work, write down, briefly: what changes (files, roughly how
-many places), which instances it covers now, whether **an input added later** is covered
-without anyone remembering the rule, what the test targets (the one place's contract, or
-every entry point), the size of the change, any breaking change (public signatures,
-observable behavior), and the risks. Skip a level that can't work, with a one-line
-reason. Check the options against the living design doc and its `## Deliberate choices`
-section; an option that contradicts an entry needs that entry's reason to no longer
-hold.
-
-Recommend one. As a rule, pick the lowest level that also protects future inputs,
-usually 2:
-
-- level 1 only when the instances are few, inputs of that kind are rarely added, and a
-  miss would be visible and mild (the same criteria as for completeness tests in the
-  conventions);
-- level 3 when the project already has the mechanism; never add a framework for one
-  rule;
-- level 4 when 2 and 3 would only work by bending the design.
-
-- **Interactive**: show the user the options side by side, in a short list or table,
-  with your recommendation and why, and let them choose. The rest of this skill follows
-  their choice.
-- **Autonomous**: take your recommendation, and record the other options with their
-  trade-offs, so the user sees them when approving the brief.
-
-Either way, the chosen level and the alternatives go into the brief (Decision and
-Alternatives considered) and the stage's Enforcement line.
+Coverage now and later are what the probe shows: which instances each level reaches, and
+whether the next input of that kind would be covered without anyone remembering the
+rule.
 
 ## 6. Write the regression test
 

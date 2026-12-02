@@ -41,6 +41,9 @@ The normal input is a plan slug. Validate it, then read
 - `Status: planned` or `done`, or stages already have status files: stop and ask
   whether to extend the existing plan (see "Extending a plan" below).
 - It has open questions: it can't be planned; ask.
+- Its Decision names no `Level:` (see "Deciding the level of a change" in the
+  conventions): ask, rather than choosing one yourself. The level decides where each
+  stage enforces the rule and what its tests target.
 
 **The brief's decisions are settled.** Plan within them: the decision, the scope, the
 target interfaces, the breaking-change register, the design doc changes, and the

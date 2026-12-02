@@ -36,6 +36,8 @@ searched for other instances: patterns, scope, and what was excluded and why.>
 puts a "get to green" stage first.>
 
 ## Decision
+Level: <1 local | 2 one place | 3 by construction | 4 restructure> (see "Deciding the level of a change" in the conventions)
+
 <The chosen approach, specific enough to plan from: components, data flow, the
 interfaces that change. Name the files and modules involved.>
 

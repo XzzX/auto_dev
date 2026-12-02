@@ -105,8 +105,12 @@ Ask about what the code can't tell you. For each interface a likely redesign wou
 ## 5. Develop options
 
 For each root-cause cluster, develop two or three options, always including the
-**minimal fix**: the smallest change that addresses the symptoms without redesign.
-Prefer options that remove several root causes at once. Evaluate each:
+**minimal fix**: the smallest change that addresses the symptoms without redesign,
+usually the lowest level on the scale in "Deciding the level of a change" in the
+conventions that could work. Label every option with its level, so the user can compare
+them with what gh-bug or gh-feature would have proposed. Prefer options that remove
+several root causes at once. Evaluate each, on the conventions' criteria (coverage now
+and later, test target, size, risks, fit) and these:
 
 | Criterion | Question |
 |---|---|
@@ -162,9 +166,11 @@ Agree a plan slug with the user (or use the escalation's), validate it, and writ
 - **Problem**: the root causes, and what they cost.
 - **Evidence**: the condensed tables from step 3, with references.
 - **Baseline health**: from step 2, exactly what fails.
-- **Decision**: the target design per cluster, specific enough to plan from: which
-  modules, which responsibilities move where, which interfaces change.
-- **Alternatives considered**: including the minimal fixes, and why they were rejected.
+- **Decision**: the level of the chosen option per cluster (`Level: <1–4>`; the user
+  may well choose a lower level than 4 here), and the target design, specific enough to
+  plan from: which modules, which responsibilities move where, which interfaces change.
+- **Alternatives considered**: including the minimal fixes, with their levels, and why
+  they were rejected.
 - **Constraints**: from step 4.
 - **Breaking-change register**: every approved breaking change, with affected consumers
   and strategy. Nothing outside the register may break.

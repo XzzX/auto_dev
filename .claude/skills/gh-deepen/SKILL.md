@@ -111,8 +111,14 @@ and a different constraint, e.g.
 - the other: the interface that makes the most common call a single, complete call.
 
 Present both side by side: the interface (signatures), what each caller looks like,
-depth, locality, leverage, the test surface, and the migration cost. Recommend one, or
-a combination, and let the user decide.
+depth, locality, leverage, the test surface, and the migration cost, plus the criteria
+from "Weighing the options" in the conventions that these don't cover (coverage of
+future callers, breaking changes, risks). Recommend one, or a combination, and let the
+user decide.
+
+On the scale in "Deciding the level of a change", a deepening is level 4 (restructure)
+for one module. This skill makes that decision itself as long as the module's interface
+is used only inside the repository; otherwise it hands over to gh-architect (see 5a).
 
 ### If the user rejects the candidate
 
@@ -136,8 +142,9 @@ Write `<state>/plans/<slug>/brief.md` from the brief template with `Type: archit
 
 - **Problem** and **Evidence**: the friction, the deletion-test result, the sizes, the
   hot-spot data.
-- **Decision**: the chosen interface and what moves behind it, specific enough to plan
-  from; **Alternatives considered**: the other design, and doing nothing.
+- **Decision**: `Level: 4` (restructure, one module), the chosen interface and what
+  moves behind it, specific enough to plan from; **Alternatives considered**: the other
+  design, and doing nothing.
 - **Constraints**: behavior stays the same. This is a refactor: anything a user or an
   outside consumer can observe must not change.
 - **Breaking-change register**: changes to interfaces used only inside this repository

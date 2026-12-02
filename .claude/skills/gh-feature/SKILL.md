@@ -75,8 +75,20 @@ codebase, then read the key files yourself. Look for:
 Record the baseline health (see the conventions); anything you run, run with
 credentials hidden.
 
-**Escalate to gh-architect** if the feature can't be built cleanly without a breaking
-change, or the honest design requires restructuring existing code first. Explain the
+**Choose the level** at which the feature is built, with the user, following "Deciding
+the level of a change" in the conventions: weigh every level that could work, recommend
+one, and record the choice and the alternatives. For a feature, the levels mean:
+
+1. **Local**: the behavior added where it's used, following existing patterns.
+2. **One place**: one module owns the new behavior (a new one, or an existing one
+   extended), and every caller goes through it; new inputs go through the places that
+   already enforce rules for inputs of that kind.
+3. **By construction**: the feature's rules expressed in a type, a schema, the type
+   checker or a lint rule the project already uses.
+4. **Restructure**: existing code has to be restructured before the feature fits.
+
+**Escalate to gh-architect** at level 4, and also when the feature needs a breaking
+change at any level: gh-architect plans migrations, this skill doesn't. Explain the
 reason and the evidence to the user, write what you've learned into a draft brief
 (`Status: proposed`, `Type: architecture`, Decision "To be decided with gh-architect."),
 and hand over its slug. A feature built around a structural problem usually makes it
@@ -123,8 +135,9 @@ validate it, and make sure `<state>/plans/<slug>/` doesn't exist yet. Write
 - **Source**: the session, or the issue the user handed over.
 - **Problem**: the user need, not the solution.
 - **Evidence**: why the need is real, if that's not obvious. Brief for an obvious need.
-- **Decision**: the behavior and the design, specific enough to plan from, with the
-  alternatives you considered.
+- **Decision**: the level chosen in step 3 (`Level: <1–3>`), and the behavior and the
+  design, specific enough to plan from; **Alternatives considered**: the other levels
+  and designs, with their trade-offs.
 - **Scope**: in-scope and the non-goals from step 2.
 - **Acceptance criteria**: observable, from step 2.
 - **Rules to protect**: the rules from step 2, with their inputs, and the existing tests
