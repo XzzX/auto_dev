@@ -12,7 +12,8 @@ main way an outsider could steer them.
 
 | Skill | Does |
 |---|---|
-| `gh-bug` | Reproduces a bug, finds the root cause and the rule it breaks, writes a rule-level regression test, and writes a one-stage plan or a brief |
+| `gh-bug` | Reproduces a bug, finds the root cause and the rule it breaks, runs a quick bounded check of the neighbouring routes, writes a rule-level regression test, and writes a one-stage plan or a brief. Kept fast: breadth is left to `gh-hunt` |
+| `gh-hunt` | Hunts every instance of a rule a bug broke: blind subagents list routes and candidates per area, each candidate is proven with a reproducer, and confirmed bugs are grouped into an inventory, one plan per group (each through `gh-bug`). Only runs when you invoke it |
 | `gh-feature` | Turns a feature idea into an approved brief: behavior, non-goals, public API, rollout |
 | `gh-architect` | Diagnoses a struggling codebase, traces symptoms to root causes, and decides a redesign (including approved breaking changes) with you |
 | `gh-deepen` | Scans for shallow modules worth deepening, presents ranked candidates, designs the one you pick twice, and writes a refactor brief, or records a rejection as a deliberate choice. Only runs when you invoke it |
@@ -22,7 +23,9 @@ main way an outsider could steer them.
 
 ```
 gh-bug ──────┬─(one PR)────────────────────────► one-stage plan ─┐
-             └─(systemic)──► gh-architect                        │
+             ├─(systemic)──► gh-architect                        │
+             └─(rule has many instances)──► gh-hunt ──► inventory
+                                              └─ per group ──► gh-bug ┘
 gh-feature ──┬────────────────────────► brief ──► gh-plan ──► gh-implement ──► gh-land
              └─(breaking)──► gh-architect ──► brief             │
 gh-deepen ───┬─(refactor)─────────────────► brief ──────────────┘
@@ -95,12 +98,13 @@ Only ARCHITECTURE.md and the code describe the current design.
 
 ```
 /gh-bug <description, error, or issue number>     /gh-plan <plan>
+/gh-bug <hunt>/<group>                            /gh-hunt <hunt> | <rule or area>
 /gh-feature <description>                         /gh-implement <plan>/<stage> | <plan>
 /gh-architect <scope>                             /gh-land <PR number> | <plan>/<stage> | <plan>
 /gh-deepen [area]
 ```
 
-Entry skills (`gh-bug`, `gh-feature`, `gh-architect`, `gh-deepen`) are meant to run interactively:
+Entry skills (`gh-bug`, `gh-hunt`, `gh-feature`, `gh-architect`, `gh-deepen`) are meant to run interactively:
 they need your decisions, and only you can approve a brief. Implementation can run
 headless, one session per ready stage; each session claims the next ready stage of the
 plan:
