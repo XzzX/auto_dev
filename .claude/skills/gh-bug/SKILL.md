@@ -251,9 +251,9 @@ it, and in interactive mode confirm it with the user:
 - **Systemic**: the chosen level is 4, because fixing it needs a **design decision**:
   responsibilities have to move, an abstraction has to change, the instances need
   different fixes because the design is inconsistent, or the rule can't be enforced in
-  one place without restructuring. This is the case for leaky abstractions, shared mutable state, and duplicated logic that
-  has drifted apart. Patching each instance would leave the cause in place. Go to step
-  8c.
+  one place without restructuring. This is the case for leaky abstractions, shared
+  mutable state, and duplicated logic that has drifted apart. Patching each instance
+  would leave the cause in place. Go to step 8c.
 
 The test is whether there's a design decision to make, not how often the flaw appears.
 
