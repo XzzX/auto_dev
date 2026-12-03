@@ -1,0 +1,152 @@
+# Templates: audit report, reproducers and issue bodies
+
+Replace every `<...>`. Delete optional sections that don't apply rather than leaving
+them empty. Keep headings and field names exactly as shown: agents parse them.
+
+Local, in `<state>/audits/<audit>/`: `report.md`, `repro/` (one reproducer per entry,
+named `e01.py`, `e02.py`, …, or one per batch of entries that share a setup) and
+`issues/` (the issue bodies, one file per issue, kept after filing). An audit produces
+a report and, with the user's approval, GitHub issues; never a plan. Each issue goes on
+to gh-bug (`gh-bug <issue number>`), a rule with many instances to gh-hunt.
+
+## Reproducers
+
+A reproducer is the evidence a human reads first, so it is written for a reader who
+knows the project's public API and nothing about the bug.
+
+- **Public API only.** Import from the package's top-level public modules (its
+  `__all__`, or what its docs and README use), and build the scenario the way a user
+  would. No private attributes, no internals, no monkeypatching, except at an outside
+  boundary to force a failure that can't be produced otherwise (a write that raises, a
+  timeout); then say so in the header. If you need a workaround to build the scenario,
+  that is a finding too.
+- **Short.** About 30 lines; one scenario, or one table of cases sharing a setup.
+- **A control.** The same scenario with an input the rule must hold for and that works
+  (a `Path` instead of a `str`, the original instead of the copy, the first save
+  instead of the reload). A failing control, or a failure that doesn't depend on the
+  input, means the reproducer is wrong, not the code.
+- **Says what it checks.** It prints one line per case, `expected <x>, got <y>`, with
+  `ok` or `BUG`, and exits `0` when the rule holds, `1` when it is broken, `125` when it
+  can't run (missing dependency or service). An uncaught exception also exits `1`, so
+  the exit code alone is never the evidence: the printed lines must show `ok` for the
+  control and `BUG` for the case. When the bug *is* an exception, catch it inside its
+  case and print it as that case's `got`; an exception in the setup or the control
+  means the reproducer is broken.
+- **Runs anywhere.** From a clean checkout, with one command given in its header,
+  inside a temporary directory it creates itself, with `HOME` left alone unless the
+  scenario is about `HOME`. No network, no credentials, no fixed paths.
+- **Header.** A docstring naming the entry, the rule, and the command:
+
+```python
+"""E03: a stored result is restored on the next run, whatever type the path has.
+
+Run: python e03.py      (exit 0 = rule holds, 1 = bug, 125 = cannot run)
+"""
+```
+
+## `report.md`
+
+Written by gh-audit. Updated when issues are filed.
+
+~~~markdown
+# Audit: <scope, in plain words>
+
+Audit: <audit slug>
+Mode: <code | tests>
+Commit: <default-branch SHA the audit ran on>
+Scope: <paths in; paths out, with the reason for each>
+Budget: <quick | standard | deep>, <n> subagents
+Baseline health: <green | exactly what fails>
+Lenses: <L1, L2, …; each skipped lens with its reason>
+Repository rules checked: <invariants from the project guidance and design doc; rules
+from the bug history, each with its source issue>
+Issue history read: <yes, with the user's consent on <UTC date> | no>
+
+## Groups
+| Group | Rule | Entries | Severity | Route | Size | Issue |
+|---|---|---|---|---|---|---|
+| g1 | <rule> | E1, E4 | high | gh-bug | S | none yet |
+| g2 | <rule> | E2, E3, E7 | med | gh-hunt | M | none yet |
+
+### g1: <title>
+**Rule:** <one sentence, as a guarantee>.
+**Lens:** <L1, …>.
+**Consumers constraining the fix:** <save format, hash, database, public API, each with
+`file:line` and what it requires | none>.
+**Design doc:** <rule, boundary or route lines to add or correct | none>.
+**Notes:** <ordering against other groups, overlap with an open issue or plan>.
+
+## Entries
+### E1: <short title>
+Status: <confirmed | refuted | suspected | not covered | dismissed | duplicate>
+Confidence: <confirmed (repro) | confirmed (by search) | suspected>
+Group: <g1 | none>
+Lens: <L1, …>
+Where: <`file:line`, public entry point>
+Rule: <which rule it breaks>
+What happens: <observed vs. expected, one or two sentences>
+Severity: <high | med | low> · Fix risk: <low | med | high, and why> · Size: <S | M | L>
+Reproducer: <`repro/e01.py`, exit code, control's exit code | missing, and what it needs>
+Found by: <lister of area X | verifier | bug-history rule from #<n> | read by the auditor>
+Note: <the reason, for any status but confirmed; the issue number for a duplicate>
+
+## Security-sensitive
+<"None." | "<n> entries, reported to the user in the session; details kept in this
+file only." Never filed as issues.>
+
+## Not covered
+<Lenses, areas and routes the audit did not reach, each with what it would take.>
+~~~
+
+## Issue body
+
+One file per issue in `<state>/audits/<audit>/issues/`, named after its group or entry
+(`g1.md`, `e05.md`). The title is short, says what goes wrong for a user, and names the
+public API (`` `storage_path` given as a `str` silently disables storage ``), not the
+mechanism. Links are permalinks at the audited commit. Check the body against "Writing
+to GitHub" in `github.md` before filing.
+
+~~~markdown
+Found by an audit of `<scope>` at <short SHA>.
+
+### Where
+- <permalink `https://github.com/<owner>/<repo>/blob/<sha>/<path>#L<a>-L<b>`> (<what is there>)
+- <one line per place; the public entry point first>
+
+### Evidence
+<One sentence on what the reproducer shows.>
+
+```python
+<the reproducer, verbatim>
+```
+
+Output at <short SHA>:
+
+```
+<the reproducer's output, verbatim, trimmed to the lines that matter>
+```
+
+### What's wrong, and why it matters
+<What a user sees, and what it costs them: wrong result, lost work, wasted compute,
+false success. Which other entry points or inputs share the cause, if known.>
+
+### Rule
+<One sentence, as a guarantee of the code path, the way a regression test would state
+it.>
+
+### Suggested direction
+<Where the rule should be enforced (the one place, if there is one), in two or three
+sentences. A direction, not a patch. If a decision is needed first, say which, under a
+"Decision needed" heading instead.>
+
+### Tests to add
+- <the rule-level test: what it parametrizes over, at which public entry point>
+- <the existing test that should have caught it, and why it didn't, if there is one>
+
+---
+Category: <category> · Severity: <high | med | low> · Fix risk: <low | med | high> · Size: <S | M | L> · Confidence: <confirmed (repro) | confirmed (by search)>
+~~~
+
+For a group with several entries, keep one `### Where` list for all of them, and give
+one reproducer with one row per entry under `### Evidence`, or one short reproducer per
+entry under a sub-heading each.
