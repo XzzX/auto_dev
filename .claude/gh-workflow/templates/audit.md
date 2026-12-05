@@ -105,6 +105,73 @@ file only." Never filed as issues.>
 <Lenses, areas and routes the audit did not reach, each with what it would take.>
 ~~~
 
+## `report.md` in test mode
+
+Written by gh-audit in test mode (`skills/gh-audit/references/test-audit.md`). The
+evidence lives beside it in `evidence/`: the coverage rcfile, the analysis script and
+its output, `classification.md` (one row per test: test, unique lines, verdict, reason),
+the mutation script and its output.
+
+~~~markdown
+# Audit: the tests of <code scope, in plain words>
+
+Audit: <audit slug>
+Mode: tests
+Commit: <default-branch SHA the audit ran on>
+Scope: <test directory (n test functions, m tests with parameters)>; code under test:
+<paths>. Out: <paths, with the reason>
+Baseline health: <green under coverage | exactly what fails, and why>
+Known bugs in scope: <issue numbers, earlier audit entries | none>
+Open test-audit issues: <#n, what it covers and at which commit | none>
+Issue history read: <yes, with the user's consent on <UTC date> | no>
+
+## Method
+1. Per-test coverage: <rcfile and command, what is not measured>
+2. Unique-line analysis: <script and command>
+3. Classification: <the policy read against>
+4. Mutations: <tool and command | n hand mutations, script>
+
+## Coverage
+| File | Statements | Run by a test | By one test only | By none |
+|---|---|---|---|---|
+
+<The functions no test runs, and which known bugs sit there. How many tests cover no
+unique line, and why that alone decides nothing.>
+
+## Verdicts
+| keep | merge | strengthen | rewrite | delete | move |
+|---|---|---|---|---|---|
+
+| File | Tests | k | m | s | r | d | mv |
+|---|---|---|---|---|---|---|---|
+
+## The test that should have caught each known bug
+| Issue | Test | Why it didn't |
+|---|---|---|
+| #<n> <short> | <test, or "none"> | <missing input / wrong level / weak assertion / no test> |
+
+## Mutations
+| Mutation | Tests failing (of <n>) | Reading |
+|---|---|---|
+| <M1 what was changed> | <n, and which> | <what it shows> |
+| <Mk (control) …> | | |
+
+## Findings
+### t1: <title>
+**Tests:** <test names>.
+**What's wrong:** <what the tests miss or do, with the evidence (coverage, mutation,
+reading)>.
+**Verdict:** <rewrite / merge keeping routes … / strengthen over …>.
+
+## Overlap
+<With open issues and earlier test audits; what this audit adds; proposed: a new issue
+or a comment on #n.>
+
+## Not covered
+<Unmeasured lines (child processes), tests outside the scope that run the code,
+mutation testing not done.>
+~~~
+
 ## Issue body
 
 One file per issue in `<state>/audits/<audit>/issues/`, named after its group or entry
