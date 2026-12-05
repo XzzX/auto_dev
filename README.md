@@ -10,6 +10,8 @@ main way an outsider could steer them.
 
 ## The skills
 
+How they interact and exchange information: [ARCHITECTURE.md](ARCHITECTURE.md).
+
 | Skill | Does |
 |---|---|
 | `gh-bug` | Reproduces a bug, finds the root cause and the rule it breaks, searches the repository for other instances of the rule and probes them, writes a rule-level regression test, and writes a one-stage plan or a brief |
