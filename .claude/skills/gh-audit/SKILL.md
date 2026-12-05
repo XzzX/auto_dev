@@ -193,6 +193,10 @@ the session; it is never filed as an issue.
   issue is `duplicate` (note the number, and whether the audit adds a reproducer or a
   new instance worth a comment, which the user decides); one reported in a closed issue
   is a regression and keeps its status, with the old issue linked.
+- For each group, find the existing test that should have caught it, and say why it
+  didn't: missing input, wrong level, weak assertion, or no test of the rule. Read the
+  tests yourself (a search for the entry point and the rule's words); it goes into the
+  group's "Test that should have caught it" and into the issue's "Tests to add".
 - Order groups by severity, then by how many users the broken rule reaches.
 
 Write `<state>/audits/<audit>/report.md` from the template.
@@ -205,6 +209,11 @@ Present as text: the scope, the lenses and what wasn't covered; a table of group
 non-confirmed entries in one line each. Then propose the issues: one issue per group
 by default, or one per entry when the entries of a group would be fixed separately,
 each with its title.
+
+If several groups (as a rule of thumb, half of them or three or more) had a weak test or
+none, say so and propose a test audit of the scope's tests as a next step
+(`/gh-audit tests <test-dir>`, see "Test mode"), with the groups' tests as its starting
+list.
 
 Ask: "Which of these should become issues, grouped how, and with which labels? What
 should be dismissed?" Apply the answer. A dismissed entry keeps its reason in the

@@ -73,6 +73,8 @@ Issue history read: <yes, with the user's consent on <UTC date> | no>
 ### g1: <title>
 **Rule:** <one sentence, as a guarantee>.
 **Lens:** <L1, …>.
+**Test that should have caught it:** <`test_name` in `path`, and why it didn't (missing
+input, wrong level, weak assertion) | none: no test of this rule>.
 **Consumers constraining the fix:** <save format, hash, database, public API, each with
 `file:line` and what it requires | none>.
 **Design doc:** <rule, boundary or route lines to add or correct | none>.
