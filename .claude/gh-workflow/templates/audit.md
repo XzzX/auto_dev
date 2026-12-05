@@ -4,8 +4,8 @@ Replace every `<...>`. Delete optional sections that don't apply rather than lea
 them empty. Keep headings and field names exactly as shown: agents parse them.
 
 Local, in `<state>/audits/<audit>/`: `report.md`, `repro/` (one reproducer per entry,
-named `e01.py`, `e02.py`, …, or one per batch of entries that share a setup) and
-`issues/` (the issue bodies, one file per issue, kept after filing). An audit produces
+named after the candidate's id (`A1-12.py`, `A3-2.py`), or one per batch of entries
+that share a setup) and `issues/` (the issue bodies, one file per issue, kept after filing). An audit produces
 a report and, with the user's approval, GitHub issues; never a plan. Each issue goes on
 to gh-bug (`gh-bug <issue number>`), a rule with many instances to gh-hunt.
 
@@ -21,6 +21,8 @@ knows the project's public API and nothing about the bug.
   timeout); then say so in the header. If you need a workaround to build the scenario,
   that is a finding too.
 - **Short.** About 30 lines; one scenario, or one table of cases sharing a setup.
+  Stand-ins at an outside boundary may add 20 or 30 lines; keep them in one block
+  under a comment.
 - **A control.** The same scenario with an input the rule must hold for and that works
   (a `Path` instead of a `str`, the original instead of the copy, the first save
   instead of the reload). A failing control, or a failure that doesn't depend on the
@@ -38,9 +40,9 @@ knows the project's public API and nothing about the bug.
 - **Header.** A docstring naming the entry, the rule, and the command:
 
 ```python
-"""E03: a stored result is restored on the next run, whatever type the path has.
+"""A2-7: a stored result is restored on the next run, whatever type the path has.
 
-Run: python e03.py      (exit 0 = rule holds, 1 = bug, 125 = cannot run)
+Run: python A2-7.py      (exit 0 = rule holds, 1 = bug, 125 = cannot run)
 """
 ```
 
@@ -77,7 +79,7 @@ Issue history read: <yes, with the user's consent on <UTC date> | no>
 **Notes:** <ordering against other groups, overlap with an open issue or plan>.
 
 ## Entries
-### E1: <short title>
+### <id>: <short title>
 Status: <confirmed | refuted | suspected | not covered | dismissed | duplicate>
 Confidence: <confirmed (repro) | confirmed (by search) | suspected>
 Group: <g1 | none>
@@ -86,9 +88,14 @@ Where: <`file:line`, public entry point>
 Rule: <which rule it breaks>
 What happens: <observed vs. expected, one or two sentences>
 Severity: <high | med | low> · Fix risk: <low | med | high, and why> · Size: <S | M | L>
-Reproducer: <`repro/e01.py`, exit code, control's exit code | missing, and what it needs>
+Reproducer: <`repro/<id>.py`, exit code, control's exit code | missing, and what it needs>
 Found by: <lister of area X | verifier | bug-history rule from #<n> | read by the auditor>
 Note: <the reason, for any status but confirmed; the issue number for a duplicate>
+
+## Workarounds
+<"None." | One line per workaround a reproducer needed to reach the code through
+the public API (a private call, a forced exit, a stand-in), and the public API it
+shows is missing.>
 
 ## Security-sensitive
 <"None." | "<n> entries, reported to the user in the session; details kept in this
@@ -101,8 +108,8 @@ file only." Never filed as issues.>
 ## Issue body
 
 One file per issue in `<state>/audits/<audit>/issues/`, named after its group or entry
-(`g1.md`, `e05.md`). The title is short, says what goes wrong for a user, and names the
-public API (`` `storage_path` given as a `str` silently disables storage ``), not the
+(`g1.md`, or `<id>.md` for a single entry). The title is short, says what goes wrong
+for a user, and names the public API (`` `storage_path` given as a `str` silently disables storage ``), not the
 mechanism. Links are permalinks at the audited commit. Check the body against "Writing
 to GitHub" in `github.md` before filing.
 

@@ -70,7 +70,10 @@ mktemp -d                                                                  # <pr
 ```
 
 Find the project's environment as its guidance describes, and run every command in it.
-Never create an environment or install anything without asking.
+Never create an environment or install anything without asking. Write down the exact
+command that runs the scratch worktree's code (e.g. `PYTHONPATH=src pixi run python`,
+`.venv/bin/python`): this is `<run>`. Give `<run>` to every lister and verifier: left
+to themselves, they pick different interpreters, and some import another checkout.
 
 ## 2. Context and repository rules
 
@@ -122,12 +125,20 @@ subagents.
 
 Start read-only Explore subagents in fresh context, one per area, in parallel, with the
 lister brief from `lenses.md`: the area, its lenses, the repository rules and
-specifics, the absolute paths of the scratch worktree and of `lenses.md`. Never your
+specifics, `<run>`, the absolute paths of the scratch worktree and of `lenses.md`. Never your
 own findings, the issue history or other listers' results.
 
 Merge their tables. Add candidates you found yourself while reading, and the scope's
 bug-history rules that no lister covered, as candidates to check. Deduplicate by
 location and rule. Don't drop a candidate because it looks unlikely; step 5 decides.
+
+**Triage before verifying.** Listers are generous: in the pilot, three quick listers
+returned 96 candidates. Merge candidates that share a root cause into one (they get
+one reproducer with one case each), rate each one's likely severity, and show the user
+the count by likely severity, the number of verifier batches this means, and a
+proposal (e.g. "verify high and medium, about 45, in 9 batches; keep the low ones as
+`suspected` in the report"). Verify what the user agrees to. Every candidate left out
+is listed in the report as `suspected`, not dropped.
 
 ## 5. Verify every candidate
 
@@ -139,13 +150,24 @@ first thing a human reads in the issue.
 Verifier subagents (general-purpose, one probe subdirectory each, about five candidates
 per batch) may write and run them, with gh-hunt's verifier brief plus: "Follow the
 reproducer rules in `<gh-workflow>/templates/audit.md`, section 'Reproducers'. Start
-from the highest-level public entry point that reaches the code." **You rerun every
-reproducer yourself**: the output you see is the evidence. Check the printed lines, not
+from the highest-level public entry point that reaches the code. Run everything with
+`<run>` from `<scratch-worktree>`. Leave in your directory only one `<id>.py` per
+candidate; put debugging scripts in a `scratch/` subdirectory." Running a batch takes
+minutes (several reproducers start processes or executors), so verifiers run in the
+background. **You rerun every
+reproducer yourself**, with a small script that runs each `<id>.py` of a batch with
+`<run>`, credentials hidden, in the background, and collects the `ok`/`BUG` lines and
+exit codes in one file: the output you see is the evidence. Check the printed lines, not
 only the exit code: the control must print `ok`, the case `BUG`.
 
 Dead code, files missing from a built package and undeclared dependencies have no
 behavior to reproduce: confirm them with a search or a build you ran (`confirmed (by
 search)`), and save the command and its output as the entry's evidence.
+
+When a reproducer needs a workaround to reach the code (a private call because no
+public one exists, `os._exit` because the process doesn't end, a stand-in at a
+boundary), record it under "Workarounds" in the report: each is a finding about the
+public API.
 
 Give each candidate a status from gh-hunt's "Entry statuses" and a confidence from
 `lenses.md`. Explain every surprise before moving on: it is often another candidate, or
@@ -191,18 +213,33 @@ rejection path, not from here.
 
 Interactive only, and only the issues the user approved in this session.
 
+First, rerun the reproducers of the approved groups at the latest default branch
+(`git -C <scratch-worktree> checkout --detach origin/<default-branch>` after a fetch). An
+entry that no longer fails is not filed; when all still fail, use the new SHA for the
+permalinks and say "found at <audit sha>; still reproduces at <new sha>". If the issue
+history wasn't read in step 2, ask now: filing without a duplicate check costs
+maintainers more than the question. An approved group whose entries partly match an
+open issue references that issue and leaves its cases out.
+
 For each issue:
 
-1. Write the body to `<state>/audits/<audit>/issues/<g1|eNN>.md` from the template,
-   with the reproducer and its output verbatim and permalinks at `<sha>`. Keep the
-   title in a separate `<…>.title` file.
+1. Write the body to `<state>/audits/<audit>/issues/<g1|id>.md` from the template,
+   with the reproducer and its output verbatim and permalinks at `<sha>`. Write the
+   prose by hand into a source file with a placeholder per reproducer, and let a short
+   script insert each `<id>.py` and its `ok`/`BUG` lines from your rerun, so the
+   evidence is never retyped. With several reproducers, put each in a
+   `<details><summary>` block (inline code in a summary needs `<code>`, not
+   backticks). Keep the title in a separate `<…>.title` file without a trailing
+   newline (`printf '%s'`): `-F title=@file` keeps the newline in the title.
 2. **Check every claim in the body** that isn't the reproducer's own output: each
    `file:line`, "no caller", "no test covers this", "the only place", "also affects".
    Run the search or read the line, now, at `<sha>`. Remove or correct what doesn't
    hold. A guessed claim in an issue costs the next reader more than a missing one.
 3. Check the text against "Writing to GitHub" in `github.md` (no secrets, local paths,
-   usernames, environment dumps or vulnerability details). Reproducers must not
-   contain absolute paths from this machine.
+   usernames, environment dumps or vulnerability details). Reproducers and their
+   output must not contain absolute paths from this machine: replace temporary
+   directories in the output with `<tmp>` and grep the bodies for the home directory and
+   the username before filing.
 4. Show the user the final titles (and a body on request), then file, passing title
    and body from files, never through the shell:
 
