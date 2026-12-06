@@ -59,6 +59,7 @@ Commit: <default-branch SHA the audit ran on>
 Scope: <paths in; paths out, with the reason for each>
 Budget: <quick | standard | deep>, <n> subagents
 Baseline health: <green | exactly what fails>
+Environment: <`<run>`; optional extras installed or missing>
 Lenses: <L1, L2, …; each skipped lens with its reason>
 Repository rules checked: <invariants from the project guidance and design doc; rules
 from the bug history, each with its source issue>

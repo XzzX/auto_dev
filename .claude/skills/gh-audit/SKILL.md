@@ -73,9 +73,15 @@ mktemp -d                                                                  # <pr
 
 Find the project's environment as its guidance describes, and run every command in it.
 Never create an environment or install anything without asking. Write down the exact
-command that runs the scratch worktree's code (e.g. `PYTHONPATH=src pixi run python`,
-`.venv/bin/python`): this is `<run>`. Give `<run>` to every lister and verifier: left
-to themselves, they pick different interpreters, and some import another checkout.
+command that runs the scratch worktree's code, with absolute paths (e.g.
+`PYTHONPATH=<worktree>/src pixi run python`, `.venv/bin/python`): this is `<run>`. A
+relative path breaks as soon as the code starts a child process in another directory,
+and an editable install of the main clone then answers instead. Check it from a
+temporary directory: `cd "$(mktemp -d)" && <run> -c 'import <pkg>; print(<pkg>.__file__)'`
+must point into the worktree. Note which optional extras the environment has: a missing
+one forces stand-ins and can make a finding environment-specific; it goes into the
+report's header. Give `<run>` to every lister and verifier: left to themselves, they
+pick different interpreters, and some import another checkout.
 
 ## 2. Context and repository rules
 
@@ -105,6 +111,11 @@ Collect cheap signals for the scope, with the project's own tools where it has t
 change hot spots (`git log --since=12.months --name-only --format= -- <scope> | sort |
 uniq -c | sort -rn | head -30`), coverage of the scope's tests, function complexity,
 the linters the project configures. They say where to look first, not what is wrong.
+
+Run a dead-code and a duplication pass as well (the project's tool, or e.g. vulture and
+a duplicated-block search for Python): listers don't look for unused functions or
+repeated sequences systematically. Check each hit by search (dynamic dispatch, entry
+points and tests can make code look dead), and add the survivors as candidates.
 
 ## 3. Map and plan the listing
 
@@ -140,7 +151,11 @@ one reproducer with one case each), rate each one's likely severity, and show th
 the count by likely severity, the number of verifier batches this means, and a
 proposal (e.g. "verify high and medium, about 45, in 9 batches; keep the low ones as
 `suspected` in the report"). Verify what the user agrees to. Every candidate left out
-is listed in the report as `suspected`, not dropped.
+is listed in the report as `suspected`, not dropped. Candidates that a search or one
+command confirms (dead code, an unused dependency, a file mode, a documented name that
+doesn't exist) need no verifier: confirm them yourself, whatever their rating. In the
+evaluation, the triage rule dropped four known low-severity instances, two of them of
+this kind.
 
 ## 5. Verify every candidate
 
