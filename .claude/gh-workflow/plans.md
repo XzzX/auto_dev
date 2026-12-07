@@ -66,6 +66,15 @@ every group has a plan, was dismissed or went to gh-architect; then the user may
 it, after gh-hunt archives it (see `archive.md`). Reproducers in `repro/` are evidence, not tests: the plan's stage carries what the
 Test policy requires.
 
+## Audits
+
+An audit ends in a report and, with the user's approval, GitHub issues, never a plan.
+Each issue goes through gh-bug (`gh-bug <issue number>`) like any bug report; its
+reproducer is in the issue and in `<state>/audits/<audit>/repro/`; a group with many likely instances goes to gh-hunt as a seed. Groups the user
+didn't file stay in the report. The audit directory stays until every group has an
+issue, went to another skill, or was dismissed; then the user may delete it.
+Reproducers are evidence, not tests, as for hunts.
+
 ## When a plan is done
 
 When every stage is merged, gh-land checks that the living design doc reflects the

@@ -58,7 +58,7 @@ Agents may:
 - merge, and delete the merged branch, under the rules in "Merging and deleting".
 
 Anything else (issues, labels, comments elsewhere, releases) only when the user asks in
-the session. Every comment the workflow posts starts with `<!-- gh-workflow -->` on its
+the session; gh-audit files the issues the user approves in the session (its step 8). Every comment the workflow posts starts with `<!-- gh-workflow -->` on its
 first line.
 
 Before posting, check the text:

@@ -14,6 +14,7 @@ main way an outsider could steer them.
 |---|---|
 | `gh-bug` | Reproduces a bug, finds the root cause and the rule it breaks, searches the repository for other instances of the rule and probes them, writes a rule-level regression test, and writes a one-stage plan or a brief |
 | `gh-hunt` | Deep search for when gh-bug's search overflows: blind subagents list routes and candidates per area, each candidate is proven with a reproducer, and confirmed bugs are grouped into an inventory, one plan per group (each through `gh-bug`). Only runs when you invoke it |
+| `gh-audit` | Broad audit of a repository or a scope inside it: blind subagents look through many rules at once (silent failures, wrong cache keys, rules implemented twice, lossy round trips, leaks, broken advertised features, packaging), every candidate is proven with a public-API reproducer, confirmed findings are grouped by rule, and the groups you approve are filed as GitHub issues for `gh-bug`. A test mode audits a test suite instead. Only runs when you invoke it |
 | `gh-feature` | Turns a feature idea into an approved brief: behavior, non-goals, public API, rollout |
 | `gh-architect` | Diagnoses a struggling codebase, traces symptoms to root causes, and decides a redesign (including approved breaking changes) with you |
 | `gh-deepen` | Scans for shallow modules worth deepening, presents ranked candidates, designs the one you pick twice, and writes a refactor brief, or records a rejection as a deliberate choice. Only runs when you invoke it |
@@ -22,6 +23,7 @@ main way an outsider could steer them.
 | `gh-land` | Handles review feedback, merges when authorized, unblocks dependent stages, cleans up |
 
 ```
+gh-audit ──► report ──(you approve)──► GitHub issues ──► gh-bug <issue> / gh-hunt <rule>
 gh-bug ──────┬─(one PR)────────────────────────► one-stage plan ─┐
              ├─(systemic)──► gh-architect                        │
              └─(search overflows)─────────► gh-hunt ──► inventory
@@ -144,10 +146,10 @@ in `CLAUDE.md`.
 /gh-bug <hunt>/<group>                            /gh-hunt <hunt> | <rule or area>
 /gh-feature <description>                         /gh-implement <plan>/<stage> | <plan>
 /gh-architect <scope>                             /gh-land <PR number> | <plan>/<stage> | <plan>
-/gh-deepen [area]
+/gh-deepen [area]                                 /gh-audit <scope> | tests <test-dir>
 ```
 
-Entry skills (`gh-bug`, `gh-hunt`, `gh-feature`, `gh-architect`, `gh-deepen`) are meant
+Entry skills (`gh-bug`, `gh-hunt`, `gh-audit`, `gh-feature`, `gh-architect`, `gh-deepen`) are meant
 to run interactively: they need your decisions, and only you can approve a brief.
 Implementation can run headless, one session per ready stage; each session claims the
 next ready stage of the plan:
