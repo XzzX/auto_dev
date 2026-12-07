@@ -63,7 +63,7 @@ A hunt ends in an inventory, not a plan. When the user picks a group, gh-bug tak
 regression test and the plan, and records the plan slug in the inventory's group row.
 Plans made this way say `Source: hunt <hunt>/<group>`. The hunt directory stays until
 every group has a plan, was dismissed or went to gh-architect; then the user may delete
-it. Reproducers in `repro/` are evidence, not tests: the plan's stage carries what the
+it, after gh-hunt archives it (see `archive.md`). Reproducers in `repro/` are evidence, not tests: the plan's stage carries what the
 Test policy requires.
 
 ## Audits
@@ -78,7 +78,8 @@ Reproducers are evidence, not tests, as for hunts.
 ## When a plan is done
 
 When every stage is merged, gh-land checks that the living design doc reflects the
-decision, reports, and deletes `<state>/plans/<plan>/`. The PRs remain as the record.
+decision, reports, archives the brief (see `archive.md`), and deletes
+`<state>/plans/<plan>/`. The PRs and the archived brief remain as the record.
 
 ## Breaking changes
 

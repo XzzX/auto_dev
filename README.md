@@ -46,10 +46,15 @@ and rejected candidates recorded in the design doc's "Deliberate choices" sectio
 | Briefs, plans, stages, claims, status, notes between agents | Local: `.gh-workflow/` at the root of your clone (git-ignored, shared by all its worktrees, never pushed) |
 | Code, tests, and one living design doc (`ARCHITECTURE.md`) | The repository: only what is true now |
 | Why each change was made, reviews, test evidence | The PR body |
+| Finished briefs and hunt inventories | Optional private archive outside the repository (below) |
 
-Plans are deleted when their last stage lands; the PRs are the record. The design doc
-describes the current design only and is updated in the same PR that changes it. ADRs
-are written only when you ask for one.
+Plans are deleted when their last stage lands; the PRs are the record. Before deleting
+a plan or hunt, the skills copy its brief or inventory to your archive, if you set one
+up: the full reasoning (evidence, alternatives, constraints, dismissed candidates) that
+a PR body only summarizes.
+
+The design doc describes the current design only and is updated in the same PR that
+changes it. ADRs are written only when you ask for one.
 
 **All agents working on one plan must run on the same machine, in the same clone.** A
 fresh clone, another machine, or an ephemeral cloud session starts with empty state.
@@ -96,6 +101,23 @@ printf '%s\n' <your-login> <teammate-login> > .gh-workflow/allowlist
 ```
 
 `git clean -x` deletes the directory.
+
+Optionally, choose a private archive directory outside every repository for finished
+briefs and hunt inventories, and tell the agents where it is. One archive can serve all
+your projects; making it a git repository gives it history (agents commit to it but
+never push):
+
+```bash
+mkdir -p ~/gh-workflow-archive
+printf '%s\n' ~/gh-workflow-archive > .gh-workflow/archive
+```
+
+Each repository gets a folder in it, with one folder per plan or hunt named
+`<date>-<slug>`, a metadata header on each brief and inventory (type, PRs, changed
+areas, rules), and a generated `INDEX.md`. From code to its reasoning: `git blame` →
+PR → the `Plan:` line in its body → `plans/*-<plan>/brief.md`. To search, grep the
+headers, e.g. `grep -l 'breaking: yes' */plans/*/brief.md`. Details in
+`.claude/gh-workflow/archive.md`.
 
 If you used an earlier version, move the old state out of `.git`:
 
