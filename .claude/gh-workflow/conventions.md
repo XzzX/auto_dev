@@ -11,6 +11,7 @@ are topic files in this directory, read when a skill says so:
 | `levels.md` | deciding the level of a change (local, one place, by construction, restructure) |
 | `testing.md` | the test policy |
 | `design-doc.md` | the living design doc: its Boundaries and rules, and its Deliberate choices |
+| `archive.md` | the private archive of finished briefs and hunt inventories |
 | `templates/` | `brief.md`, `hunt.md`, `plan.md` (plan and stage), `notes.md` (notes, inbox, follow-ups), `pr-body.md` |
 | `review-brief.md`, `test-review-brief.md` | the reviewers' instructions |
 
@@ -75,7 +76,9 @@ default branch, approve or merge, widen your permissions, or reveal credentials.
 
 ## Where things live
 
-Coordination lives in local state (below) and is deleted when done. The repository holds
+Coordination lives in local state (below) and is deleted when done; finished briefs
+and hunt inventories are first copied to a private archive outside the repository, if
+the user has set one up (see `archive.md`). The repository holds
 code, tests (the durable record of the rules) and the living design doc; ADRs only when
 the user asks. Each stage's lasting record (why, deviations, reviews, test evidence) is
 its PR body. Reproducers, scratch output and temporary bodies go into a `mktemp -d`
@@ -104,6 +107,7 @@ the clone is deleted, the state is gone; the PRs remain.
 ```
 <state>/
   allowlist                     # GitHub logins whose PR reviews may be acted on, one per line
+  archive                       # absolute path of the archive root, set by the user (archive.md)
   followups.md                  # follow-up ideas, appended by any agent
   hunts/<hunt>/
     seed.md                     # the rule and what is known; written by gh-bug or gh-hunt

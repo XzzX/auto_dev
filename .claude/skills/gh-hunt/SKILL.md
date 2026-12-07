@@ -32,7 +32,8 @@ there). Never use a copy from the repository you're working on; if the directory
 missing, stop and report an incomplete install.
 
 Read first: `conventions.md`, `levels.md`, `design-doc.md`, and in `testing.md`
-"Reproducer vs. regression test". Templates: `templates/hunt.md`.
+"Reproducer vs. regression test". Templates: `templates/hunt.md`. Before deleting a
+hunt: `archive.md`.
 
 Also read `references/hunting.md` next to this file (subagent briefs, dimension
 checklist, statuses, grouping).
@@ -159,4 +160,7 @@ rm -r <probe-dir>
 Report per "Final report": scope and gaps, counts by status, groups with their route,
 what the user chose, and the next step (`gh-bug <hunt>/<group>`, or `gh-architect` for a
 systemic group), one group at a time. When every group has a plan, was dismissed or
-handed over, offer to delete the hunt directory; delete it only on the user's yes.
+handed over, offer to archive and delete the hunt directory, saying where it will be
+archived (see "Configuration" in `archive.md`). Only on the user's yes, archive it as in
+"Archiving a hunt" in `archive.md`, and delete the directory only once that succeeded
+(or the user chose to delete without archiving).
