@@ -10,7 +10,7 @@ are topic files in this directory, read when a skill says so:
 | `github.md` | the reviewer allowlist; reading from, writing to, pushing to GitHub; merging and deleting |
 | `levels.md` | deciding the level of a change (local, one place, by construction, restructure) |
 | `testing.md` | the test policy |
-| `design-doc.md` | the living design doc: its Boundaries and rules, and its Deliberate choices |
+| `design-doc.md` | the living design doc: its shape and sections, its Boundaries and rules, and its Deliberate choices |
 | `archive.md` | the private archive of finished briefs and hunt inventories |
 | `templates/` | `audit.md`, `brief.md`, `hunt.md`, `plan.md` (plan and stage), `notes.md` (notes, inbox, follow-ups), `pr-body.md` |
 | `review-brief.md`, `test-review-brief.md` | the reviewers' instructions |
@@ -27,6 +27,7 @@ gh-feature ──┬────────────────────
              └─(breaking)──► gh-architect ──► brief             │
 gh-deepen ───┬─(refactor)─────────────────► brief ──────────────┘
              └─(public API breaks)──► gh-architect
+gh-design-doc ──► one-stage plan (doc only) ──► gh-implement ──► gh-land
 ```
 
 Entry skills (`gh-bug`, `gh-feature`, `gh-architect`, `gh-deepen`) decide *what* to
@@ -34,7 +35,9 @@ build and end with an approved brief (a small bug: a one-stage plan). gh-hunt en
 an inventory whose groups go through gh-bug. gh-audit looks at a scope through many
 rules at once (or, in test mode, at its tests) and ends with a report and the GitHub
 issues you approve, which go to gh-bug, or to gh-hunt for a rule with many instances.
-gh-audit, gh-deepen and gh-hunt run only when the user invokes them. Trivial work (typo, dependency bump, one-line config) may skip entry
+gh-design-doc brings the living design doc up to the current code (or writes its
+first version) and ends with a one-stage plan that replaces it. gh-audit, gh-deepen,
+gh-design-doc and gh-hunt run only when the user invokes them. Trivial work (typo, dependency bump, one-line config) may skip entry
 and planning: write a one-stage plan and implement it.
 
 ## Principles
