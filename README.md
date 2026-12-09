@@ -18,6 +18,7 @@ main way an outsider could steer them.
 | `gh-feature` | Turns a feature idea into an approved brief: behavior, non-goals, public API, rollout |
 | `gh-architect` | Diagnoses a struggling codebase, traces symptoms to root causes, and decides a redesign (including approved breaking changes) with you |
 | `gh-deepen` | Scans for shallow modules worth deepening, presents ranked candidates, designs the one you pick twice, and writes a refactor brief, or records a rejection as a deliberate choice. Only runs when you invoke it |
+| `gh-design-doc` | Brings the living design doc (`ARCHITECTURE.md`) up to the current code, or writes its first version: a blind subagent maps the code, every name, invariant, rule and deliberate choice in the doc is checked against it, and you approve a short draft that lands as a one-stage plan. Rules the code no longer keeps go to `gh-bug` or `gh-architect`, not into the doc. Only runs when you invoke it |
 | `gh-plan` | Splits an approved brief into stages with dependencies and parallelism |
 | `gh-implement` | Implements one stage in a worktree, with code review and a patch-blind test review, and opens the PR |
 | `gh-land` | Handles review feedback, merges when authorized, unblocks dependent stages, cleans up |
@@ -32,12 +33,19 @@ gh-feature ──┬────────────────────
              └─(breaking)──► gh-architect ──► brief             │
 gh-deepen ───┬─(refactor)─────────────────► brief ──────────────┘
              └─(public API breaks)──► gh-architect
+gh-design-doc ──► one-stage plan (doc only) ──► gh-implement ──► gh-land
 ```
 
 `gh-deepen` is inspired by Matt Pocock's
 [improve-codebase-architecture](https://github.com/mattpocock/skills/blob/main/skills/engineering/improve-codebase-architecture/SKILL.md)
 skill, adapted to this workflow: a text report instead of HTML, no separate glossary,
 and rejected candidates recorded in the design doc's "Deliberate choices" section.
+
+The design doc's shape (bird's eye view, code map with its invariants, cross-cutting
+concerns) follows matklad's essay
+[ARCHITECTURE.md](https://matklad.github.io/2021/02/06/ARCHITECTURE.md.html): short,
+coarse, and revisited a couple of times a year with `gh-design-doc` rather than kept in
+sync line by line.
 
 ## Where things live
 
@@ -132,7 +140,8 @@ the current design:
 Only ARCHITECTURE.md and the code describe the current design.
 ```
 
-Knowledge about the repository belongs there too, not in the skills. Its
+Knowledge about the repository belongs there too, not in the skills. To write a first
+`ARCHITECTURE.md`, or to bring an existing one up to date, run `/gh-design-doc`. Its
 `## Boundaries and rules` section (where input enters or state leaves, the routes across
 each, the kinds of input, and each rule with the place that enforces it) is where
 gh-bug and gh-hunt start their search, and every bug fix adds what it learned. Seeding
@@ -147,9 +156,11 @@ in `CLAUDE.md`.
 /gh-feature <description>                         /gh-implement <plan>/<stage> | <plan>
 /gh-architect <scope>                             /gh-land <PR number> | <plan>/<stage> | <plan>
 /gh-deepen [area]                                 /gh-audit <scope> | tests <test-dir>
+/gh-design-doc [section or area]
 ```
 
-Entry skills (`gh-bug`, `gh-hunt`, `gh-audit`, `gh-feature`, `gh-architect`, `gh-deepen`) are meant
+Entry skills (`gh-bug`, `gh-hunt`, `gh-audit`, `gh-feature`, `gh-architect`, `gh-deepen`,
+`gh-design-doc`) are meant
 to run interactively: they need your decisions, and only you can approve a brief.
 Implementation can run headless, one session per ready stage; each session claims the
 next ready stage of the plan:
