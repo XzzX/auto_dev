@@ -1,4 +1,4 @@
-# Hunting: briefs, checklist, statuses and grouping
+# Shared by all modes: briefs, checklist, statuses and grouping
 
 ## Subagent brief: the blind lister
 
@@ -34,7 +34,7 @@ Task, very thorough:
    (only read the code) or `ran` (ran a throwaway script outside the repository, public
    API only: say what you ran and saw). Never write `ran` for something you didn't run.
 3. Which dimensions you covered and which not (<absolute path of
-   references/hunting.md>, "Dimension checklist").
+   references/shared.md>, "Dimension checklist").
 4. Spots you could not decide, and why.
 No fixes. Don't skip a route because it looks unlikely. Tables, concrete and short.
 ~~~
@@ -42,9 +42,8 @@ No fixes. Don't skip a route because it looks unlikely. Tables, concrete and sho
 ## Subagent brief: the verifier
 
 One general-purpose subagent per batch of candidates, each with its own directory, given
-this file's path, this section's name and the `<...>` values. In gh-audit it also reads
-"Subagent brief: the verifier's additions in an audit" in gh-audit's
-`references/lenses.md`.
+this file's path, this section's name and the `<...>` values. In broad mode it also
+reads "Subagent brief: the verifier's additions in an audit" in `references/lenses.md`.
 
 ~~~markdown
 Repository (read-only, do not edit): <scratch worktree>. Write scripts only in
@@ -102,6 +101,7 @@ when this varies?
 - **suspected**: looks wrong, no valid reproducer yet; say what is missing.
 - **not covered**: could not be tested; say what it would take.
 - **reported**: named by a PR, issue or review, not yet reproduced.
+- **duplicate**: an open issue or plan already has it; note which.
 - **dismissed**: the user decided not to pursue it, with the reason.
 
 ## Grouping

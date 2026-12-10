@@ -49,21 +49,15 @@ Later amendments override earlier text; never rewrite the original sections, so 
 working from them see what changed. Implementers read new amendments before opening the
 PR.
 
-## Hunts
-
-A hunt ends in an inventory, not a plan. gh-bug takes a group the user picks
-(`gh-bug <hunt>/<group>`), writes the test and the plan (`Source: hunt <hunt>/<group>`),
-and records the plan slug in the group row. The hunt stays until every group has a plan,
-was dismissed or went to gh-architect; then the user may delete it, after gh-hunt
-archives it. Reproducers in `repro/` are evidence, not tests.
-
 ## Audits
 
-An audit ends in a report and the issues the user approves, never a plan. Each issue
-goes through gh-bug like any report (its reproducer is in the issue and in
-`<state>/audits/<audit>/repro/`); a group with many likely instances goes to gh-hunt as
-a seed. Unfiled groups stay in the report. The directory stays until every group was
-filed, handed on or dismissed; then the user may delete it. Reproducers are evidence.
+An audit (any mode) ends in a local report, never a plan. gh-bug takes a group the user
+picks (`gh-bug <audit>/<group>`), writes the test and the plan (`Source: audit
+<audit>/<group>`), and records the plan slug in the group's `Plan` column. A broad-mode
+group with many likely instances goes to a rule-mode audit first. A group becomes a
+GitHub issue only when the user asks. The audit stays until every group has a plan, was
+dismissed or handed over; then the user may delete it, after gh-audit archives it.
+Reproducers in `repro/` are evidence, not tests.
 
 ## When a plan is done
 

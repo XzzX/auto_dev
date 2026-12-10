@@ -1,7 +1,7 @@
 # Audit lenses, severity and categories
 
 Each **lens** is a family of rules a codebase usually means to keep, whether or not it
-says so, with where to look and how to prove a breach. In gh-audit step 3 they are made
+says so, with where to look and how to prove a breach. In broad mode (step 3) they are made
 concrete for the repository (its invariants, kinds of input and boundaries, from the
 design doc and project guidance, plus rules from its bug history). Skip a lens only
 with a reason.
@@ -9,7 +9,7 @@ with a reason.
 Every lens asks: **can a user get a wrong result, lose data, or be told something false,
 without an error?** Silent failures come before loud ones. To widen one rule (more
 inputs, routes, implementations), use the dimension checklist in
-`../../gh-hunt/references/hunting.md`: lenses say *which* rules, dimensions *how far*.
+`references/shared.md`: lenses say *which* rules, dimensions *how far*.
 
 ## How to prove a candidate
 
@@ -299,17 +299,17 @@ and `high`.
 
 **Confidence**:
 
-| Confidence | Meaning | Becomes an issue? |
+| Confidence | Meaning | Grouped? |
 |---|---|---|
 | confirmed (repro) | a reproducer the auditor ran fails, with its control passing | yes |
 | confirmed (by search) | dead code, missing file in the wheel, undeclared dependency: shown by a search or a build, no behavior to reproduce | yes |
-| suspected | looks wrong; no valid reproducer yet, and what is missing is written down | no: stays in the local report |
-| refuted / not covered | as in gh-hunt's statuses | no |
+| suspected | looks wrong; no valid reproducer yet, and what is missing is written down | no: listed in the report |
+| refuted / not covered | as in "Entry statuses" in `shared.md` | no |
 
 ## Categories
 
-One per finding, in the issue footer: `latent bug`, `security` (local report only),
-`release hygiene`, `dependencies`, `docs`, `dead code`, `duplicated code`,
+One per finding, in the report and any issue's footer: `latent bug`, `security` (never
+filed), `release hygiene`, `dependencies`, `docs`, `dead code`, `duplicated code`,
 `architecture`, `public API surface`, `test gaps`, `design question` (the rule itself
 needs a decision first).
 
@@ -318,7 +318,7 @@ needs a decision first).
 gh-audit gives the subagent this file's absolute path, this section's name and the
 `<...>` values; the subagent reads the brief itself. It gets the lenses, area and
 specifics only: never the issue history, other listers' results or your suspicions. The
-verifier brief is gh-hunt's, with the additions in the next section.
+verifier brief is in `shared.md`, with the additions in the next section.
 
 ~~~markdown
 Repository: <absolute path of the scratch worktree>. Read-only investigation; do not
@@ -356,7 +356,7 @@ and short.
 
 ## Subagent brief: the verifier's additions in an audit
 
-A gh-audit verifier reads gh-hunt's "Subagent brief: the verifier" and this section, and
+A broad-mode verifier reads "Subagent brief: the verifier" in `shared.md` and this section, and
 follows both. `<run>` is that brief's `<command>`.
 
 ~~~markdown

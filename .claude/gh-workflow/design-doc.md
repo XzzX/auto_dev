@@ -39,7 +39,7 @@ In this order; empty ones are left out, except the last two.
 
 ## Boundaries and rules
 
-The map for where a bug may sit and what a change must keep true; gh-bug and gh-hunt
+The map for where a bug may sit and what a change must keep true; gh-bug and gh-audit
 start their search here.
 
 - **Boundaries**: where input enters or state leaves where it was built (public entry

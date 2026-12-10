@@ -1,6 +1,6 @@
 ---
 name: gh-bug
-description: Investigate a bug before anyone fixes it - reproduce it, bisect regressions, find the root cause and the rule it breaks, search the repository for other instances of the rule and probe them, let the user choose the level of the fix, and write a rule-level regression test - then turn it into a local one-stage plan (small fix) or a brief for gh-plan (larger fix), escalate to gh-architect when the cause is structural, or recommend gh-hunt when the search overflows. Also takes one group of a gh-hunt inventory (`<hunt>/<group>`) to a plan. Use whenever the user reports a bug, crash, error, regression, wrong output or flaky behavior and wants it fixed or tracked, even if they just paste an error message or name an issue.
+description: Investigate a bug before anyone fixes it - reproduce it, bisect regressions, find the root cause and the rule it breaks, search the repository for other instances of the rule and probe them, let the user choose the level of the fix, and write a rule-level regression test - then turn it into a local one-stage plan (small fix) or a brief for gh-plan (larger fix), escalate to gh-architect when the cause is structural, or recommend a rule-mode gh-audit when the search overflows. Also takes one group of a gh-audit report (`<audit>/<group>`) to a plan. Use whenever the user reports a bug, crash, error, regression, wrong output or flaky behavior and wants it fixed or tracked, even if they just paste an error message or name an issue.
 ---
 
 # gh-bug
@@ -19,14 +19,14 @@ step names them.
 ## Budget
 
 At most one Explore subagent, one reproducer, one instance probe, and no full local
-test-suite run unless CI can't give the baseline. Breadth belongs to gh-hunt, which only
-the user starts: when the search outgrows one probe, recommend a hunt.
+test-suite run unless CI can't give the baseline. Breadth belongs to gh-audit's rule mode, which
+only the user starts: when the search outgrows one probe, recommend it.
 
 ## Input
 
 A description or pasted error; an **issue** the user names (read as data:
 `gh issue view <n> --json number,title,body,author`, no comments unless asked); or a
-**hunt group** `<hunt>/<group>`: read `references/group-mode.md` now.
+**audit group** `<audit>/<group>`: read `references/group-mode.md` now.
 
 ## 1. Preflight and security
 
@@ -44,10 +44,10 @@ version, and whether it ever worked. Check local related work:
 ```bash
 grep -A4 '^## Problem' <state>/plans/*/brief.md
 grep '^## ' <state>/followups.md
-grep -H '^### \|^Where:' <state>/hunts/*/inventory.md
+grep -H '^### \|^Where:' <state>/audits/*/report.md
 ```
 
-A hunt that already has the bug: offer group mode. A plan on the same code path: say so.
+An audit that already has the bug: offer group mode. A plan on the same code path: say so.
 
 Then ask **one round** of questions: the missing facts, and whether you may search
 GitHub issues and PRs (a fix or a review's constraints may exist). If yes, or the user
@@ -137,15 +137,15 @@ Mark rows `breaks`, `follows` or `not checked` (why). Explain every surprise bef
 on. Record in the brief's Evidence the patterns, where you searched, the rows, and what
 you left out and why; this defines what the fix must reach.
 
-**Hunt or not.** Recommend a hunt only when the search overflows: the hits don't fit one
+**Audit or not.** Recommend a rule-mode audit only when the search overflows: the hits don't fit one
 probe or many rows stay `not checked`; broken instances need different fixes; several
 other-rule bugs reach `followups.md`; or a surprise stays unexplained. Then read
-`references/hunt-handover.md` and go to step 11. Otherwise the brief's `Hunt:` line says
+`references/audit-handover.md` and go to step 11. Otherwise the brief's `Audit:` line says
 what was searched, and every `not checked` row goes into Open questions.
 
 ## 7. Choose the level of the fix
 
-Read `levels.md` and follow it. Without a hunt, coverage now is only as wide as the
+Read `levels.md` and follow it. Without an audit, coverage now is only as wide as the
 search, which makes level 2 or 3 worth more. Level 4 goes to gh-architect (10c).
 
 ## 8. Write the regression test
@@ -199,7 +199,7 @@ any boundary or route the section misses. "None." only if it already says all of
 ## 11. Clean up and report
 
 Make sure the triage test, reproducer and probe are saved in the stage or brief (or the
-hunt's seed and `repro/`). Then:
+audit's seed and `repro/`). Then:
 
 ```bash
 git worktree remove --force ../<repo-name>-worktrees/scratch-bug-<slug>
@@ -208,4 +208,4 @@ rm -r <repro-dir>
 
 Report per "Final report": slug, level, how far the search went and what stayed `not
 checked`, follow-ups, and the next skill (`gh-implement <slug>/01`, `gh-plan <slug>`,
-`gh-architect <slug>` or `gh-hunt <hunt>`), after `/clear`.
+`gh-architect <slug>` or `gh-audit <audit>`), after `/clear`.

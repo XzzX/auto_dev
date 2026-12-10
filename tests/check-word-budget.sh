@@ -4,7 +4,7 @@
 set -uo pipefail
 cd "$(dirname "$0")/.."
 
-TOTAL_LIMIT=35300     # every .md file under .claude/
+TOTAL_LIMIT=33800     # every .md file under .claude/
 SKILL_LIMIT=1900      # each SKILL.md
 CONVENTIONS_LIMIT=1000
 declare -A EXCEPTIONS=()

@@ -1,9 +1,34 @@
-# Templates: audit report, reproducers and issue bodies
+# Templates: audit seed, report, reproducers and issue bodies
 
-Local, in `<state>/audits/<audit>/`: `report.md`, `repro/` (one reproducer per entry,
-named by candidate id, e.g. `A1-12.py`, or one per batch sharing a setup) and `issues/`
-(one body per issue, kept after filing). Replace every `<...>`; delete optional sections
-that don't apply; keep headings and field names exactly.
+Local, in `<state>/audits/<audit>/`: `seed.md` (rule mode), `report.md`, `repro/` (one
+reproducer per entry, named by candidate id, e.g. `A1-12.py`, or one per batch sharing a
+setup) and, only if the user had groups filed, `issues/`. gh-bug turns each group into a
+plan. Replace every `<...>`; delete optional sections that don't apply; keep headings
+and field names exactly.
+
+## `seed.md`
+
+Written by gh-bug when it hands a rule to rule mode, or by gh-audit with the user.
+
+~~~markdown
+# Seed: <what is being looked for, in plain words>
+
+Audit: <audit slug>
+Source: <"bug report in session, <UTC date>" | "issue/PR #<n>, handed over by the user (data)" | "rule named by the user, <UTC date>">
+
+## Report
+<What was observed, expected, and the exact inputs. Short. "n/a" for a rule from the user.>
+
+## Rule (hypothesis)
+<One sentence, as a guarantee of the code path, not of the object or mechanism.>
+
+## Reproducer
+<The script verbatim, how to run it, its exit codes. Or "none".>
+
+## Known so far
+<Root cause, consumers and what each requires, gh-bug's search and probe rows,
+other-rule candidates, baseline health. Kept here, out of the blind listers' briefs.>
+~~~
 
 ## Reproducers
 
@@ -38,32 +63,35 @@ Run: python A2-7.py      (exit 0 = rule holds, 1 = bug, 125 = cannot run)
 
 ## `report.md`
 
-Written by gh-audit. Updated when issues are filed.
+Written by gh-audit. gh-bug sets a group's `Plan`; filing sets its `Issue`.
 
 ~~~markdown
 # Audit: <scope, in plain words>
 
 Audit: <audit slug>
-Mode: <code | tests>
+Mode: <broad | rule | tests>
 Commit: <default-branch SHA the audit ran on>
 Scope: <paths in; paths out, with the reason for each>
 Budget: <quick | standard | deep>, <n> subagents
 Baseline health: <green | exactly what fails>
 Environment: <`<run>`; optional extras installed or missing>
-Lenses: <L1, L2, …; each skipped lens with its reason>
+Lenses: <broad: L1, L2, …; each skipped lens with its reason>
+Rules: <rule: the primary rule; secondary rules, each as a guarantee>
 Repository rules checked: <invariants from the project guidance and design doc; rules
 from the bug history, each with its source issue>
 Issue history read: <yes, with the user's consent on <UTC date> | no>
 
 ## Groups
-| Group | Rule | Entries | Severity | Route | Size | Issue |
-|---|---|---|---|---|---|---|
-| g1 | <rule> | E1, E4 | high | gh-bug | S | none yet |
-| g2 | <rule> | E2, E3, E7 | med | gh-hunt | M | none yet |
+| Group | Rule | Entries | Severity | Route | Size | Order | Plan | Issue |
+|---|---|---|---|---|---|---|---|---|
+| g1 | <rule> | E1, E4 | high | gh-bug | S | first | none yet | none |
+| g2 | <rule> | E2, E3, E7 | med | rule mode | M | after g1 | none yet | none |
 
 ### g1: <title>
 **Rule:** <one sentence, as a guarantee>.
-**Lens:** <L1, …>.
+**Lens:** <broad: L1, …>.
+**Proposed level:** <1–4 (`levels.md`), and where the rule would be enforced, or why
+not; gh-bug decides with the user>.
 **Test that should have caught it:** <`test_name` in `path`, and why it didn't (missing
 input, wrong level, weak assertion) | none: no test of this rule>.
 **Consumers constraining the fix:** <save format, hash, database, public API, each with
@@ -73,16 +101,16 @@ input, wrong level, weak assertion) | none: no test of this rule>.
 
 ## Entries
 ### <id>: <short title>
-Status: <confirmed | refuted | suspected | not covered | dismissed | duplicate>
-Confidence: <confirmed (repro) | confirmed (by search) | suspected>
+Status: <confirmed | refuted | suspected | not covered | reported | duplicate | dismissed>
+Confidence: <broad: confirmed (repro) | confirmed (by search) | suspected>
 Group: <g1 | none>
-Lens: <L1, …>
+Lens: <broad: L1, …>
 Where: <`file:line`, public entry point>
 Rule: <which rule it breaks>
 What happens: <observed vs. expected, one or two sentences>
 Severity: <high | med | low> · Fix risk: <low | med | high, and why> · Size: <S | M | L>
 Reproducer: <`repro/<id>.py`, exit code, control's exit code | missing, and what it needs>
-Found by: <lister of area X | verifier | bug-history rule from #<n> | read by the auditor>
+Found by: <lister of area X | verifier | seed | PR #<n> review | bug-history rule from #<n> | read by the auditor>
 Note: <the reason, for any status but confirmed; the issue number for a duplicate>
 
 ## Workarounds
@@ -91,7 +119,7 @@ a stand-in), and the public API it shows is missing.>
 
 ## Security-sensitive
 <"None." | "<n> entries, reported to the user in the session; details kept in this
-file only." Never filed as issues.>
+file only." Never filed.>
 
 ## Not covered
 <Lenses, areas and routes the audit did not reach, each with what it would take.>
@@ -113,7 +141,7 @@ Scope: <test directory (n test functions, m tests with parameters)>; code under 
 <paths>. Out: <paths, with the reason>
 Baseline health: <green under coverage | exactly what fails, and why>
 Known bugs in scope: <issue numbers, earlier audit entries | none>
-Open test-audit issues: <#n, what it covers and at which commit | none>
+Earlier test audits: <report or open issue, what it covers and at which commit | none>
 Issue history read: <yes, with the user's consent on <UTC date> | no>
 
 ## Method
@@ -155,8 +183,8 @@ reading)>.
 **Verdict:** <rewrite / merge keeping routes … / strengthen over …>.
 
 ## Overlap
-<With open issues and earlier test audits; what this audit adds; proposed: a new issue
-or a comment on #n.>
+<With earlier test audits and open issues; what this audit adds; proposed: a plan, or,
+if the user asks, an issue or a comment on #n.>
 
 ## Not covered
 <Unmeasured lines (child processes), tests outside the scope that run the code,
@@ -165,6 +193,7 @@ mutation testing not done.>
 
 ## Issue body
 
+Only when the user asks for a group to be filed (gh-audit's `references/filing.md`).
 One file per issue in `issues/`, named `g1.md` (or `<id>.md` for a single entry). The
 title says what goes wrong for a user and names the public API, not the mechanism
 (`` `storage_path` given as a `str` silently disables storage ``). Links are permalinks

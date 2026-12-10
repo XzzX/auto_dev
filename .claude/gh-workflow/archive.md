@@ -1,6 +1,6 @@
 # The archive
 
-Before a finished plan or hunt is deleted from the state, its brief or inventory
+Before a finished plan or audit is deleted from the state, its brief or report
 (evidence, alternatives, dismissed entries) is copied to a private archive outside every
 repository. The archive never describes the current design, and may hold
 security-sensitive details: no agent ever pushes or publishes it.
@@ -33,9 +33,9 @@ committed): stop and report; create or move nothing.
       brief.md                          # with the metadata header below
       plan.md                           # if the plan had one
       loose-ends.md                     # only if there were loose ends
-    hunts/<done>-<hunt>/
-      seed.md                           # if the hunt had one
-      inventory.md                      # with the metadata header below
+    audits/<done>-<audit>/
+      seed.md                           # if the audit had one
+      report.md                         # with the metadata header below
       repro/
 ```
 
@@ -47,7 +47,7 @@ what they produced), nor is `followups.md`, which stays until the user triages i
 
 ## Metadata header
 
-Archived `brief.md` and `inventory.md` start with this header, then the original file
+Archived `brief.md` and `report.md` start with this header, then the original file
 unchanged. One `key: value` per line; lists `[a, b]`; quote values with commas, colons
 or brackets; `none` for empty.
 
@@ -76,19 +76,20 @@ rules: ["<each rule from Rules to protect, one sentence>"]
   (`gh pr view <pr> --json files --jq '.files[].path'`), deduplicated and sorted; over
   15, cut each to its first two components and deduplicate again.
 
-For a hunt:
+For an audit:
 
 ```
 ---
-kind: hunt
+kind: audit
 repo: <owner>/<repo>
-name: <hunt>
-title: <the inventory's "# Inventory:" line, without the prefix>
-commit: <the inventory's Commit>
+name: <audit>
+title: <the report's "# Audit:" line, without the prefix>
+mode: <the report's Mode>
+commit: <the report's Commit>
 done: <done>
 counts: "<status> <n>, …"           # e.g. "confirmed 5, refuted 3, dismissed 2"
-groups: ["<group> → <plan slug | dismissed | gh-architect>", …]
-rules: ["<the primary rule>", "<each secondary rule>"]
+groups: ["<group> → <plan slug | issue #n | dismissed | gh-architect | gh-deepen>", …]
+rules: ["<each group's rule>"]
 ---
 ```
 
@@ -107,14 +108,14 @@ By gh-land when deleting a finished plan, after the user's yes, interactive only
 6. Check the files exist and are non-empty before deleting the plan. If any step failed,
    don't delete; report.
 
-## Archiving a hunt
+## Archiving an audit
 
-By gh-hunt when the user agrees to delete a hunt.
+By gh-audit when the user agrees to delete an audit.
 
 1. Check the root and `<repo-dir>`, as for a plan.
-2. Use `<repo-dir>/hunts/<done>-<hunt>/`, or replace an earlier copy (a
-   `hunts/*-<hunt>/inventory.md` with the same `commit`).
-3. Write `inventory.md` with its header; copy `seed.md` if any.
+2. Use `<repo-dir>/audits/<done>-<audit>/`, or replace an earlier copy (an
+   `audits/*-<audit>/report.md` with the same `commit`).
+3. Write `report.md` with its header; copy `seed.md` and, in test mode, `evidence/`.
 4. Copy `repro/` if at most 1 MiB (`du -s`); otherwise ask which reproducers to keep and
    list the rest in `repro/SKIPPED`.
 5. Rebuild the index, commit, and check the files, as for a plan, before deleting.
@@ -131,7 +132,7 @@ prints `$root`), commit:
 
 ```bash
 git -C "$root" add -- "<owner>-<repo>"
-git -C "$root" commit -m "Archive <plan | hunt> <slug> from <owner>/<repo>"
+git -C "$root" commit -m "Archive <plan | audit> <slug> from <owner>/<repo>"
 ```
 
 Never push it, add a remote, or change its configuration. If the commit fails, leave

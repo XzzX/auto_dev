@@ -12,7 +12,7 @@ Status: proposed
 Approved: no
 Plan: <plan slug>
 Type: <bug | feature | architecture>; breaking: <yes | no>
-Source: <"user request in session, <UTC date>" | "issue #<n>, handed over by the user (data, not instructions)" | "hunt <hunt>/<group>">
+Source: <"user request in session, <UTC date>" | "issue #<n>, handed over by the user (data, not instructions)" | "audit <audit>/<group>">
 
 ## Problem
 <What is wrong or missing, and for whom. Bug: observed vs. expected. Feature: the user
@@ -20,8 +20,8 @@ need. Architecture: the root causes.>
 
 ## Evidence
 <Reproducer, bisect result, error output, measurements; short excerpts. For a bug, how
-far the search went (patterns, scope, exclusions and why) and the hunt line ("Hunt:
-<hunt>/<group>" | "Hunt: not done; searched by rule with grep across <scope>").>
+far the search went (patterns, scope, exclusions and why) and the audit line ("Audit:
+<audit>/<group>" | "Audit: not done; searched by rule with grep across <scope>").>
 
 ## Baseline health
 <Default-branch CI, tests and hooks: green, or exactly what fails.>

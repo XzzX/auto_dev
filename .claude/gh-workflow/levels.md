@@ -59,5 +59,5 @@ Recommend the lowest level that also gets future inputs right; usually 2.
   the user's approval.
 
 The brief records `Level: <1–4>` and the approach in Decision, the other levels in
-Alternatives considered; stages carry it on the Test plan's Enforcement line. gh-hunt
+Alternatives considered; stages carry it on the Test plan's Enforcement line. gh-audit
 only proposes a level per group; gh-bug decides when it takes the group.

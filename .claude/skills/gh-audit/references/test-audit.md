@@ -3,7 +3,7 @@
 Test mode asks of every test in a scope: **which rule does it protect, and would it fail
 if that rule broke?** It produces a verdict per test, the known bugs the suite let
 through with the test that should have caught each, and a report the maintainers can
-turn into one rework issue. It changes no test.
+turn into one rework plan or issue. It changes no test.
 
 The criteria are the project's test policy and `<gh-workflow>/testing.md`: "What a good
 test does", "Extend before you add", "Test the one place", "When not to add a test"
@@ -12,15 +12,14 @@ from reading the tests (most tests without a unique line still deserve to be kep
 
 ## 1. Preflight
 
-As code mode's step 1 (slug `tests-<area>-<YYYYMMDD>`), plus:
+As step 1 of `SKILL.md` (slug `tests-<area>-<YYYYMMDD>`), plus:
 
 - **Scope pair**: the test directory and the code it protects (e.g.
   `tests/unit/core/stdlib` ↔ `src/<pkg>/core/stdlib`). Name other tests that run that
   code; they explain coverage but aren't classified.
-- **Known bugs in scope**, from the issue history (asked as in code-mode step 2), an
+- **Known bugs in scope**, from the issue history (asked as in step 2 of `SKILL.md`), an
   earlier code audit and `<state>`: the strongest evidence a test audit has.
-- **Earlier test audits**: an open issue covering the scope means the output is a
-  comment on it, not a new issue.
+- **Earlier test audits**: an earlier report, or an open issue, covering the scope.
 - **Tools**: which of coverage, pytest-cov and a mutation tool (mutmut, Stryker,
   cargo-mutants) the environment has. None is required; never install without asking.
 
@@ -128,7 +127,7 @@ enough.
   must keep each route as a parameter.
 - **The control fails no test**: the rule isn't guarded; that is the finding.
 
-## 6. Report and issues
+## 6. Report
 
 Write `<state>/audits/<audit>/report.md` from the test-mode report in
 `<gh-workflow>/templates/audit.md`, with the evidence in `evidence/`: the rcfile, the
@@ -137,9 +136,6 @@ output.
 
 The report gives the method (so anyone can rerun it), verdict counts and the per-file
 table, the "should have caught" table, the mutation table, and the findings needing a
-decision or that are hazards, each with its tests and proposed verdict.
-
-The output is **one issue for the scope, or a comment on an open test-audit issue**,
-posted only with the user's approval, interactively, with the checks of
-`references/filing.md`. Source bugs found on the way go through code mode (a reproducer
-each) before they are mentioned anywhere public.
+decision or that are hazards, each with its tests and proposed verdict. Source bugs
+found on the way go through broad or rule mode (a reproducer each) before they are
+grouped. Filing it as an issue happens only on request (`filing.md`).

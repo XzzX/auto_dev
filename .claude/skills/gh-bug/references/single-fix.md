@@ -5,7 +5,7 @@ Read "Brief" and "Plan and stages" in `plans.md`, then `templates/brief.md` and
 
 Write `<state>/plans/<slug>/brief.md` from the template with `Type: bug`: Problem
 (observed vs. expected), Evidence (reproducer, bisect result, search, probe rows, the
-`Hunt:` line), the rule, Decision (level, where the rule is enforced), Alternatives
+`Audit:` line), the rule, Decision (level, where the rule is enforced), Alternatives
 considered (the other levels), `Breaking-change register: None.`, Design doc changes
 (step 9), and `Source`.
 
@@ -14,7 +14,7 @@ Then `plan.md` with one stage `01`, an empty `stages/01/inbox/`, and
 enforcement, the existing test and why it missed, the triage test, reproducer and probe
 verbatim, and the variant check; its `## Design doc` section carries the brief's Design
 doc changes. Every broken instance with the same fix is fixed in this stage; any other
-gets a follow-up entry (in group mode, a note in the inventory), and the triage test
+gets a follow-up entry (in group mode, a note in the report), and the triage test
 marks it expected-failure with a reason naming the rule.
 
 - **Interactive**: show the brief and stage. On approval, set `Status: planned` with the
