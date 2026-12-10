@@ -131,6 +131,36 @@ raw 0 'not json'
 raw 0 '{}'
 raw 0 '{"tool_input": {"command": 42}}'
 
+# --- the Read tool
+# readtool <expected exit> <file_path> [offset] [limit]
+readtool() {
+  local want="$1" path="$2" offset="${3:-}" limit="${4:-}" input got err
+  input="$(python3 -c '
+import json,sys
+ti={"file_path":sys.argv[1]}
+if sys.argv[2]: ti["offset"]=int(sys.argv[2])
+if sys.argv[3]: ti["limit"]=int(sys.argv[3])
+print(json.dumps({"hook_event_name":"PreToolUse","tool_name":"Read","tool_input":ti,"cwd":sys.argv[4]}))' "$path" "$offset" "$limit" "$work")"
+  err="$(printf '%s' "$input" | bash "$hook" 2>&1 >/dev/null)"
+  got=$?
+  if [[ "$got" == "$want" ]]; then pass=$((pass + 1)); else
+    fail=$((fail + 1)); printf 'FAIL: Read want %s got %s: %s %s %s\n  %s\n' "$want" "$got" "$path" "$offset" "$limit" "$err"; fi
+  if [[ "$want" == 2 && "$got" == 2 && "$err" != *"grep -n"* ]]; then
+    fail=$((fail + 1)); printf 'FAIL: Read rejection does not say how to narrow: %s\n' "$err"; fi
+}
+readtool 2 "$work/src/big.py"                 # 400 lines, no limit
+readtool 2 src/big.py                         # relative to cwd
+readtool 0 "$work/src/mid.ts"                 # 200 lines, no limit: under 300
+readtool 2 "$work/src/big.py" 1 200           # limit over 120
+readtool 0 "$work/src/big.py" 100 60          # a narrow window
+readtool 0 "$work/src/big.py" 150             # no limit, 251 lines from the offset
+readtool 0 "$work/data.csv"                   # not a source file
+readtool 0 "$work/tests.log"
+readtool 0 "$work/.claude/skills/x/SKILL.md"  # exempt
+readtool 0 "$work/.gh-workflow/plans/p/stages/01/notes.md"
+readtool 0 "$work/src/missing.py"
+raw 0 '{"tool_name": "Read", "tool_input": {"file_path": 42}}'
+
 # --- the off switch
 if GW_GUARD_READS=off bash "$hook" <<<'{"tool_input":{"command":"cat src/big.py"},"cwd":"'"$work"'"}'; then
   pass=$((pass + 1)); else fail=$((fail + 1)); echo 'FAIL: GW_GUARD_READS=off'; fi

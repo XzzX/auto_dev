@@ -95,33 +95,28 @@ Install all of it: the skills depend on `gh-workflow/` and on each other.
 ### Guard hook
 
 Reading code is the largest cost of a run. `gh-workflow/scripts/guard-reads.sh` is a
-`PreToolUse` hook for the Bash tool that rejects reads which would put a large part of a
-source file into the context, and tells the agent to narrow them:
+`PreToolUse` hook that rejects reads of source files (`.py`, `.ts`, `.js`, `.md` and
+similar) that would fill the context, and tells the agent how to narrow them:
 
-- `cat` of source files (`.py`, `.ts`, `.tsx`, `.js`, `.md` and similar) over 300 lines;
-- `sed -n` line ranges over 120 lines, and `head`/`tail -n` over 120 lines of a source
-  file.
+- Bash: `cat` over 300 lines; `sed -n` ranges, `head` or `tail -n` over 120 lines;
+- Read: a `limit` over 120 lines, or no `limit` and over 300 lines.
 
-Output that goes to a file or through a filter (`| grep`, `| wc -l`) is allowed, and so
-are files under `.gh-workflow/` and `.claude/`. Anything the script can't parse is
-allowed too: it fails open. It needs `python3`; without it, it allows everything.
-
-Install it in your own `~/.claude/settings.json`, not in a project's settings, which
-would apply it to every contributor. With the symlinks above, add:
+Output into a file or a filter is allowed, and so are files under `.gh-workflow/` and
+`.claude/`. It fails open (unparseable input, no `python3`). Install it in your own
+`~/.claude/settings.json`; it then applies to all your sessions:
 
 ```json
 {
   "hooks": {
     "PreToolUse": [
-      { "matcher": "Bash",
+      { "matcher": "Bash|Read",
         "hooks": [{ "type": "command", "command": "~/.claude/gh-workflow/scripts/guard-reads.sh" }] }
     ]
   }
 }
 ```
 
-It applies to all your sessions, not only gh-workflow runs. To switch it off for one
-session, start Claude Code with `GW_GUARD_READS=off` in the environment. Its tests:
+`GW_GUARD_READS=off` in the environment switches it off. Tests:
 `bash tests/test-guard-reads.sh`.
 
 ### Per repository
@@ -236,3 +231,10 @@ enforces them:
   project code can't read it. Agents hide credentials from builds and tests, but that
   only stops accidents and the simplest theft: pre-push hooks still run with
   credentials, and malicious code can read any file the agent can.
+
+## Changing the skills
+
+Every word in the skills is read by agents on every run, and more rules are followed
+less reliably. `tests/check-word-budget.sh` (run in CI) caps the total and each
+`SKILL.md`; the limits only go down. A change that needs more words removes some
+elsewhere. Enforce in a script or hook what can be enforced there, instead of in prose.

@@ -26,15 +26,12 @@ they didn't reach.
 
 ## Shared files
 
-The workflow's shared files are in `../../gh-workflow/` relative to this skill's
-directory (`<gh-workflow>` below, as an absolute path; files named without a path are
-there). Never use a copy from the repository you're working on; if the directory is
-missing, stop and report an incomplete install. `<hunting>` is the absolute path of
+Shared files are in `../../gh-workflow/` from this skill's directory (`<gh-workflow>`;
+files named without a path are there; if it is missing, stop: incomplete install). `<hunting>` is the absolute path of
 `references/hunting.md` next to this file (subagent briefs, dimension checklist,
 statuses, grouping).
 
-Read `conventions.md` now. Read every other file only when a step names it, and only
-the section named ("Running in Claude Code" in `conventions.md`).
+Read `conventions.md` now; other files only when a step names them.
 
 **The user decides** the scope, which rules count as one, the grouping, the order and
 what is dismissed; this skill proposes. Autonomously, do steps 1–5, write the
@@ -115,7 +112,8 @@ candidates that share a setup into one script with one line per candidate. Verif
 subagents may write and run them (general-purpose, one directory each, in the
 background; wait for them, don't poll). Don't paste the brief: tell each to read
 `<hunting>`, section "Subagent brief: the verifier", and give it the scratch worktree,
-its probe subdirectory, the project's run command (the brief's `<command>`) and its
+its probe subdirectory, the project's run command (the brief's `<command>`), the
+absolute `<gh-workflow>` path, and its
 candidates. But **you rerun every reproducer yourself**: the exit code you see is the
 evidence.
 

@@ -6,9 +6,7 @@ run it as one background Bash task and wait for it to finish, don't poll.
 
 ```bash
 cd <scratch-worktree> && git bisect start origin/<default-branch> <last-known-good> \
-  && env -u GH_TOKEN -u GITHUB_TOKEN -u GH_ENTERPRISE_TOKEN -u GITHUB_ENTERPRISE_TOKEN \
-     GH_CONFIG_DIR="$(mktemp -d)" GIT_TERMINAL_PROMPT=0 \
-     git bisect run <repro-dir>/repro.sh ; git bisect reset
+  && <gh-workflow>/scripts/nocreds git bisect run <repro-dir>/repro.sh ; git bisect reset
 ```
 
 Exit 125 makes bisect skip unbuildable commits. Without a known-good point,

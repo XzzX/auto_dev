@@ -11,13 +11,10 @@ conversation, so everything it needs must be in the stage file itself.
 
 ## Shared files
 
-The workflow's shared files are in `../../gh-workflow/` relative to this skill's
-directory (`<gh-workflow>` below, as an absolute path; files named without a path are
-there). Never use a copy from the repository you're working on; if the directory is
-missing, stop and report an incomplete install. `references/` is next to this file.
+Shared files are in `../../gh-workflow/` from this skill's directory (`<gh-workflow>`;
+files named without a path are there; if it is missing, stop: incomplete install). `references/` is next to this file.
 
-Read `conventions.md` now. Read every other file only when a step names it, and only
-the section named ("Running in Claude Code" in `conventions.md`).
+Read `conventions.md` now; other files only when a step names them.
 
 ## 1. Preflight
 

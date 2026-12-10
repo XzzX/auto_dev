@@ -1,19 +1,22 @@
 #!/usr/bin/env bash
-# PreToolUse hook for the Bash tool: reject shell reads that would put a large part
-# of a source file into the context, and say how to narrow them. See "Read source
-# narrowly" in conventions.md; install as described in the README ("Guard hook").
+# PreToolUse hook for the Bash and Read tools: reject reads that would put a large
+# part of a source file into the context, and say how to narrow them. See "Keeping the
+# context small" in conventions.md; install as described in the README ("Guard hook").
 #
 # Rejected (exit 2, reason on stderr), when the output goes to the context (not to a
 # file, and not piped into a filter such as grep, head or wc):
 #   - cat of source files (.py .pyi .ts .tsx .js .jsx .mjs .cjs .md) over 300 lines
 #     in total;
 #   - sed -n with line ranges (a,bp  a,+Np  a,$p) over 120 lines in total;
-#   - head/tail -n N over 120 lines of a source file.
+#   - head/tail -n N over 120 lines of a source file;
+#   - the Read tool on a source file: a limit over 120, or no limit and over 300
+#     lines from the offset.
 # Files under a .gh-workflow/ or .claude/ directory (workflow state, skills, shared
 # files) are exempt. Everything else is allowed, and so is any command the script
 # can't parse: the hook fails open. GW_GUARD_READS=off disables it.
 #
-# Input: the hook JSON on stdin (tool_input.command, cwd).
+# Input: the hook JSON on stdin (tool_name, tool_input.command or tool_input.file_path,
+# offset, limit, cwd).
 # Test: tests/test-guard-reads.sh.
 
 [[ "${GW_GUARD_READS:-}" == off ]] && exit 0
@@ -289,14 +292,39 @@ def check(command, cwd):
     return None
 
 
+def check_read(tool_input, cwd):
+    """The Read tool: a source file read without a limit counts like cat, with a
+    limit like a sed range."""
+    path = tool_input.get("file_path")
+    if not isinstance(path, str):
+        return None
+    path = resolve(path, cwd)
+    if exempt(path) or not is_source(path):
+        return None
+    limit, offset = tool_input.get("limit"), tool_input.get("offset") or 1
+    if isinstance(limit, int) and limit > 0:
+        if limit > RANGE_LIMIT:
+            return f"Read with limit {limit} of {path} is over {RANGE_LIMIT} lines."
+        return None
+    total = line_count(path)
+    if total is not None and total - max(int(offset), 1) + 1 > CAT_LIMIT:
+        return (f"Read of {path} without a limit would return {total} lines "
+                f"(over {CAT_LIMIT}).")
+    return None
+
+
 def main():
     try:
         data = json.load(os.fdopen(3))
-        command = data.get("tool_input", {}).get("command")
-        if not isinstance(command, str):
-            return 0
+        tool_input = data.get("tool_input", {})
         cwd = data.get("cwd") or os.getcwd()
-        why = check(command, cwd)
+        if data.get("tool_name") == "Read":
+            why = check_read(tool_input, cwd)
+        else:
+            command = tool_input.get("command")
+            if not isinstance(command, str):
+                return 0
+            why = check(command, cwd)
     except Exception:
         return 0  # fail open
     if why:

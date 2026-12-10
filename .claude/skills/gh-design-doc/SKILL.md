@@ -18,14 +18,11 @@ is not always the doc's fault: a broken rule or invariant may be a bug (step 4).
 
 ## Shared files
 
-The workflow's shared files are in `../../gh-workflow/` relative to this skill's
-directory (`<gh-workflow>` below, as an absolute path; files named without a path are
-there). Never use a copy from the repository you're working on; if the directory is
-missing, stop and report an incomplete install. `references/` is next to this file;
+Shared files are in `../../gh-workflow/` from this skill's directory (`<gh-workflow>`;
+files named without a path are there; if it is missing, stop: incomplete install). `references/` is next to this file;
 `references/mapping.md` has the mapper brief, the checks, and the findings format.
 
-Read `conventions.md` now. Read every other file only when a step names it, and only
-the section named ("Running in Claude Code" in `conventions.md`).
+Read `conventions.md` now; other files only when a step names them.
 
 **The user decides** what the doc says. Rules and Deliberate choices are decisions, not
 descriptions: you may point out that one no longer matches the code, but only the user

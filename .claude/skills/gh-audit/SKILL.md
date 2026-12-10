@@ -22,15 +22,12 @@ user asks.
 
 ## Shared files
 
-The workflow's shared files are in `../../gh-workflow/` relative to this skill's
-directory (`<gh-workflow>` below, as an absolute path; files named without a path are
-there). Never use a copy from the repository you're working on; if the directory is
-missing, stop and report an incomplete install. `references/` is next to this file
+Shared files are in `../../gh-workflow/` from this skill's directory (`<gh-workflow>`;
+files named without a path are there; if it is missing, stop: incomplete install). `references/` is next to this file
 (`<lenses>` is the absolute path of `references/lenses.md`); `<hunting>` is the absolute
 path of `../gh-hunt/references/hunting.md`.
 
-Read `conventions.md` now. Read every other file only when a step names it, and only
-the section named ("Running in Claude Code" in `conventions.md`). Read
+Read `conventions.md` now; other files only when a step names them. Read
 `references/test-audit.md` only in test mode.
 
 **The user decides** the scope, the lenses, the budget, whether the issue history is
@@ -85,7 +82,7 @@ pick different interpreters, and some import another checkout.
 
 ## 2. Context and repository rules
 
-Read, yourself (narrowly, as in "Running in Claude Code"):
+Read, yourself (narrowly, as in "Keeping the context small"):
 
 - the project guidance (`AGENTS.md`, `CLAUDE.md`, `CONTRIBUTING.md`): every stated
   invariant is a rule to check, and its test commands are what the reproducers use;

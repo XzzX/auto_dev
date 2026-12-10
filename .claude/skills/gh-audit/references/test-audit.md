@@ -48,7 +48,7 @@ data_file = <probe-dir>/.coverage
 ```
 
 ```bash
-env -u GH_TOKEN -u GITHUB_TOKEN GH_CONFIG_DIR=$(mktemp -d) COVERAGE_CORE=ctrace \
+COVERAGE_CORE=ctrace <gh-workflow>/scripts/nocreds \
   <run> -m coverage run --rcfile=<probe-dir>/covrc -m pytest -q -p no:cacheprovider <test-dir>
 ```
 

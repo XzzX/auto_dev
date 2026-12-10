@@ -57,9 +57,7 @@ it also reads "Subagent brief: the verifier's additions in an audit" in gh-audit
 ~~~markdown
 Repository (read-only, do not edit): <scratch worktree>. Write scripts only in
 <your-probe-subdirectory>, outside the repository. Run project code with the project's
-own environment: <command>, and with credentials hidden:
-`env -u GH_TOKEN -u GITHUB_TOKEN -u GH_ENTERPRISE_TOKEN -u GITHUB_ENTERPRISE_TOKEN
-GH_CONFIG_DIR="$(mktemp -d)" GIT_TERMINAL_PROMPT=0 <command>`.
+own environment, with credentials hidden: `<gh-workflow>/scripts/nocreds <command>`.
 
 For each candidate below, write a reproducer that builds everything through the public
 API only (never private attributes or internals). It exits 0 when the behavior is
