@@ -2,7 +2,7 @@
 
 An audit looks at a scope through several **lenses**. Each lens is a family of rules a
 codebase usually means to keep, whether or not it says so, with where to look and how
-to prove a breach. The lenses are generic. In step 2 of gh-audit, make them concrete
+to prove a breach. The lenses are generic. In step 3 of gh-audit, make them concrete
 for the repository: its stated invariants, its kinds of input, its boundaries (from the
 design doc's `## Boundaries and rules` and the project guidance). Add rules from the
 repository's own bug history as well. A lens that doesn't apply is skipped with a
@@ -344,9 +344,11 @@ needs a decision before anything can be fixed).
 ## Subagent brief: the lens lister
 
 Fill in the `<...>`. Give the subagent the lenses, the area and the repository specifics
-only: not the issue history, not other listers' results, not your own suspicions. The
-verifier brief is gh-hunt's (`../../gh-hunt/references/hunting.md`), with the addition
-in gh-audit's step 5.
+only: not the issue history, not other listers' results, not your own suspicions.
+gh-audit doesn't paste this brief: it gives the subagent this file's absolute path and
+this section's name, with the values for the `<...>`, and the subagent reads the brief
+itself. The verifier brief is gh-hunt's (`../../gh-hunt/references/hunting.md`), with
+the additions in the next section.
 
 ~~~markdown
 Repository: <absolute path of the scratch worktree>. Read-only investigation; do not
@@ -384,4 +386,16 @@ Task, very thorough:
 4. List the spots you could not decide, and why.
 Do not propose fixes. Do not drop a candidate because it looks unlikely or minor.
 Report as tables, concrete and short.
+~~~
+
+## Subagent brief: the verifier's additions in an audit
+
+A verifier in gh-audit reads gh-hunt's "Subagent brief: the verifier" and this section,
+and follows both. `<run>` is the brief's `<command>`.
+
+~~~markdown
+Follow the reproducer rules in `<gh-workflow>/templates/audit.md`, section
+'Reproducers'. Start from the highest-level public entry point that reaches the code.
+Run everything with `<run>` from `<scratch-worktree>`. Leave in your directory only one
+`<id>.py` per candidate; put debugging scripts in a `scratch/` subdirectory.
 ~~~

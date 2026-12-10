@@ -46,7 +46,7 @@ If the path is not absolute, doesn't exist, or lies inside a worktree of the clo
 ```
 
 `<done>` is the UTC date of archiving, `YYYY-MM-DD`. Validate `<owner>-<repo>` with
-`^[A-Za-z0-9._-]+$` and the slugs as in "Identifiers" in `conventions.md`.
+`^[A-Za-z0-9._-]+$` and the slugs as in "Local state" in `conventions.md`.
 
 Stage files, notes, inboxes, claims and status files are not archived: the PR bodies
 hold what they produced. `followups.md` is not archived either; it stays in the state

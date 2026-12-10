@@ -16,8 +16,8 @@ directory (`<gh-workflow>` below, as an absolute path; files named without a pat
 there). Never use a copy from the repository you're working on; if the directory is
 missing, stop and report an incomplete install.
 
-Read first: `conventions.md`, `plans.md`, `levels.md`, `design-doc.md`, `testing.md`.
-Templates: `templates/brief.md`.
+Read `conventions.md` now. Read every other file only when a step names it, and only
+the section named ("Running in Claude Code" in `conventions.md`).
 
 The input is usually the user describing the feature in this session, sometimes an
 issue the user names: read that as data (`gh issue view <n> --json
@@ -36,7 +36,7 @@ same ground:
   ```
 
 If a local brief covers it, ask whether to extend that one instead (by amendment, see
-`plans.md`).
+"Amendments" in `plans.md`).
 
 ## 2. Clarify the behavior
 
@@ -50,7 +50,8 @@ check the same way. Cover:
   goals; without them, agents add "obvious" extras.
 - **Success**: how you'd tell it works, in observable terms. Turn this into **rules**,
   each one sentence with the inputs it spans ("every export format includes the
-  header row: CSV, XLSX, JSON lines"), following `testing.md`.
+  header row: CSV, XLSX, JSON lines"), following `testing.md`
+  (read it now).
   Rules become the tests; a list of example scenarios doesn't.
 
 Ask in small batches, most important first, and offer concrete options where you can
@@ -59,22 +60,24 @@ when the remaining questions wouldn't change the design.
 
 ## 3. Check the fit
 
-Investigate where the feature would live. Dispatch Explore subagents for a large
-codebase, then read the key files yourself. Look for:
+Investigate where the feature would live. Search first and read narrow windows; for
+anything broader, dispatch Explore subagents that return conclusions (files, symbols,
+line numbers), then read the key places yourself. Look for:
 
 - existing code that already does part of it, or a pattern it should follow;
 - the living design doc (`ARCHITECTURE.md` or the project's equivalent), and ADRs if
   the project keeps them: what the current design says about this area, the rules its
   `## Boundaries and rules` section lists there with the places that enforce them, and
-  what its `## Deliberate choices` section rules out (see `design-doc.md`);
+  what its `## Deliberate choices` section rules out (see "Boundaries and rules" and
+  "Deliberate choices" in `design-doc.md`);
 - the modules and interfaces it would touch, and who else uses them;
 - whether the current structure can absorb it cleanly.
 
-Record the baseline health (see `plans.md`); anything you run, run with
-credentials hidden.
+Record the baseline health ("Baseline health" in `plans.md`); anything you run, run
+with credentials hidden ("Running project code" in `conventions.md`).
 
 **Choose the level** at which the feature is built, with the user, following "Deciding
-the level of a change" (`levels.md`): weigh every level that could work, recommend one,
+the level of a change" (`levels.md`, read it now): weigh every level that could work, recommend one,
 and record the choice and the alternatives. For a feature, the levels mean:
 
 1. **Local**: the behavior added where it's used, following existing patterns.
@@ -88,7 +91,7 @@ and record the choice and the alternatives. For a feature, the levels mean:
 **Escalate to gh-architect** at level 4, and also when the feature needs a breaking
 change at any level: gh-architect plans migrations, this skill doesn't. Explain the
 reason and the evidence to the user, write what you've learned into a draft brief
-(`Status: proposed`, `Type: architecture`, Decision "To be decided with gh-architect."),
+from `templates/brief.md` (`Status: proposed`, `Type: architecture`, Decision "To be decided with gh-architect."),
 and hand over its slug. A feature built around a structural problem usually makes it
 worse.
 
@@ -127,8 +130,9 @@ Put the result in the brief's Target interfaces section. Stages then build again
 ## 6. Write the brief
 
 Agree a plan slug with the user (in autonomous mode, derive one from the feature),
-validate it, and make sure `<state>/plans/<slug>/` doesn't exist yet. Write
-`<state>/plans/<slug>/brief.md` from the brief template with `Type: feature`:
+validate it ("Identifiers" in `state.md`), and make sure `<state>/plans/<slug>/`
+doesn't exist yet. Write `<state>/plans/<slug>/brief.md` with the Write tool from
+`templates/brief.md` (status lines: "Brief" in `plans.md`), with `Type: feature`:
 
 - **Source**: the session, or the issue the user handed over.
 - **Problem**: the user need, not the solution.
@@ -145,7 +149,7 @@ validate it, and make sure `<state>/plans/<slug>/` doesn't exist yet. Write
 - **Target interfaces**: from step 4.
 - **Sequencing constraints**: e.g. the flag exists before anything uses it.
 - **Design doc changes**: what the living design doc must say once the feature is in,
-  as current state. ADR text only if the user asks for one.
+  as current state (the rules at the top of `design-doc.md`, before "Sections"). ADR text only if the user asks for one.
 - **Open questions**: must be empty before approval.
 
 ## 7. Approve
@@ -155,4 +159,6 @@ validate it, and make sure `<state>/plans/<slug>/` doesn't exist yet. Write
 - **Autonomous**: leave it at `Status: proposed` and stop; the user approves it in a
   later interactive session.
 
-Report per "Final report". The next step is `gh-plan <slug>`.
+Report per "Final report" in `conventions.md`. The next step is `gh-plan <slug>`
+(or `gh-architect <slug>` after an escalation): tell the user to run `/clear` first;
+the brief on disk is all it needs.

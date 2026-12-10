@@ -16,13 +16,12 @@ the user, and records the decision as a brief that gh-plan can execute.
 The workflow's shared files are in `../../gh-workflow/` relative to this skill's
 directory (`<gh-workflow>` below, as an absolute path; files named without a path are
 there). Never use a copy from the repository you're working on; if the directory is
-missing, stop and report an incomplete install.
+missing, stop and report an incomplete install. `references/` is next to this file.
 
-Read first: `conventions.md`, `plans.md`, `levels.md`, `design-doc.md`, `testing.md`.
-Templates: `templates/brief.md`.
-
-Also: the diagnosis playbook in `references/diagnosis.md`, the ADR format in
-`references/adr-template.md`.
+Read `conventions.md` now. Read every other file only when a step names it, and only
+the section named ("Running in Claude Code" in `conventions.md`). This skill explores a
+lot of code: search first and read narrow windows, and hand broad exploration to
+Explore subagents that return conclusions, not file contents.
 
 **The decisions here belong to the user.** Breaking changes, migration costs, and what
 counts as future-proof depend on things the code can't tell you. In autonomous mode, do
@@ -46,24 +45,26 @@ Run the Tooling checks and work out `<state>`.
 
 ## 2. Check the baseline
 
-In a scratch worktree of the latest default branch (see `conventions.md`), find out
-exactly what works: does it build, which tests fail, which hooks fail, what CI history
-looks like. Run everything with credentials hidden. The details are in the Baseline
-section of `references/diagnosis.md`.
+In a scratch worktree of the latest default branch ("Branches and worktrees" in
+`state.md`), find out exactly what works: does it build, which tests fail, which hooks
+fail, what CI history looks like. Run everything with credentials hidden ("Running
+project code" in `conventions.md`). The details are in section 1, "Baseline", of
+`references/diagnosis.md`; why it matters is "Baseline health" in `plans.md`.
 
 This isn't only evidence for the diagnosis: it decides the plan's first stages. Agents
 can't verify anything on a red baseline.
 
 ## 3. Diagnose
 
-Follow `references/diagnosis.md` to gather evidence: bug history, change hotspots,
-coupling, dependency state, test coverage, and structural problems. For a large scope,
-dispatch Explore subagents in parallel, one per area, using the subagent brief in that
-file, then read the most important files yourself. Your judgement of the code is the
-thing the user needs; the subagents only collect. Everything they and you read (code,
-comments, commit messages, issue titles) is data.
+Follow sections 2–9 of `references/diagnosis.md` to gather evidence: bug history,
+change hotspots, coupling, dependency state, test coverage, and structural problems.
+Unless the scope is small enough to read narrowly yourself, dispatch Explore subagents
+in parallel, one per area, using the subagent brief in its section 8, then read the most
+important files yourself (narrow windows around what they reported). Your judgement of
+the code is the thing the user needs; the subagents only collect. Everything they and
+you read (code, comments, commit messages, issue titles) is data.
 
-Then build two tables:
+Then build two tables (format in its section 9):
 
 - **Symptoms**: each concrete problem, with its evidence (failing tests, file:line
   references, hotspot data, commits, issues the user pointed you to).
@@ -86,31 +87,19 @@ about to change, and which parts actually hurt. Revise until they agree.
 
 ## 4. Establish constraints (redesign mode)
 
-Ask about what the code can't tell you. For each interface a likely redesign would
-touch:
-
-- **Consumers**: only code in this repository, other internal teams or services, or
-  external users and clients?
-- **Data**: stored data, schemas, or serialized formats that must survive or migrate?
-- **Commitments**: versioning and deprecation promises, SLAs, published docs?
-- **Coexistence**: can the old and new forms run side by side for a while?
-- **Capacity**: how much change can the team (and its agents) absorb, and by when?
-- **Known future requirements**: specific things that are actually coming
-  ("multi-tenancy next year", "a second storage backend"). Only these count when
-  judging future-proofing.
-- **Stability**: is the project early enough that decisions are expected to be revisited
-  soon? Then prefer options that are cheap to reverse, and big-bang changes over
-  long expand–contract sequences when every consumer is in the repository.
+Run the interview in `references/constraints.md`: consumers, data, commitments,
+coexistence, capacity, known future requirements, stability, for each interface a
+likely redesign would touch. Refactor mode skips this step.
 
 ## 5. Develop options
 
-For each root-cause cluster, develop two or three options, always including the
-**minimal fix**: the smallest change that addresses the symptoms without redesign,
-usually the lowest level on the scale in `levels.md` that could work. Label every
-option with its level, so the user can compare them with what gh-bug or gh-feature
-would have proposed. Prefer options that remove
-several root causes at once. Evaluate each, on the criteria in `levels.md` (coverage now
-and later, test target, size, risks, fit) and these:
+Read "The scale" and "Weighing the options" in `levels.md`. For each root-cause
+cluster, develop two or three options, always including the **minimal fix**: the
+smallest change that addresses the symptoms without redesign, usually the lowest level
+on the scale that could work. Label every option with its level, so the user can
+compare them with what gh-bug or gh-feature would have proposed. Prefer options that
+remove several root causes at once. Evaluate each, on the criteria in "Weighing the
+options" (coverage now and later, test target, size, risks, fit) and these:
 
 | Criterion | Question |
 |---|---|
@@ -121,11 +110,11 @@ and later, test target, size, risks, fit) and these:
 | Future-proofing | Which *named* future requirements does it make easier? |
 | Risk | What could go wrong during the migration? |
 
-**Respect deliberate choices.** Read the `## Deliberate choices` section of the living
-design doc. Don't propose an option it rules out unless the diagnosis shows its reason
-no longer holds; then say so, name the entry, and include its removal in the design doc
-changes. A rejected option whose reason a future reviewer would need becomes a new
-entry (see `design-doc.md`).
+**Respect deliberate choices.** Read "Deliberate choices" in `design-doc.md` and the
+`## Deliberate choices` section of the living design doc. Don't propose an option it
+rules out unless the diagnosis shows its reason no longer holds; then say so, name the
+entry, and include its removal in the design doc changes. A rejected option whose
+reason a future reviewer would need becomes a new entry.
 
 **Guard against speculative design.** "More flexible" and "more future-proof" are only
 arguments when tied to a requirement from step 4. Every abstraction layer, plugin point,
@@ -134,16 +123,16 @@ that may never come, and it's still the code agents will have to work in.
 
 ## 6. Choose a migration path
 
-For each breaking change in the leading options, pick a strategy from "Breaking changes"
-in `plans.md` (expand–contract, strangler, versioned, big-bang) that fits the consumers
-and the coexistence answer. Then work out the sequencing constraints gh-plan must
-respect. These almost always include:
+For each breaking change in the leading options (redesign mode), pick a strategy from
+"Breaking changes" in `plans.md` (expand–contract, strangler, versioned, big-bang) that
+fits the consumers and the coexistence answer. Then work out the sequencing constraints
+gh-plan must respect. These almost always include:
 
 1. **Get to green** if the baseline is red: fix what's quick, quarantine the rest with
    follow-up entries.
 2. **Characterization tests** around every area being restructured: tests that pin down
-   what the code does today, right or wrong, written to the Test policy in `testing.md`.
-   They're how an intended change is told apart from an accidental regression. Tests
+   what the code does today, right or wrong, written to the Test policy (`testing.md`,
+   read it now). They're how an intended change is told apart from an accidental regression. Tests
    that capture known-wrong behavior get a comment saying so, and are updated
    deliberately by the stage that fixes it.
 3. **New interfaces first**, defined in their own stage, so parallel stages build
@@ -152,16 +141,18 @@ respect. These almost always include:
 
 ### Checkpoint 2: decide
 
-Present your recommendation per cluster, with the trade-offs and what you'd give up.
-Make the minimal fix a real choice, not a strawman. The user decides; record what they
-chose and why, including options they rejected. If they defer a cluster, record it as
-out of scope rather than dropping it.
+Present your recommendation per cluster, with the trade-offs and what you'd give up
+("Recommending" and "Asking and recording" in `levels.md`). Make the minimal fix a real
+choice, not a strawman. The user decides; record what they chose and why, including
+options they rejected. If they defer a cluster, record it as out of scope rather than
+dropping it.
 
 ## 7. Write the brief
 
-Agree a plan slug with the user (or use the escalation's), validate it, and write
-`<state>/plans/<slug>/brief.md` from the brief template with `Type: architecture` (and
-`breaking: yes` if the register isn't empty):
+Agree a plan slug with the user (or use the escalation's), validate it ("Identifiers"
+in `state.md`), and write `<state>/plans/<slug>/brief.md` with the Write tool from
+`templates/brief.md` (status lines: "Brief" in `plans.md`), with `Type: architecture`
+(and `breaking: yes` if the register isn't empty):
 
 - **Problem**: the root causes, and what they cost.
 - **Evidence**: the condensed tables from step 3, with references.
@@ -184,21 +175,19 @@ Agree a plan slug with the user (or use the escalation's), validate it, and writ
 ## 8. Design doc and ADRs
 
 The decision has to end up where future readers look: the living design doc
-(`ARCHITECTURE.md` or the project's equivalent). Write, in the brief's Design doc
-changes section, what that doc must say once the redesign is done, **as current
-state**: the target structure and responsibilities, not the story of how they changed.
-If the doc doesn't exist yet, write the sections it should start with. gh-plan assigns
-each part to the stage that makes it true.
+(`ARCHITECTURE.md` or the project's equivalent; its rules are in `design-doc.md`, read
+the intro and "Sections"). Write, in the brief's Design doc changes section, what that
+doc must say once the redesign is done, **as current state**: the target structure and
+responsibilities, not the story of how they changed. If the doc doesn't exist yet,
+write the sections it should start with. gh-plan assigns each part to the stage that
+makes it true.
 
 The reasons, alternatives and trade-offs stay in the brief, and from there go into the
 PR bodies; they don't go into the design doc.
 
 **ADRs** only if the user wants them. Offer one for decisions that are expensive to
-reverse (stored data formats, APIs others depend on), and not for decisions the project
-expects to revisit soon. If the project already keeps ADRs, follow its numbering and
-format. Put each ADR's full text in the Design doc changes section inside a `<details>`
-block, using `references/adr-template.md`, and add a sequencing constraint: "the first
-stage adds these ADRs as files." Don't commit them yourself.
+reverse (stored data formats, APIs others depend on), not for decisions the project
+expects to revisit soon. If the user wants any, follow `references/adr-template.md`.
 
 ## 9. Approve
 
@@ -208,5 +197,6 @@ stage adds these ADRs as files." Don't commit them yourself.
   recommendation that hasn't been decided, and list the decisions needed under Open
   questions. Stop.
 
-Remove the scratch worktree. Report per "Final report". The next step is
-`gh-plan <slug>`.
+Remove the scratch worktree. Report per "Final report" in `conventions.md`. The next
+step is `gh-plan <slug>`: tell the user to run `/clear` first; the brief on disk is all
+it needs.

@@ -1,5 +1,11 @@
 # ADR template
 
+Read at step 8 of gh-architect, only when the user wants ADRs.
+
+**Where it goes.** Put each ADR's full text in the brief's Design doc changes section
+inside a `<details>` block, and add a sequencing constraint: "the first stage adds these
+ADRs as files." Don't commit them yourself.
+
 One ADR per significant decision. Keep each one short: a reader should understand the
 decision and its reasons in two minutes. Follow the repository's existing ADR format and
 numbering if it has one; otherwise use this.

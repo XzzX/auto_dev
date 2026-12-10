@@ -172,10 +172,15 @@ claude -p "/gh-implement rate-limit"
 Merging needs an explicit go-ahead from you, and an approving review from an
 allowlisted login on the exact commit being merged.
 
+Run each skill in a fresh context: `/clear` between skills (`/gh-implement`, then
+`/clear`, then `/gh-land`). Everything a skill needs to resume is in `.gh-workflow/` and
+on GitHub, and every earlier tool result left in the context is sent again on every
+later call. Each skill's final report reminds you.
+
 ## Limits
 
-The skills' safeguards (see "Trust model" and "Running project code" in
-`.claude/gh-workflow/conventions.md`, and `.claude/gh-workflow/github.md`) are
+The skills' safeguards (see "Trust model" in `.claude/gh-workflow/conventions.md`,
+`.claude/gh-workflow/running-code.md` and `.claude/gh-workflow/github.md`) are
 instructions to the model, not enforcement. Before running agents unattended, add what
 enforces them:
 

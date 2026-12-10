@@ -2,8 +2,11 @@
 
 ## Subagent brief: the blind lister
 
-Fill in the `<...>`. Give the subagent the rules, the boundary and the repository
-specifics only: not the report, the reproducer, or what has been found so far.
+The skill doesn't paste this brief: it gives the subagent this file's absolute path,
+this section's name and the values for the `<...>`, and the subagent reads the brief
+itself, with those values filled in. Give the subagent the rules, the boundary and the
+repository specifics only: not the report, the reproducer, or what has been found so
+far.
 
 ~~~markdown
 Repository: <absolute path of the scratch worktree>. Read-only investigation; do not
@@ -46,7 +49,10 @@ concrete and short.
 ## Subagent brief: the verifier
 
 For a batch of candidates. A general-purpose subagent per batch, each with its own
-directory.
+directory. As for the lister, the subagent is given this file's absolute path, this
+section's name and the values for the `<...>`, and reads the brief itself. In gh-audit
+it also reads "Subagent brief: the verifier's additions in an audit" in gh-audit's
+`references/lenses.md`.
 
 ~~~markdown
 Repository (read-only, do not edit): <scratch worktree>. Write scripts only in
