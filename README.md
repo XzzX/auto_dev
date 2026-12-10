@@ -20,7 +20,7 @@ main way an outsider could steer them.
 | `gh-deepen` | Scans for shallow modules worth deepening, presents ranked candidates, designs the one you pick twice, and writes a refactor brief, or records a rejection as a deliberate choice. Only runs when you invoke it |
 | `gh-design-doc` | Brings the living design doc (`ARCHITECTURE.md`) up to the current code, or writes its first version: a blind subagent maps the code, every name, invariant, rule and deliberate choice in the doc is checked against it, and you approve a short draft that lands as a one-stage plan. Rules the code no longer keeps go to `gh-bug` or `gh-architect`, not into the doc. Only runs when you invoke it |
 | `gh-plan` | Splits an approved brief into stages with dependencies and parallelism |
-| `gh-implement` | Implements one stage in a worktree, with code review and a patch-blind test review, and opens the PR |
+| `gh-implement` | Implements one stage in a worktree, then, in a second session (`--resume-at review`), runs a code review and a patch-blind test review and opens the PR |
 | `gh-land` | Handles review feedback, merges when authorized, unblocks dependent stages, cleans up |
 
 ```
@@ -92,6 +92,38 @@ rm ~/.claude/skills/gh-implement-issue
 
 Install all of it: the skills depend on `gh-workflow/` and on each other.
 
+### Guard hook
+
+Reading code is the largest cost of a run. `gh-workflow/scripts/guard-reads.sh` is a
+`PreToolUse` hook for the Bash tool that rejects reads which would put a large part of a
+source file into the context, and tells the agent to narrow them:
+
+- `cat` of source files (`.py`, `.ts`, `.tsx`, `.js`, `.md` and similar) over 300 lines;
+- `sed -n` line ranges over 120 lines, and `head`/`tail -n` over 120 lines of a source
+  file.
+
+Output that goes to a file or through a filter (`| grep`, `| wc -l`) is allowed, and so
+are files under `.gh-workflow/` and `.claude/`. Anything the script can't parse is
+allowed too: it fails open. It needs `python3`; without it, it allows everything.
+
+Install it in your own `~/.claude/settings.json`, not in a project's settings, which
+would apply it to every contributor. With the symlinks above, add:
+
+```json
+{
+  "hooks": {
+    "PreToolUse": [
+      { "matcher": "Bash",
+        "hooks": [{ "type": "command", "command": "~/.claude/gh-workflow/scripts/guard-reads.sh" }] }
+    ]
+  }
+}
+```
+
+It applies to all your sessions, not only gh-workflow runs. To switch it off for one
+session, start Claude Code with `GW_GUARD_READS=off` in the environment. Its tests:
+`bash tests/test-guard-reads.sh`.
+
 ### Per repository
 
 Git-ignore the workflow's state directory, and commit that line:
@@ -154,6 +186,7 @@ in `CLAUDE.md`.
 /gh-bug <description, error, or issue number>     /gh-plan <plan>
 /gh-bug <hunt>/<group>                            /gh-hunt <hunt> | <rule or area>
 /gh-feature <description>                         /gh-implement <plan>/<stage> | <plan>
+                                                  /gh-implement <plan>/<stage> --resume-at review
 /gh-architect <scope>                             /gh-land <PR number> | <plan>/<stage> | <plan>
 /gh-deepen [area]                                 /gh-audit <scope> | tests <test-dir>
 /gh-design-doc [section or area]
@@ -163,17 +196,23 @@ Entry skills (`gh-bug`, `gh-hunt`, `gh-audit`, `gh-feature`, `gh-architect`, `gh
 `gh-design-doc`) are meant
 to run interactively: they need your decisions, and only you can approve a brief.
 Implementation can run headless, one session per ready stage; each session claims the
-next ready stage of the plan:
+next ready stage of the plan and builds it. Its report names the stage; the review, the
+PR and CI then run in a second session:
 
 ```bash
 claude -p "/gh-implement rate-limit"
 ```
 
+```bash
+claude -p "/gh-implement rate-limit/02 --resume-at review"
+```
+
 Merging needs an explicit go-ahead from you, and an approving review from an
 allowlisted login on the exact commit being merged.
 
-Run each skill in a fresh context: `/clear` between skills (`/gh-implement`, then
-`/clear`, then `/gh-land`). Everything a skill needs to resume is in `.gh-workflow/` and
+Run each skill in a fresh context: `/clear` between skills, and between the two
+phases of gh-implement (`/gh-implement <stage>`, `/clear`,
+`/gh-implement <stage> --resume-at review`, `/clear`, `/gh-land`). Everything a skill needs to resume is in `.gh-workflow/` and
 on GitHub, and every earlier tool result left in the context is sent again on every
 later call. Each skill's final report reminds you.
 

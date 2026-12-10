@@ -59,8 +59,16 @@ unblocking or cleanup. Otherwise it should be `in-review`.
 then rewrite `claim/owner` with your run id, the branch, and the worktree path. Remove
 `landing/` whenever you finish or stop.
 
-Read `stage.md` (with its amendments), `notes.md` and `inbox/`, so you know what the
-stage was meant to do and what happened. Notes entries follow `templates/notes.md`.
+Find out what the stage was meant to do and what happened, reading each file once and
+only the parts you need (see "Read workflow files once, then by section" in
+`conventions.md`):
+
+- `stage.md`: its Goal, Acceptance criteria and Test plan, and every amendment
+  (`grep -n '^## ' stage.md` to find them). Later steps go back to single sections.
+- `notes.md`, by entry: `grep -n '^## ' notes.md`, then the latest `checkpoint` and
+  `review` entries and every `question`, `answer` and `deviation` entry. Entries follow
+  `templates/notes.md`.
+- `inbox/`: the messages newer than the last one the checkpoint names.
 
 ## 2. Address review feedback
 

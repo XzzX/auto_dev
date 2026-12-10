@@ -1,7 +1,9 @@
 # gh-implement step 9: the two reviews
 
-Read when gh-implement reaches step 9, or when gh-land runs the patch-blind test review
-again after a substantial test change.
+Read when gh-implement reaches step 9 (in the review phase, after "Resume at review"),
+or when gh-land runs the patch-blind test review again after a substantial test
+change. Work from the files below and the checkpoint entry, not from memory: in the
+review phase the build is no longer in your context.
 
 Review with fresh eyes. You wrote this code, so you share its blind spots. There are two
 reviews, run as separate subagents. They can run in parallel.
@@ -66,7 +68,9 @@ review summary that the test review wasn't independent.
 | Valid but outside this stage's scope | Add to `<state>/followups.md` |
 | You disagree with it | Keep the code; record the reasoning |
 
-After fixing, re-verify (gh-implement step 8) and run again whichever reviews had
+Read the findings, then only the code each one points at (a narrow window around the
+line it names). After fixing, re-verify (gh-implement step 8, without the checkpoint:
+tests and push-stage checks, logged and filtered) and run again whichever reviews had
 findings. Stop after **three rounds**. If must-fix findings remain after three rounds,
 the problem is probably in the design, not the details: ask, rather than continuing to
 patch.

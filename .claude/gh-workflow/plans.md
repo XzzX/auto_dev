@@ -53,8 +53,8 @@ session with the user, by appending to the end of that file:
 ```
 
 Later amendments override earlier text. Don't rewrite the original sections, so an agent
-already working from them can see what changed. Implementers re-read their stage file,
-including amendments, before opening the PR.
+already working from them can see what changed. Implementers check for amendments
+newer than the last one they read before opening the PR, and read those.
 
 ## Hunts
 
