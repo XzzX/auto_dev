@@ -20,7 +20,8 @@ are unpushed local commits or someone else pushed: stop and report.
 
 ## Each piece of feedback
 
-- **Agree**: fix it with the same discipline as gh-implement steps 7–8: stay in scope,
+- **Agree**: fix it with the same discipline as gh-implement steps 7–8 (without the
+  checkpoint): read narrowly, stay in scope,
   tests to the Test policy (`testing.md`) including the variant check, hooks never
   bypassed, project code run with credentials hidden (`running-code.md`). If the fix
   changes tests substantially, run the patch-blind test review again
@@ -49,7 +50,8 @@ For feedback in reviews or conversation comments (no thread to reply to), cover 
 one PR comment posted the same way with `gh pr comment <pr> --body-file`. Leave
 resolving threads to the reviewer.
 
-Update the PR body's Review and Deviations sections (`gh pr edit <pr> --body-file ...`),
+Update the PR body's Review and Deviations sections as gh-implement step 12 describes
+(fetch the body to a file, edit only those sections, `gh pr edit <pr> --body-file ...`),
 and append a `review` entry to `notes.md`. Watch CI again with
 `gh pr checks <pr> --watch --fail-fast`, run as one background Bash task (don't poll);
 if a check fails, follow `<gh-implement>/references/ci.md`, with the same three-attempt

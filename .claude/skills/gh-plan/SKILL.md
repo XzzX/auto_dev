@@ -213,8 +213,13 @@ Fix anything off, then write the status files (step 7.3) and set the brief's hea
 
 Report per "Final report", including which stages are `ready` now and how to start
 them: `/gh-implement <plan>/<NN>` after `/clear` (the state on disk is enough to
-resume), or one headless session per ready stage:
+resume), or one headless session per ready stage, followed by its review phase in a
+second session (the first one's report names the stage):
 
 ```bash
 claude -p "/gh-implement <plan>"
+```
+
+```bash
+claude -p "/gh-implement <plan>/<NN> --resume-at review"
 ```

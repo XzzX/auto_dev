@@ -177,18 +177,35 @@ it small:
 - **Read shared files by section.** When a step names a section of a shared file, read
   that section only: find it with `grep -n '^#' <file>` and read from its heading to the
   next one. Read a whole shared file only when the step names the file alone.
-- **Read source narrowly.** Search first (`rg -n`, `grep -n`, Grep), then read windows of
-  40–80 lines around the hits. Never `cat` a large file or `sed -n` a few hundred lines
-  of it, and don't re-read a region you already have, in the main checkout or a
-  worktree. Delegate broad exploration of an unfamiliar area to an Explore or
-  general-purpose subagent that returns conclusions (files, symbols, line numbers), not
-  file contents.
+- **Read source narrowly.** Code reads are the largest cost of a run. Search first
+  (`grep -n`, `rg -n`, Grep), then read 30–60 lines around the hit (`sed -n 'a,bp'`, or
+  Read with offset and limit). Never `cat` a source file, and never read more than about
+  120 lines at once; the guard hook (README, "Guard hook") rejects both. Don't re-read
+  a region that is still in your context. In a worktree, read the worktree's copy only,
+  never the same file in the main checkout as well.
+- **Explore through subagents.** To learn how unfamiliar code works, ask an Explore
+  subagent a concrete question and have it return file:line pointers and a short
+  explanation, not file contents. Read yourself only what you are going to edit.
+- **Read workflow files once, then by section.** Read `stage.md`, the brief and the PR
+  body template once per skill run (or per phase of gh-implement), then go back only to
+  the section a step needs. Read `notes.md` by entry: `grep -n '^## ' notes.md` lists
+  them, then read the entries you need.
 - **Keep command output short.** Filter with `--jq`, `grep`, `head` or `tail`, and
-  `--name-only` or `--stat` before reading a full diff or log. Show only the failing
-  part of test output (e.g. `-q`, `--tb=short`, `| tail -50`).
+  `--name-only` or `--stat` before reading a full diff or log. Tests, hooks and CI logs
+  go to a log file first, and only the summary and the failing lines into the context
+  ("Test and hook output" in `running-code.md`).
 - **Write files with the Write and Edit tools**, not Bash heredocs or `echo`, for
-  anything longer than a few lines. Atomic one-line state writes (`status`, `pushed`, a
-  claim) stay in Bash as shown.
+  anything longer than a few lines. Two exceptions stay in Bash: atomic one-line state
+  writes (`status`, `pushed`, a claim) as shown, and appending an entry to an
+  append-only log (`notes.md`, `followups.md`), which needs no read of the file first:
+  ```bash
+  cat >> "<stage-dir>/notes.md" <<'GW_ENTRY'
+
+  ## review, 20261210T101500Z, implement-20261210T090000Z-4821
+  <entry text>
+  GW_ENTRY
+  ```
+  Keep the quotes around the delimiter, so nothing in the entry is expanded.
 - **Wait without polling.** For CI or a long test run, run one blocking command (e.g.
   `gh pr checks <pr> --watch`) as a background Bash task and wait for it to finish;
   never loop over short checks or `sleep`.

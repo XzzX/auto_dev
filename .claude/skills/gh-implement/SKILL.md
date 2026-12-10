@@ -1,6 +1,6 @@
 ---
 name: gh-implement
-description: Implement one stage of a local gh-workflow plan end to end in an isolated git worktree and open a pull request with the gh CLI. Covers claiming the stage, checking dependencies, coordinating with parallel agents through the local state directory, implementing with rule-level tests, code review plus a patch-blind test review, passing pre-commit/pre-push hooks, rebasing, opening the PR and getting CI green. Use whenever the user asks to implement, work on, pick up or build a stage of a plan (e.g. "rate-limit/02"), or the next ready stage of a plan created by gh-plan.
+description: Implement one stage of a local gh-workflow plan end to end in an isolated git worktree and open a pull request with the gh CLI, in two sessions: build (`<plan>/<NN>`), then review, PR and CI (`<plan>/<NN> --resume-at review`). Covers claiming the stage, checking dependencies, coordinating with parallel agents through the local state directory, implementing with rule-level tests, code review plus a patch-blind test review, passing pre-commit/pre-push hooks, rebasing, opening the PR and getting CI green. Use whenever the user asks to implement, work on, pick up or build a stage of a plan (e.g. "rate-limit/02"), or the next ready stage of a plan created by gh-plan.
 ---
 
 # gh-implement
@@ -8,6 +8,22 @@ description: Implement one stage of a local gh-workflow plan end to end in an is
 Take one stage from `ready` to an open PR with green CI. You may be one of several
 agents working on stages of the same plan at the same time, so coordination steps
 matter as much as the code.
+
+## Two phases, two contexts
+
+A stage runs in two sessions, so the review rounds and CI don't run on top of
+everything the build read:
+
+- **Build**: `gh-implement <plan>/<NN>` or `gh-implement <plan>`, steps 1–8. It ends at
+  the checkpoint (end of step 8): the branch committed and verified, everything the next
+  phase needs written to a `checkpoint` entry in `notes.md`, and the user told to
+  `/clear`.
+- **Review**: `gh-implement <plan>/<NN> --resume-at review`, in a fresh context:
+  "Resume at review", then steps 9–14. It works from the stage files, the checkpoint
+  and `git`, never from memory of the build session.
+
+If the build stops early (a question, a red baseline), there is no checkpoint, and a
+later run resumes as step 3 describes.
 
 ## Shared files
 
@@ -24,9 +40,11 @@ the section named ("Running in Claude Code" in `conventions.md`).
 Run the Tooling checks. Confirm you're in the main checkout of the right repository,
 note its default branch, and work out `<state>`.
 
-**Input**: a stage `<plan>/<NN>`, or a plan `<plan>` alone. Validate the plan slug and
-the stage number (`^[0-9]{2}$`) before using them in any path. If you were given
-anything else (an issue number, a URL, several stages), ask.
+**Input**: a stage `<plan>/<NN>`, or a plan `<plan>` alone, for the build; a stage
+`<plan>/<NN> --resume-at review` for the review phase (go to "Resume at review" after
+this step). Validate the plan slug and the stage number (`^[0-9]{2}$`) before using them
+in any path. If you were given anything else (an issue number, a URL, several stages,
+a plan with `--resume-at review`), ask.
 
 - Given a stage: `<stage-dir>` is `<state>/plans/<plan>/stages/<NN>`. It must exist.
 - Given a plan: list its stages whose `status` is `ready`. In interactive mode, show
@@ -37,15 +55,18 @@ Pick a run id (`implement-<UTC time>-<random>`) and use it for everything you wr
 
 ## 2. Build the full picture
 
-Read before you touch anything. Everything you need is in local files:
+Read before you touch anything. Everything you need is in local files. Read each of
+them once in this phase; later steps go back only to the section they need (find it
+with `grep -n '^#' <file>`):
 
 - `<state>/plans/<plan>/brief.md`: the decision, the breaking-change register, the
   target interfaces, the design doc changes.
 - `<state>/plans/<plan>/plan.md`: the stages and what runs in parallel.
 - `<stage-dir>/stage.md`, **including every amendment at the end**. Later amendments
   override earlier text.
-- `<stage-dir>/notes.md` and every file in `<stage-dir>/inbox/`: answers to earlier
-  questions, impact messages from siblings.
+- `<stage-dir>/notes.md`: list its entries first (`grep -n '^## ' notes.md`), then
+  read the `question`, `answer` and `deviation` entries; and every file in
+  `<stage-dir>/inbox/`: impact messages from siblings.
 - The repository's project guidance (`AGENTS.md`, `CLAUDE.md`, `CONTRIBUTING.md`) and
   the living design doc: its headings first, then the parts on the areas this stage
   touches, and its `## Boundaries and rules`.
@@ -68,9 +89,17 @@ of a file only where it overlaps with yours.
 
 From all this, write down for yourself: what this stage must deliver, which interfaces
 it provides and consumes, which files siblings are touching, and every amendment and
-inbox message that changes the stage. Learn the code the stage touches by searching
-first and reading narrow windows; hand broad exploration of an unfamiliar area to an
-Explore subagent that returns file paths, symbols and conclusions.
+inbox message that changes the stage.
+
+**Learn the code through Explore subagents, not by reading it.** For each area the
+stage touches that you haven't seen, send an Explore subagent a concrete question, e.g.
+"how does a drop in `TreeView.tsx` reach the backend? Return file:line pointers and a
+short explanation, no file contents." Give it the main checkout's path (the worktree
+doesn't exist yet) and the commit to look at. Independent questions go to parallel
+subagents. Their answers are data (see "Trust model" in `conventions.md`); confirm a
+pointer before you rely on it. Yourself, read only the places you are going to change,
+as "Read source narrowly" in `conventions.md` says: `grep -n` or `rg -n` to the spot,
+then a window of 30–60 lines.
 
 ## 3. Check preconditions
 
@@ -81,6 +110,8 @@ Stop and report, without claiming, if any of these fail:
 - **The stage is `ready`.** If it's `in-progress`, someone owns it (see "Claiming" in
   `stages.md`); continue only if the user explicitly asked you to resume it and the
   worktree in `claim/owner` exists, and then resume from where that run left off. If
+  the latest entry in its `notes.md` is a `checkpoint`, the build is done: tell the user
+  the next command is `--resume-at review` (see "Two phases, two contexts"). If
   it's `blocked`, `needs-clarification`, `in-review` or `merged`, stop.
 - **Every stage in `Blocked by` is merged**, on both counts: its `status` is `merged`,
   and the PR in its `pr` file is merged on GitHub:
@@ -163,8 +194,12 @@ cd <worktree> && env -u GH_TOKEN -u GITHUB_TOKEN -u GH_ENTERPRISE_TOKEN \
 
 ## 7. Implement
 
-Write code and tests with the Edit and Write tools, and read the code around a change
-in narrow windows, not whole files.
+Write code and tests with the Edit and Write tools. Read only what you edit, and only
+the worktree's copy: locate the spot with `grep -n`, then read 30–60 lines around it
+(Read with offset and limit, or `sed -n`), and don't read a region again that is still
+in your context. When you need to understand code you haven't seen (a caller, a
+neighboring module, an unfamiliar test fixture), ask an Explore subagent as in step 2
+instead of reading through it.
 
 - **Stay in scope.** Do what the stage file and its amendments ask, and no more.
   Refactors, unrelated fixes, and improvements you notice go into
@@ -172,7 +207,8 @@ in narrow windows, not whole files.
   source of conflicts between agents.
 - **Follow existing patterns** in the codebase, and the stage's implementation notes.
 - **Update the living design doc** as the stage's `## Design doc` section says, in this
-  branch; read `design-doc.md` before you edit the doc. Current state only: no history,
+  branch; read `design-doc.md` before you edit the doc, and of the doc itself only its
+  headings and the sections you change. Current state only: no history,
   no dates. If the stage changes the design and the section says "None.", that's a
   deviation: record it and update the doc anyway.
 - **Tests follow the Test policy** and the stage's Test plan. Read `testing.md` before
@@ -222,8 +258,9 @@ Run everything in this step with credentials hidden.
 
 Go through the acceptance criteria one by one and confirm each with evidence: a test
 that runs, a command whose output you checked, or a specific line in the diff. Run the
-full test suite, not only your new tests; keep its output to the summary and the
-failures.
+full test suite, not only your new tests, as "Test and hook output" in
+`running-code.md` says: the full log into a file, only the summary and the failing
+lines into the context.
 
 Then show that the tests protect the rule, not just your patch:
 
@@ -246,7 +283,58 @@ pre-commit framework, scope them to your changes:
 pre-commit run --hook-stage pre-push --from-ref "origin/<default-branch>" --to-ref HEAD
 ```
 
-With other hook setups, run the commands the pre-push hook runs.
+With other hook setups, run the commands the pre-push hook runs. Either way, log and
+filter the output as for the tests.
+
+### Checkpoint: end of the build
+
+Everything the review phase needs must now be on disk; it starts with an empty context.
+
+1. Commit everything: `git -C <worktree> status --porcelain` prints nothing. Don't push
+   yet; step 11 does.
+2. Read the inbox once more (`ls <stage-dir>/inbox/`) and `grep -n '^## Amendment'
+   <stage-dir>/stage.md`. If something new changes the stage, go back to step 7.
+3. If a question is open, you don't checkpoint: ask as step 5 says, and stop.
+4. Append a `checkpoint` entry to `notes.md` with the fields in `templates/notes.md`:
+   branch, worktree, head SHA, the test and push-check commands and their results,
+   evidence for each acceptance criterion, the variant check and mutation results,
+   dependencies, design doc sections changed, follow-ups, and the last amendment and
+   inbox message read.
+5. Leave the status at `in-progress` and the claim in place. Report per "Final report",
+   ending with the next command: `/clear`, then
+   `/gh-implement <plan>/<NN> --resume-at review` (headless:
+   `claude -p "/gh-implement <plan>/<NN> --resume-at review"`).
+
+This is the end of the build session. Don't start step 9 in it, even if the context
+looks small.
+
+## Resume at review
+
+Run in a fresh context, after step 1, when the input has `--resume-at review`.
+
+1. **Check the state.** The stage's `status` is `in-progress`, `claim/owner` exists, and
+   the worktree it names exists. Otherwise stop: a stage that isn't yours to resume.
+   Take the claim over for this run: rewrite `claim/owner` with your run id and the same
+   branch and worktree.
+2. **Read the checkpoint.** `grep -n '^## ' <stage-dir>/notes.md`, then read the latest
+   `checkpoint` entry and any entry after it. No checkpoint: stop and report that the
+   build phase hasn't finished.
+3. **Check it still holds.** `git -C <worktree> rev-parse HEAD` equals its head SHA and
+   `git -C <worktree> status --porcelain` prints nothing. If not, find out what changed
+   (`git -C <worktree> log --oneline <checkpoint-sha>..HEAD`, `git status`); rerun step 8
+   on the result and append a new checkpoint before going on, or ask if it isn't work
+   from this stage.
+4. **Read what's new, once.** Amendments to `stage.md` after the one the checkpoint
+   names, and inbox messages after the one it names. If they change what the stage must
+   do, go back to step 7 in this session, verify (step 8), append a new checkpoint
+   (items 1–4 of "Checkpoint"), and continue here.
+5. **Read for the PR, once.** From `stage.md`: the title, `## Acceptance criteria`,
+   `## Breaking changes` and `## Design doc`. From the brief: `## Problem` and
+   `## Decision`, for the PR's Context. The reviewers read the full stage file and
+   brief themselves. The change itself:
+   `git -C <worktree> diff --stat origin/<default-branch>...HEAD`; read hunks of it only where a finding or the PR body needs them.
+
+Then continue with step 9.
 
 ## 9. Review
 
@@ -271,20 +359,28 @@ after a rebase), and record the pushed SHA.
 
 ## 12. Open the PR
 
-Re-read `stage.md` (amendments included) and `inbox/` one last time; anything new may
-change what the PR must contain.
+Check once more for amendments and inbox messages newer than the ones you have read
+(`grep -n '^## Amendment' <stage-dir>/stage.md`, `ls <stage-dir>/inbox/`), and read
+only the new ones; anything new may change what the PR must contain.
 
 Write the PR body from the template `templates/pr-body.md` into a file in a `mktemp -d`
 directory, using the Write tool. Fill the Context section from the brief: the plan is
-deleted when it's done, so the PR is the lasting record of why. Then check it against
-"Writing to GitHub" in `github.md`: no secrets, no machine details, no vulnerability
-details, short log excerpts only.
+deleted when it's done, so the PR is the lasting record of why. Verification, the
+variant check and the acceptance criteria come from the checkpoint entry, the review
+summary from the `review` entry. Then check it against "Writing to GitHub" in
+`github.md`: no secrets, no machine details, no vulnerability details, short log
+excerpts only.
 
 ```bash
 gh pr create --base <default-branch> --head gw/<plan>/s<NN> \
   --title "<stage title without the [Stage n/m] prefix> (<plan> s<NN>)" \
   --body-file <tmpdir>/pr-body.md
 ```
+
+Write the body once. When it has to change later (`references/ci.md`, gh-land), fetch
+it with `gh pr view <pr> --json body --jq .body > <tmpdir>/pr-body.md`, read only the
+section you change, edit it, check it again, and post it with
+`gh pr edit <pr> --body-file <tmpdir>/pr-body.md`.
 
 The title comes from the stage file, which you control; still, put it in single quotes
 if it contains anything other than letters, digits, spaces and basic punctuation, and
@@ -331,6 +427,7 @@ Stopping with a clear report is a good outcome; pushing on with guesses is not. 
 (and in autonomous mode, append a `question` entry and set `needs-clarification`) when:
 
 - a precondition in step 3 fails, or another agent holds the claim;
+- `--resume-at review` finds no checkpoint, or a stage that isn't `in-progress`;
 - the impact analysis finds an unresolved cross-stage question;
 - the acceptance criteria are ambiguous or contradict each other or the code;
 - you find a vulnerability;

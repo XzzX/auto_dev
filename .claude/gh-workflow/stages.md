@@ -59,7 +59,12 @@ pushed SHA to `<stage-dir>/pushed`. The next force-push leases on that SHA (see
 
 - `notes.md` is the stage's own log. Only its owner appends to it. Each entry starts
   with a heading `## <kind>, <UTC time>, <run-id>`, where kind is one of `deviation`,
-  `question`, `answer`, `review`, `impact-sent`, `unblocked`.
+  `question`, `answer`, `review`, `impact-sent`, `unblocked`, `checkpoint`.
+- Append an entry with `cat >> notes.md <<'GW_ENTRY'` as shown in "Running in Claude
+  Code" in `conventions.md`, without reading the file first. Never rewrite earlier
+  entries.
+- Read it by entry, not whole: `grep -n '^## ' notes.md` lists the entries with their
+  line numbers; read only the ones the step needs, from a heading to the next.
 - To tell another stage something (a changed interface, a shared file, a plan
   deviation), write a new file in **that** stage's `inbox/` with the Write tool, named
   `<UTC time>-from-<NN>-<kind>.md`. One file per message means agents never write to
