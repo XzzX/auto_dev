@@ -2,12 +2,10 @@
 
 ## Vocabulary
 
-Use these terms exactly, in the report and in the brief. Don't drift into "component",
-"service", "layer", "API" or "boundary": they blur the distinctions that matter here.
+Use these terms exactly; not "component", "service", "layer", "API" or "boundary".
 
-- **Module**: any unit with an interface and an implementation: a function, a class, a
-  file, a package. Size doesn't make something a module; having an inside and an
-  outside does.
+- **Module**: any unit with an interface and an implementation (function, class, file,
+  package): an inside and an outside, whatever the size.
 - **Interface**: everything a caller has to know to use the module: names, parameters,
   types, errors, ordering rules, side effects, configuration it expects.
 - **Implementation**: everything the caller doesn't have to know.
@@ -29,19 +27,14 @@ Use these terms exactly, in the report and in the brief. Don't drift into "compo
   If the complexity would **concentrate** (callers would each have to do the hard part
   themselves), the module is earning its keep. If it would merely **move** (callers
   would look about the same), the module is shallow, and a candidate.
-- **The interface is the test surface.** Tests belong at the interface of a deep module.
-  If the real bugs hide in how small pieces are combined, tests of the small pieces miss
-  them; a deeper module moves the tests to where the bugs are. This is the same rule as
-  "test through the public API" in the Test policy.
-- **One adapter is a hypothetical seam; two are a real one.** A seam with a single
-  implementation (and no fake used in tests) costs indirection and buys nothing yet.
-  Don't add seams for imagined second implementations, and treat existing single-adapter
-  seams as candidates for removal.
-- **Deepen where change happens.** Deepening pays off by making future changes cheaper,
-  so it matters most in code that changes often. Code nobody touches can stay shallow.
-- **Enforce rules in one place.** A rule implemented separately at each input is a sign
-  of missing depth: the module that should own the rule doesn't exist yet (see
-  `levels.md`).
+- **The interface is the test surface.** Tests belong at a deep module's interface: bugs
+  hiding in how small pieces combine escape tests of the pieces.
+- **One adapter is a hypothetical seam; two are a real one.** A single-implementation
+  seam (no test fake) costs indirection and buys nothing; don't add one, and treat
+  existing ones as removal candidates.
+- **Deepen where change happens.** Code nobody touches can stay shallow.
+- **Enforce rules in one place.** A rule repeated at each input means the module that
+  should own it doesn't exist yet.
 
 ## Friction questions for the exploration
 
@@ -80,7 +73,7 @@ Give the exploring subagent this brief, with the scope and paths filled in:
 
 ## Report format
 
-Plain text in the session, one entry per candidate, strongest first:
+One entry per candidate, strongest first:
 
 ```
 ### <n>. <Deepen the X module>   [Strong | Worth exploring | Speculative]

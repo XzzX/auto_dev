@@ -1,23 +1,14 @@
 # When the user rejects a candidate
 
-Read when the user rejects the candidate explored in step 4 of gh-deepen.
-
-## Ask why
-
-Ask why. If the reason is **load-bearing**, one a future reviewer would need in order
-not to propose the same thing again ("the CLI validates without parsing, so parsing and
-validation stay separate"), offer to record it as a deliberate choice: "Shall I record
-this in the design doc's Deliberate choices, so future reviews don't suggest it again?"
-The rules for an entry are in "Deliberate choices" in `design-doc.md`.
-
-If the user agrees, the entry lands like any other design doc change, through a reviewed
-PR: write a one-stage plan (step 5b, below). Skip reasons that are temporary ("not
-now") or self-evident. Otherwise go to step 6.
+Ask why. If the reason is **load-bearing** (a future reviewer would need it not to
+propose the same thing again, e.g. "the CLI validates without parsing, so the two stay
+separate"), offer to record it as a deliberate choice (rules: "Deliberate choices" in
+`design-doc.md`). If the user agrees, it lands through a reviewed PR (5b). Temporary
+("not now") or self-evident reasons aren't recorded; go to step 6.
 
 ## 5b. Rejection: a deliberate choice
 
-After agreeing and validating the slug (start of step 5), write with the Write tool a
-short brief from `templates/brief.md` (`Type: architecture`, Problem: "record a
+After agreeing the slug (step 5), write a short brief from `templates/brief.md` (`Type: architecture`, Problem: "record a
 deliberate choice", the entry's exact text in Design doc changes, everything else
 "None.") and a one-stage plan from `templates/plan.md` (`plan.md`,
 `stages/01/stage.md`, an empty `stages/01/inbox/`; see "Plan and stages" in `plans.md`)

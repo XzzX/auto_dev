@@ -9,3 +9,5 @@ jobs:
         run: bash tests/check-word-budget.sh
       - name: Guard hook
         run: bash tests/test-guard-reads.sh
+      - name: Cross-references
+        run: python3 tests/check-references.py

@@ -5,41 +5,35 @@
 
 ## Step 6: rank, group and check against what is known
 
-- Rate each confirmed entry: severity, fix risk, size, category ("Severity, fix risk,
-  size, confidence" and "Categories" in `<lenses>`). Severity is about the consequence
-  for a user, not the look of the code.
-- Group by "Grouping" in `<hunting>` (same rule, same place or kind of fix, same
-  consumers). A group with only a few instances found but many likely is routed to
-  **gh-hunt**; a group whose fix needs a design decision to **gh-architect**; duplicated
-  code that doesn't diverge yet to **gh-deepen**; the rest to **gh-bug**.
-- Match against the known findings from step 2: an entry already reported in an open
-  issue is `duplicate` (note the number, and whether the audit adds a reproducer or a
-  new instance worth a comment, which the user decides); one reported in a closed issue
-  is a regression and keeps its status, with the old issue linked.
-- For each group, find the existing test that should have caught it, and say why it
-  didn't: missing input, wrong level, weak assertion, or no test of the rule. Read the
-  tests yourself (a search for the entry point and the rule's words); it goes into the
-  group's "Test that should have caught it" and into the issue's "Tests to add".
-- Order groups by severity, then by how many users the broken rule reaches.
+- Rate each confirmed entry: severity (consequence for a user, not the look of the
+  code), fix risk, size, category ("Severity, fix risk, size, confidence" and
+  "Categories" in `<lenses>`).
+- Group as "Grouping" in `<hunting>` says, and route each group: few instances found but
+  many likely: **gh-hunt**; fix needs a design decision: **gh-architect**; duplicated
+  code not yet diverging: **gh-deepen**; the rest: **gh-bug**.
+- Match against step 2's known findings: an open issue makes the entry `duplicate` (note
+  the number, and whether the audit adds a reproducer or instance worth a comment, which
+  the user decides); a closed one makes it a regression, keeping its status, with the old
+  issue linked.
+- Per group, find the existing test that should have caught it and say why it didn't
+  (missing input, wrong level, weak assertion, no test of the rule), by searching the
+  tests yourself. It goes into the group's "Test that should have caught it" and the
+  issue's "Tests to add".
+- Order by severity, then by how many users the rule reaches.
 
-Write `<state>/audits/<audit>/report.md` with the Write tool, from "`report.md`" in
+Write `<state>/audits/<audit>/report.md` from "`report.md`" in
 `<gh-workflow>/templates/audit.md`.
 
 ## Step 7: present
 
-Present as text: the scope, the lenses and what wasn't covered; a table of groups
-(rule, entries, severity, route, size); counts by status; the security-sensitive count
-(details only in the session, not in anything that will be posted); the
-non-confirmed entries in one line each. Then propose the issues: one issue per group
-by default, or one per entry when the entries of a group would be fixed separately,
-each with its title.
+Present: scope, lenses and gaps; a table of groups (rule, entries, severity, route,
+size); counts by status; the security-sensitive count (details only in the session);
+non-confirmed entries, one line each. Propose the issues with titles: one per group, or
+one per entry when a group's entries would be fixed separately.
 
-If several groups (as a rule of thumb, half of them or three or more) had a weak test or
-none, say so and propose a test audit of the scope's tests as a next step
-(`/gh-audit tests <test-dir>`, see "Test mode" in SKILL.md), with the groups' tests as
-its starting list.
+If about half the groups, or three or more, had a weak test or none, propose a test
+audit (`/gh-audit tests <test-dir>`) starting from those tests.
 
-Ask: "Which of these should become issues, grouped how, and with which labels? What
-should be dismissed?" Apply the answer. A dismissed entry keeps its reason in the
-report. A load-bearing reason can become a Deliberate choices entry through gh-deepen's
-rejection path, not from here.
+Ask which should become issues, grouped how, with which labels, and what to dismiss.
+A dismissed entry keeps its reason in the report; a load-bearing one can become a
+Deliberate choice only through gh-deepen's rejection path.

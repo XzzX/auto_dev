@@ -1,11 +1,8 @@
 # Templates: hunt seed and inventory
 
-Replace every `<...>`. Delete optional sections that don't apply rather than leaving
-them empty. Keep headings and field names exactly as shown: agents parse them.
-
-Local, in `<state>/hunts/<hunt>/`, next to `repro/` (the reproducers, each with a header
-naming its entry). A hunt produces an inventory, never a plan: gh-bug turns each group
-into a plan.
+Local, in `<state>/hunts/<hunt>/`, next to `repro/` (reproducers, each with a header
+naming its entry). gh-bug turns each group into a plan. Replace every `<...>`; delete
+optional sections that don't apply; keep headings and field names exactly.
 
 ## `seed.md`
 
@@ -27,10 +24,8 @@ Source: <"bug report in session, <UTC date>" | "issue/PR #<n>, handed over by th
 <The script verbatim, how to run it, its exit codes. Or "none".>
 
 ## Known so far
-<Root cause as understood, consumers of the code that breaks and what each requires,
-gh-bug's search (patterns, scope) and its probe's rows, other-rule candidates, the
-baseline health.
-Nothing the blind listers should be anchored by goes into their briefs; it lives here.>
+<Root cause, consumers and what each requires, gh-bug's search and probe rows,
+other-rule candidates, baseline health. Kept here, out of the blind listers' briefs.>
 ~~~
 
 ## `inventory.md`
@@ -54,8 +49,8 @@ Rules: <primary rule; secondary rules, each as a guarantee>
 
 ### g1: <title>
 **Rule:** <one sentence>.
-**Proposed level:** <1–4 on the scale in "Deciding the level of a change", and where the
-rule would be enforced, or why not; gh-bug decides with the user>.
+**Proposed level:** <1–4 (`levels.md`), and where the rule would be enforced, or why
+not; gh-bug decides with the user>.
 **Consumers constraining the fix:** <save format, hash, database, public API, each with
 `file:line` and what it requires>.
 **Design doc:** <rule, boundary or route lines to add or correct in `## Boundaries and

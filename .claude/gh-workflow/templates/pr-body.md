@@ -1,12 +1,9 @@
 # Template: PR body
 
-Replace every `<...>`. Delete optional sections that don't apply rather than leaving
-them empty. Keep headings and field names exactly as shown: agents parse them.
-
-Public. Check it against "Writing to GitHub" in `github.md` before posting. Since
-the plan is deleted when it's done, the PR body is the lasting record of the stage:
-it carries the reason for the change, not only the change. Paraphrase the review
-summary; don't paste the full review.
+Public: check it against "Writing to GitHub" in `github.md`. The plan is deleted when
+done, so this is the stage's lasting record: it carries the why. Paraphrase the review.
+Replace every `<...>`; delete optional sections that don't apply; keep headings and
+field names exactly.
 
 ~~~markdown
 <!-- gh-workflow -->
@@ -14,20 +11,18 @@ Plan: <plan slug>, stage <NN>/<total>
 <"Closes #<n>" only on the last stage, and only if the brief's Source is an issue the user handed over>
 
 ## Summary
-<What this PR changes and why, in 2-4 sentences, for a reviewer who hasn't seen the
-plan.>
+<What changes and why, in 2-4 sentences, for a reviewer who hasn't seen the plan.>
 
 ## Context
-<The decision behind this stage, from the brief, in a few sentences: the problem, the
-approach chosen, and the main alternative rejected. On the first stage of a plan, the
-fuller version; later stages may refer to the first stage's PR.>
+<From the brief: the problem, the approach, the main alternative rejected. Fuller on
+the first stage; later stages may refer to its PR.>
 
 ## Changes
 - <Notable change, with the file or area>
 
 ## Breaking changes and migration
-<"None." or, for each approved register entry: what breaks, who is affected, and what
-they need to do. Reference the entry, e.g. "B1 (expand phase).">
+<"None." or per register entry (e.g. "B1 (expand phase)"): what breaks, who is
+affected, what they must do.>
 
 ## Design doc
 <What changed in the living design doc, or "No change.">
@@ -49,8 +44,7 @@ mutation results if run>
 <What differs from the stage file and why, or "None.">
 
 ## Review
-<Rounds of code review and patch-blind test review, what was fixed, disagreements with
-reasoning.>
+<Rounds of both reviews, fixes, disagreements and why.>
 
 ## Dependencies and protected paths
 **Dependencies added or changed:** <package and version, and why | none>

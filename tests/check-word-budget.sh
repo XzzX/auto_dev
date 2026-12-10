@@ -4,10 +4,10 @@
 set -uo pipefail
 cd "$(dirname "$0")/.."
 
-TOTAL_LIMIT=44400     # every .md file under .claude/
-SKILL_LIMIT=2000      # each SKILL.md
+TOTAL_LIMIT=35300     # every .md file under .claude/
+SKILL_LIMIT=1900      # each SKILL.md
 CONVENTIONS_LIMIT=1000
-declare -A EXCEPTIONS=( [.claude/skills/gh-audit/SKILL.md]=2340 )
+declare -A EXCEPTIONS=()
 
 fail=0
 words() { wc -w < "$1" | tr -d ' '; }

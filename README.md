@@ -238,3 +238,5 @@ Every word in the skills is read by agents on every run, and more rules are foll
 less reliably. `tests/check-word-budget.sh` (run in CI) caps the total and each
 `SKILL.md`; the limits only go down. A change that needs more words removes some
 elsewhere. Enforce in a script or hook what can be enforced there, instead of in prose.
+`tests/check-references.py` checks that every `"<section>" in <file>` reference names a
+section that exists.

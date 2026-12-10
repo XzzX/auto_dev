@@ -9,17 +9,15 @@ Appended by the stage's owner only.
 
 ~~~markdown
 ## <deviation | question | answer | review | impact-sent | unblocked>, <UTC time>, <run-id>
-<What happened or what is asked, in a few sentences. For a question: what you need
-decided, the options you see, and what is blocked until then. For a deviation: what
-differs from the stage file and why. For a review: rounds, verdicts, what was fixed,
-disagreements with reasoning.>
+<A few sentences. Question: what needs deciding, the options, what is blocked.
+Deviation: what differs from the stage file and why. Review: rounds, verdicts, fixes,
+disagreements and why.>
 ~~~
 
 ## `stages/<NN>/notes.md` checkpoint entry
 
-Appended by gh-implement at the end of the build (step 8). The review phase starts from
-this entry alone, so it must be complete: no field left out, `none` where nothing
-applies.
+Appended by gh-implement at the end of the build. The review phase starts from it
+alone: every field, `none` where nothing applies.
 
 ~~~markdown
 ## checkpoint, <UTC time>, <run-id>
