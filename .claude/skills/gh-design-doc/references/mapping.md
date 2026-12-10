@@ -2,8 +2,7 @@
 
 ## Mapper brief
 
-Give each mapping subagent this brief, with the paths filled in. Don't give it the
-current design doc: its map must come from the code alone.
+The map must come from the code alone: never give the mapper the design doc.
 
 > Map `<scope: the whole repository | these paths>` in `<absolute path of the scratch
 > worktree>`, for a newcomer who knows how to code but not this codebase. Don't modify
@@ -37,55 +36,46 @@ current design doc: its map must come from the code alone.
 
 ## Checks
 
-Run these in the scratch worktree, with searches, not by running project code. For each
-check, record the result as **ok**, **stale**, **broken in the code** or
-**unverified**.
+By search in the scratch worktree, never by running project code. Each result is **ok**,
+**stale**, **broken in the code** or **unverified**.
 
-**Names.** List every file, directory, module, type and function the doc names, and
-check that each exists:
+**Names.** Every file, directory, module, type and function the doc names exists:
 
 ```bash
 cd <worktree> && git ls-files -- '<path>' | head -3       # files and directories
 cd <worktree> && git grep -n -w -- '<name>' | head -3     # types and functions
 ```
 
-A name that is gone, or renamed, is stale. A name that exists but now does something
-else is stale too: read it.
+Gone, renamed, or now doing something else (read it): stale.
 
-**Invariants.** For each invariant in the code map, find the search that would show a
-violation, and run it. "Nothing in `model/` imports from `views/`":
+**Invariants.** For each invariant, run the search that would show a violation, e.g.
+"nothing in `model/` imports from `views/`":
 
 ```bash
 cd <worktree> && git grep -n -E '(import|from|use|require).*views' -- 'src/model/'
 ```
 
-An empty result is ok; a hit is broken in the code. An invariant no search can show
-(about runtime behavior) is unverified unless its named test or lint rule exists and
-checks it.
+No hit: ok; a hit: broken in the code. A runtime invariant no search can show is
+unverified unless its named test or lint rule exists and checks it.
 
-**Boundaries and rules.** For each entry: the enforcing place exists and still does what
-the entry says (read it), every route the entry lists still goes through it, and the
-protecting test exists and still tests the rule. A route that now bypasses the place is
-broken in the code. A place that moved is stale.
+**Boundaries and rules.** The enforcing place exists and does what the entry says (read
+it), every listed route goes through it, and the protecting test exists and tests the
+rule. A route bypassing the place: broken in the code; a moved place: stale.
 
-**Deliberate choices.** For each entry: the design it keeps is still the design. If the
-code now does what the entry says it doesn't, the entry is broken in the code: either
-the choice was reversed without the doc following, or someone broke it by accident.
-That is the user's call.
+**Deliberate choices.** The design each keeps is still the design; if the code now does
+what the entry rules out, it is broken in the code (reversed silently, or broken by
+accident: the user's call).
 
-**Map.** Compare the mapper's coarse modules and dependency directions with the doc's
-code map: modules missing from the doc, modules in the doc that no longer exist,
-dependencies that changed direction, invariants the mapper found that the doc doesn't
-state.
+**Map.** The mapper's modules and dependency directions against the doc's code map:
+missing modules, vanished ones, reversed dependencies, unstated invariants.
 
-**Shape.** Against `design-doc.md`: the sections in order; current state only (no
-dates, "previously", "we moved", plan or PR references); names, not links or line
-numbers; no detail that changes with most PRs; about a screen per area. Text that
-fails these is too detailed or stale.
+**Shape.** Against `design-doc.md`: sections in order; current state only (no dates,
+"previously", plan or PR references); names, not links or line numbers; nothing that
+changes with most PRs; about a screen per area. Failing text is too detailed or stale.
 
 ## Findings format
 
-Plain text in the session, grouped by kind, most consequential first within each group:
+Grouped by kind, most consequential first:
 
 ```
 ## Broken in the code

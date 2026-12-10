@@ -1,6 +1,7 @@
 #!/usr/bin/env bash
 # Rebuild INDEX.md of one repository's archive from the metadata headers of
-# plans/*/brief.md and hunts/*/inventory.md. See archive.md.
+# plans/*/brief.md and audits/*/report.md (and hunts/*/inventory.md from older
+# versions). See archive.md.
 # Usage: archive-index.sh <repo-dir>
 set -euo pipefail
 
@@ -29,7 +30,7 @@ rows="$(mktemp)"
 trap 'rm -f "$rows" "$rows.out"' EXIT
 
 shopt -s nullglob
-for f in plans/*/brief.md hunts/*/inventory.md; do
+for f in plans/*/brief.md audits/*/report.md hunts/*/inventory.md; do
   kind="$(field "$f" kind)"
   [[ -n "$kind" ]] || { echo "no header, skipped: $f" >&2; continue; }
   done_date="$(field "$f" done)"

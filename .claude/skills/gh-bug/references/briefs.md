@@ -7,7 +7,7 @@ Write tool. Then go to step 11.
 ## 10b. Planned fix: a brief
 
 Write `<state>/plans/<slug>/brief.md` with `Type: bug`: Problem, Evidence (reproducer,
-bisect result, search, probe rows, the `Hunt:` line), Baseline health, Rules to protect
+bisect result, search, probe rows, the `Audit:` line), Baseline health, Rules to protect
 (the rule, inputs, existing test, triage test, reproducer and probe verbatim), Decision,
 Alternatives considered, Design doc changes (step 9), and every breaking change in the
 register with a migration strategy. Interactive: walk the user through it and set

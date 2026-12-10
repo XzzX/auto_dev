@@ -13,8 +13,7 @@ main way an outsider could steer them.
 | Skill | Does |
 |---|---|
 | `gh-bug` | Reproduces a bug, finds the root cause and the rule it breaks, searches the repository for other instances of the rule and probes them, writes a rule-level regression test, and writes a one-stage plan or a brief |
-| `gh-hunt` | Deep search for when gh-bug's search overflows: blind subagents list routes and candidates per area, each candidate is proven with a reproducer, and confirmed bugs are grouped into an inventory, one plan per group (each through `gh-bug`). Only runs when you invoke it |
-| `gh-audit` | Broad audit of a repository or a scope inside it: blind subagents look through many rules at once (silent failures, wrong cache keys, rules implemented twice, lossy round trips, leaks, broken advertised features, packaging), every candidate is proven with a public-API reproducer, confirmed findings are grouped by rule, and the groups you approve are filed as GitHub issues for `gh-bug`. A test mode audits a test suite instead. Only runs when you invoke it |
+| `gh-audit` | Finds and proves defects with blind subagents and a public-API reproducer per candidate, and groups the confirmed bugs by rule in a local report; each group goes to `gh-bug`. Three modes: broad (many rules at once: silent failures, wrong cache keys, rules implemented twice, lossy round trips, leaks, broken advertised features, packaging), rule (every instance of one rule, e.g. when gh-bug's search overflows), and tests (how well a test suite protects its rules). Files GitHub issues only when you ask. Only runs when you invoke it |
 | `gh-feature` | Turns a feature idea into an approved brief: behavior, non-goals, public API, rollout |
 | `gh-architect` | Diagnoses a struggling codebase, traces symptoms to root causes, and decides a redesign (including approved breaking changes) with you |
 | `gh-deepen` | Scans for shallow modules worth deepening, presents ranked candidates, designs the one you pick twice, and writes a refactor brief, or records a rejection as a deliberate choice. Only runs when you invoke it |
@@ -24,14 +23,14 @@ main way an outsider could steer them.
 | `gh-land` | Handles review feedback, merges when authorized, unblocks dependent stages, cleans up |
 
 ```
-gh-audit ──► report ──(you approve)──► GitHub issues ──► gh-bug <issue> / gh-hunt <rule>
-gh-bug ──────┬─(one PR)────────────────────────► one-stage plan ─┐
-             ├─(systemic)──► gh-architect                        │
-             └─(search overflows)─────────► gh-hunt ──► inventory
-                                              └─ per group ──► gh-bug ┘
-gh-feature ──┬────────────────────────► brief ──► gh-plan ──► gh-implement ──► gh-land
-             └─(breaking)──► gh-architect ──► brief             │
-gh-deepen ───┬─(refactor)─────────────────► brief ──────────────┘
+gh-audit ──► report ──(you pick a group)──► gh-bug <audit>/<group>
+gh-bug ──────┬─(one PR)──► one-stage plan ──────────► gh-implement ──► gh-land
+             ├─(several PRs)──► brief ──► gh-plan ──► gh-implement ──► gh-land
+             ├─(systemic)──► gh-architect
+             └─(search overflows)──► gh-audit (rule mode) ──► report
+gh-feature ──┬──────────► brief ──► gh-plan ──► gh-implement ──► gh-land
+             └─(breaking)──► gh-architect ──► brief ──► gh-plan
+gh-deepen ───┬─(refactor)──► brief ──► gh-plan
              └─(public API breaks)──► gh-architect
 gh-design-doc ──► one-stage plan (doc only) ──► gh-implement ──► gh-land
 ```
@@ -51,13 +50,13 @@ sync line by line.
 
 | What | Where |
 |---|---|
-| Briefs, plans, stages, claims, status, notes between agents | Local: `.gh-workflow/` at the root of your clone (git-ignored, shared by all its worktrees, never pushed) |
+| Briefs, plans, stages, audits, claims, status, notes between agents | Local: `.gh-workflow/` at the root of your clone (git-ignored, shared by all its worktrees, never pushed) |
 | Code, tests, and one living design doc (`ARCHITECTURE.md`) | The repository: only what is true now |
 | Why each change was made, reviews, test evidence | The PR body |
-| Finished briefs and hunt inventories | Optional private archive outside the repository (below) |
+| Finished briefs and audit reports | Optional private archive outside the repository (below) |
 
 Plans are deleted when their last stage lands; the PRs are the record. Before deleting
-a plan or hunt, the skills copy its brief or inventory to your archive, if you set one
+a plan or audit, the skills copy its brief or report to your archive, if you set one
 up: the full reasoning (evidence, alternatives, constraints, dismissed candidates) that
 a PR body only summarizes.
 
@@ -82,10 +81,19 @@ for s in .claude/skills/gh-*; do ln -s "$PWD/$s" ~/.claude/skills/; done
 for a in .claude/agents/gh-*.md; do ln -s "$PWD/$a" ~/.claude/agents/; done
 ```
 
-If you installed an earlier version, remove the old `gh-implement-issue` link:
+If you installed an earlier version, remove links to skills that no longer exist
+(gh-hunt is now gh-audit's rule mode), and move any open hunt into the audits folder:
 
 ```bash
-rm ~/.claude/skills/gh-implement-issue
+rm -f ~/.claude/skills/gh-implement-issue ~/.claude/skills/gh-hunt
+```
+
+```bash
+mkdir -p .gh-workflow/audits
+for d in .gh-workflow/hunts/*/; do
+  n="$(basename "$d")"; mv "$d" ".gh-workflow/audits/$n"
+  mv ".gh-workflow/audits/$n/inventory.md" ".gh-workflow/audits/$n/report.md"
+done
 ```
 
 **For one project**, copy the three directories into that project's `.claude/`.
@@ -95,33 +103,28 @@ Install all of it: the skills depend on `gh-workflow/` and on each other.
 ### Guard hook
 
 Reading code is the largest cost of a run. `gh-workflow/scripts/guard-reads.sh` is a
-`PreToolUse` hook for the Bash tool that rejects reads which would put a large part of a
-source file into the context, and tells the agent to narrow them:
+`PreToolUse` hook that rejects reads of source files (`.py`, `.ts`, `.js`, `.md` and
+similar) that would fill the context, and tells the agent how to narrow them:
 
-- `cat` of source files (`.py`, `.ts`, `.tsx`, `.js`, `.md` and similar) over 300 lines;
-- `sed -n` line ranges over 120 lines, and `head`/`tail -n` over 120 lines of a source
-  file.
+- Bash: `cat` over 300 lines; `sed -n` ranges, `head` or `tail -n` over 120 lines;
+- Read: a `limit` over 120 lines, or no `limit` and over 300 lines.
 
-Output that goes to a file or through a filter (`| grep`, `| wc -l`) is allowed, and so
-are files under `.gh-workflow/` and `.claude/`. Anything the script can't parse is
-allowed too: it fails open. It needs `python3`; without it, it allows everything.
-
-Install it in your own `~/.claude/settings.json`, not in a project's settings, which
-would apply it to every contributor. With the symlinks above, add:
+Output into a file or a filter is allowed, and so are files under `.gh-workflow/` and
+`.claude/`. It fails open (unparseable input, no `python3`). Install it in your own
+`~/.claude/settings.json`; it then applies to all your sessions:
 
 ```json
 {
   "hooks": {
     "PreToolUse": [
-      { "matcher": "Bash",
+      { "matcher": "Bash|Read",
         "hooks": [{ "type": "command", "command": "~/.claude/gh-workflow/scripts/guard-reads.sh" }] }
     ]
   }
 }
 ```
 
-It applies to all your sessions, not only gh-workflow runs. To switch it off for one
-session, start Claude Code with `GW_GUARD_READS=off` in the environment. Its tests:
+`GW_GUARD_READS=off` in the environment switches it off. Tests:
 `bash tests/test-guard-reads.sh`.
 
 ### Per repository
@@ -143,7 +146,7 @@ printf '%s\n' <your-login> <teammate-login> > .gh-workflow/allowlist
 `git clean -x` deletes the directory.
 
 Optionally, choose a private archive directory outside every repository for finished
-briefs and hunt inventories, and tell the agents where it is. One archive can serve all
+briefs and audit reports, and tell the agents where it is. One archive can serve all
 your projects; making it a git repository gives it history (agents commit to it but
 never push):
 
@@ -152,8 +155,8 @@ mkdir -p ~/gh-workflow-archive
 printf '%s\n' ~/gh-workflow-archive > .gh-workflow/archive
 ```
 
-Each repository gets a folder in it, with one folder per plan or hunt named
-`<date>-<slug>`, a metadata header on each brief and inventory (type, PRs, changed
+Each repository gets a folder in it, with one folder per plan or audit
+named `<date>-<slug>`, a metadata header on each brief and report (type, PRs, changed
 areas, rules), and a generated `INDEX.md`. From code to its reasoning: `git blame` →
 PR → the `Plan:` line in its body → `plans/*-<plan>/brief.md`. To search, grep the
 headers, e.g. `grep -l 'breaking: yes' */plans/*/brief.md`. Details in
@@ -176,7 +179,7 @@ Knowledge about the repository belongs there too, not in the skills. To write a 
 `ARCHITECTURE.md`, or to bring an existing one up to date, run `/gh-design-doc`. Its
 `## Boundaries and rules` section (where input enters or state leaves, the routes across
 each, the kinds of input, and each rule with the place that enforces it) is where
-gh-bug and gh-hunt start their search, and every bug fix adds what it learned. Seeding
+gh-bug and gh-audit start their search, and every bug fix adds what it learned. Seeding
 it with what you already know makes the first investigations better. Coding pitfalls go
 in `CLAUDE.md`.
 
@@ -184,15 +187,15 @@ in `CLAUDE.md`.
 
 ```
 /gh-bug <description, error, or issue number>     /gh-plan <plan>
-/gh-bug <hunt>/<group>                            /gh-hunt <hunt> | <rule or area>
+/gh-bug <audit>/<group>                           /gh-audit <scope> | rule <rule> | <audit>
 /gh-feature <description>                         /gh-implement <plan>/<stage> | <plan>
                                                   /gh-implement <plan>/<stage> --resume-at review
 /gh-architect <scope>                             /gh-land <PR number> | <plan>/<stage> | <plan>
-/gh-deepen [area]                                 /gh-audit <scope> | tests <test-dir>
+/gh-deepen [area]                                 /gh-audit tests <test-dir>
 /gh-design-doc [section or area]
 ```
 
-Entry skills (`gh-bug`, `gh-hunt`, `gh-audit`, `gh-feature`, `gh-architect`, `gh-deepen`,
+Entry skills (`gh-bug`, `gh-audit`, `gh-feature`, `gh-architect`, `gh-deepen`,
 `gh-design-doc`) are meant
 to run interactively: they need your decisions, and only you can approve a brief.
 Implementation can run headless, one session per ready stage; each session claims the
@@ -236,3 +239,12 @@ enforces them:
   project code can't read it. Agents hide credentials from builds and tests, but that
   only stops accidents and the simplest theft: pre-push hooks still run with
   credentials, and malicious code can read any file the agent can.
+
+## Changing the skills
+
+Every word in the skills is read by agents on every run, and more rules are followed
+less reliably. `tests/check-word-budget.sh` (run in CI) caps the total and each
+`SKILL.md`; the limits only go down. A change that needs more words removes some
+elsewhere. Enforce in a script or hook what can be enforced there, instead of in prose.
+`tests/check-references.py` checks that every `"<section>" in <file>` reference names a
+section that exists.

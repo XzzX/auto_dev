@@ -1,15 +1,11 @@
 # Plans, breaking changes and baseline health
 
-Part of the gh-workflow conventions (`conventions.md`, same directory).
-
 ## Brief
 
-A brief records a decision about what to build: the problem, the evidence, the chosen
-approach, constraints, acceptance criteria, the rules to protect, and every approved
-breaking change. Its structure is in `templates/brief.md`. Whichever entry skill wrote
-it, gh-plan consumes it the same way and treats its decisions as settled: planning works
-within them, and if a decision turns out to be unworkable, the planner asks rather than
-quietly deciding otherwise.
+A brief (`templates/brief.md`) records a decision: problem, evidence, approach,
+constraints, acceptance criteria, rules to protect, and every approved breaking change.
+gh-plan treats its decisions as settled; if one proves unworkable, it asks rather than
+deciding otherwise.
 
 The first lines of `brief.md` record its state:
 
@@ -18,17 +14,15 @@ Status: proposed | approved | planned | done
 Approved: <UTC date>, by the user in an interactive session | no
 ```
 
-**Only the user approves.** An agent writes `approved` only when the user says so in the
-current interactive session. In autonomous mode, entry skills stop at `proposed`.
+**Only the user approves**, in the current interactive session; autonomously, entry
+skills stop at `proposed`.
 
 ## Plan and stages
 
-`plan.md` lists the stages, their dependencies, which can run in parallel and why, and
-the breaking-change register entries each implements. Each stage has its own
-`stages/<NN>/stage.md` with the stage template from `templates/plan.md`, written so that
-an agent with no other context can implement it.
-
-Every stage file has this section with these exact field names, because agents parse it:
+`plan.md` lists the stages, dependencies, what runs in parallel and why, and the
+register entries each implements. Each `stages/<NN>/stage.md` follows the stage template
+in `templates/plan.md`, implementable with no other context, and has this section with
+these exact field names, which agents parse:
 
 ```markdown
 ## Dependencies
@@ -38,53 +32,42 @@ Blocked by: 01
 Blocks: 04
 ```
 
-Use `none` for empty fields. A stage always branches from the default branch, after
-everything in `Blocked by` has merged. (Stacked branches are not used: they make one
-agent rebase and force-push another's branch.)
+`none` for empty fields. A stage branches from the default branch after everything in
+`Blocked by` has merged; no stacked branches (one agent would force-push another's).
 
 ## Amendments
 
-Plans change. A change to a brief, plan, or stage file is made only in an interactive
-session with the user, by appending to the end of that file:
+A brief, plan or stage file changes only in an interactive session with the user, by
+appending:
 
 ```markdown
 ## Amendment <n>, <UTC date>
 <What changed and why. Name the sections it overrides.>
 ```
 
-Later amendments override earlier text. Don't rewrite the original sections, so an agent
-already working from them can see what changed. Implementers check for amendments
-newer than the last one they read before opening the PR, and read those.
-
-## Hunts
-
-A hunt ends in an inventory, not a plan. When the user picks a group, gh-bug takes it
-(`gh-bug <hunt>/<group>`), chooses the level of the fix with the user, writes the
-regression test and the plan, and records the plan slug in the inventory's group row.
-Plans made this way say `Source: hunt <hunt>/<group>`. The hunt directory stays until
-every group has a plan, was dismissed or went to gh-architect; then the user may delete
-it, after gh-hunt archives it (see `archive.md`). Reproducers in `repro/` are evidence, not tests: the plan's stage carries what the
-Test policy requires.
+Later amendments override earlier text; never rewrite the original sections, so agents
+working from them see what changed. Implementers read new amendments before opening the
+PR.
 
 ## Audits
 
-An audit ends in a report and, with the user's approval, GitHub issues, never a plan.
-Each issue goes through gh-bug (`gh-bug <issue number>`) like any bug report; its
-reproducer is in the issue and in `<state>/audits/<audit>/repro/`; a group with many likely instances goes to gh-hunt as a seed. Groups the user
-didn't file stay in the report. The audit directory stays until every group has an
-issue, went to another skill, or was dismissed; then the user may delete it.
-Reproducers are evidence, not tests, as for hunts.
+An audit (any mode) ends in a local report, never a plan. gh-bug takes a group the user
+picks (`gh-bug <audit>/<group>`), writes the test and the plan (`Source: audit
+<audit>/<group>`), and records the plan slug in the group's `Plan` column. A broad-mode
+group with many likely instances goes to a rule-mode audit first. A group becomes a
+GitHub issue only when the user asks. The audit stays until every group has a plan, was
+dismissed or handed over; then the user may delete it, after gh-audit archives it.
+Reproducers in `repro/` are evidence, not tests.
 
 ## When a plan is done
 
-When every stage is merged, gh-land checks that the living design doc reflects the
-decision, reports, archives the brief (see `archive.md`), and deletes
-`<state>/plans/<plan>/`. The PRs and the archived brief remain as the record.
+gh-land checks the design doc reflects the decision, archives the brief (`archive.md`)
+and deletes `<state>/plans/<plan>/`. The PRs and the archive are the record.
 
 ## Breaking changes
 
-A change is **breaking** if code, data, or people outside the changed module could stop
-working or behave differently without changing anything themselves. That includes:
+A change is **breaking** if code, data or people outside the changed module could stop
+working or behave differently without changing anything themselves, including:
 
 - signatures of public functions, classes, or types; exported names;
 - HTTP/RPC endpoints, request and response shapes, status codes, error formats;
@@ -93,40 +76,31 @@ working or behave differently without changing anything themselves. That include
 - database schemas, stored or serialized data formats, message and event formats;
 - documented or relied-on behavior, even when the signature stays the same.
 
-**Only approved breaking changes may be made.** A breaking change is approved when it's
-listed in the brief's breaking-change register and in the `## Breaking changes` section
-of the stage that makes it. Any other breaking change, however small and however much of
-an improvement, means: stop and ask. Unapproved breaking changes from parallel agents
-pull an API in several directions at once.
+**Only approved breaking changes**: listed in the brief's register and in the
+`## Breaking changes` section of the stage that makes it. Any other, however small or
+beneficial: stop and ask. Parallel agents' unapproved changes pull an API several ways.
 
-Each approved breaking change names its migration strategy:
+Each names its migration strategy:
 
-- **Expand–contract**: add the new form alongside the old, migrate callers, then
-  remove the old form. Each phase is its own stage.
-- **Strangler**: route functionality to a new implementation piece by piece until the
-  old one is gone.
-- **Versioned**: ship the new form under a new version (endpoint, package major
-  version); retire the old one on a stated schedule.
-- **Big-bang**: change everything at once. Acceptable only when every consumer is in
-  this repository and changes in the same PR. In an early project this is usually the
-  right choice.
+- **Expand–contract**: add the new form, migrate callers, remove the old; a stage per
+  phase.
+- **Strangler**: move functionality to a new implementation piece by piece.
+- **Versioned**: a new version (endpoint, major version); retire the old on a schedule.
+- **Big-bang**: everything at once; only when every consumer is in this repository and
+  changes in the same PR. Usually right in an early project.
 
 ## Baseline health
 
-Agents verify their work with hooks, tests, and CI. If those already fail on the default
-branch, every agent stops at its first commit. Entry skills check the baseline and
-record it in the brief:
+If hooks, tests or CI already fail on the default branch, every agent stops at its first
+commit. Entry skills check the baseline and record it in the brief:
 
 ```bash
 gh run list --branch <default-branch> --limit 5 --json conclusion,name,createdAt
 ```
 
-Also build and run the test suite and hooks on a clean worktree of the default branch
-(following `running-code.md`) if CI doesn't cover them, or if it's red and you need
-to know what exactly fails.
+Run the tests and hooks on a clean worktree of the default branch too if CI doesn't
+cover them, or is red and you need to know what fails.
 
-If the baseline is red, gh-plan's first stage is **get to green**: fix what can be fixed
-quickly and quarantine the rest (skip or mark expected-failure, each with a one-line
-reason in the code and an entry in `<state>/followups.md`). Quarantining is a planned,
-visible decision made in that stage only; outside it, agents never disable tests or
-checks.
+A red baseline makes gh-plan's first stage **get to green**: fix what's quick,
+quarantine the rest (skip or expected-failure, each with a reason in the code and a
+follow-up). Only that stage quarantines; elsewhere agents never disable tests or checks.

@@ -1,0 +1,9 @@
+#!/usr/bin/env bash
+# Run a command with the GitHub credentials hidden: tokens removed, an empty gh config,
+# no git credential prompt. Not a sandbox; see "Limits" in the README.
+# Usage: nocreds <command> [args...]
+set -euo pipefail
+[ "$#" -gt 0 ] || { echo "usage: nocreds <command> [args...]" >&2; exit 2; }
+cfg="$(mktemp -d)"
+exec env -u GH_TOKEN -u GITHUB_TOKEN -u GH_ENTERPRISE_TOKEN -u GITHUB_ENTERPRISE_TOKEN \
+  GH_CONFIG_DIR="$cfg" GIT_TERMINAL_PROMPT=0 "$@"

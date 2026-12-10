@@ -1,23 +1,17 @@
 # The archive
 
-Plans and hunts are deleted from the local state when they are done. Before that,
-their decision record is copied to a private archive outside every repository, so
-the reasoning that doesn't fit in a PR body survives: the full brief (evidence,
-alternatives, constraints, rules) and the hunt inventory (including the dismissed
-entries and their reasons).
-
-The archive is not part of the repository and never describes the current design; only
-`ARCHITECTURE.md` and the code do. It may hold security-sensitive details from briefs,
-so it is never pushed or published by any agent.
+Before a finished plan or audit is deleted from the state, its brief or report
+(evidence, alternatives, dismissed entries) is copied to a private archive outside every
+repository. The archive never describes the current design, and may hold
+security-sensitive details: no agent ever pushes or publishes it.
 
 ## Configuration
 
-`<state>/archive` holds one line: the absolute path of the archive root. The user sets
-it; agents never create or change it. Without the file, nothing is archived: before
-deleting a plan or hunt, tell the user, and ask whether to set a path now or delete
-without archiving.
+`<state>/archive` holds one line, the archive root's absolute path, set only by the user.
+Without it, nothing is archived: before deleting, ask the user whether to set a path or
+delete without archiving.
 
-Check the path every time before writing:
+Check the path before every write:
 
 ```bash
 root="$(head -n1 <state>/archive)"
@@ -26,8 +20,8 @@ root="$(realpath "$root")"
 git worktree list --porcelain | sed -n 's/^worktree //p'   # none of these may contain $root
 ```
 
-If the path is not absolute, doesn't exist, or lies inside a worktree of the clone
-(where it could end up committed), stop and report; don't create or move anything.
+Not absolute, missing, or inside a worktree of the clone (where it could get
+committed): stop and report; create or move nothing.
 
 ## Layout
 
@@ -39,24 +33,23 @@ If the path is not absolute, doesn't exist, or lies inside a worktree of the clo
       brief.md                          # with the metadata header below
       plan.md                           # if the plan had one
       loose-ends.md                     # only if there were loose ends
-    hunts/<done>-<hunt>/
-      seed.md                           # if the hunt had one
-      inventory.md                      # with the metadata header below
+    audits/<done>-<audit>/
+      seed.md                           # if the audit had one
+      report.md                         # with the metadata header below
       repro/
 ```
 
 `<done>` is the UTC date of archiving, `YYYY-MM-DD`. Validate `<owner>-<repo>` with
 `^[A-Za-z0-9._-]+$` and the slugs as in "Local state" in `conventions.md`.
 
-Stage files, notes, inboxes, claims and status files are not archived: the PR bodies
-hold what they produced. `followups.md` is not archived either; it stays in the state
-until the user triages it.
+Stage files, notes, inboxes, claims and status are not archived (the PR bodies hold
+what they produced), nor is `followups.md`, which stays until the user triages it.
 
 ## Metadata header
 
-The archived `brief.md` and `inventory.md` start with a header, followed by the
-original file unchanged. One `key: value` per line; lists in `[a, b]`; quote values
-that contain commas, colons or brackets. Use `none` for an empty field.
+Archived `brief.md` and `report.md` start with this header, then the original file
+unchanged. One `key: value` per line; lists `[a, b]`; quote values with commas, colons
+or brackets; `none` for empty.
 
 For a plan:
 
@@ -79,80 +72,68 @@ rules: ["<each rule from Rules to protect, one sentence>"]
 ```
 
 - `prs`: the numbers in `<state>/plans/<plan>/stages/*/pr`.
-- `areas`: the directories of the files the merged PRs changed
-  (`gh pr view <pr> --json files --jq '.files[].path'`), deduplicated and sorted. If
-  there are more than 15, cut each to its first two path components and deduplicate
-  again.
+- `areas`: directories of the files the PRs changed
+  (`gh pr view <pr> --json files --jq '.files[].path'`), deduplicated and sorted; over
+  15, cut each to its first two components and deduplicate again.
 
-For a hunt:
+For an audit:
 
 ```
 ---
-kind: hunt
+kind: audit
 repo: <owner>/<repo>
-name: <hunt>
-title: <the inventory's "# Inventory:" line, without the prefix>
-commit: <the inventory's Commit>
+name: <audit>
+title: <the report's "# Audit:" line, without the prefix>
+mode: <the report's Mode>
+commit: <the report's Commit>
 done: <done>
 counts: "<status> <n>, …"           # e.g. "confirmed 5, refuted 3, dismissed 2"
-groups: ["<group> → <plan slug | dismissed | gh-architect>", …]
-rules: ["<the primary rule>", "<each secondary rule>"]
+groups: ["<group> → <plan slug | issue #n | dismissed | gh-architect | gh-deepen>", …]
+rules: ["<each group's rule>"]
 ---
 ```
 
 ## Archiving a plan
 
-Done by gh-land as part of deleting a finished plan, after the user's yes, and only
-in interactive mode (autonomous runs don't delete plans, so they don't archive them).
+By gh-land when deleting a finished plan, after the user's yes, interactive only.
 
-1. Check the root (above) and work out `<repo-dir>` = `<root>/<owner>-<repo>`.
-2. **Find an earlier copy.** If a folder `<repo-dir>/plans/*-<plan>/` has a `brief.md`
-   whose header has the same `approved` date, it is this plan, archived by an earlier
-   run: replace that folder's contents instead of making a new one. Otherwise create
-   `<repo-dir>/plans/<done>-<plan>/`; if that exists and belongs to another plan, add
-   `-2`, `-3`, … to the folder name.
-3. Write `brief.md`: the header, then the brief as it is in the state (with
-   `Status: done`). Copy `plan.md` if it exists.
-4. If gh-land collected loose ends (unanswered questions, unread inbox messages,
-   follow-up entries from this plan), write them to `loose-ends.md`, one section each,
-   with the stage they came from.
-5. Rebuild the index (below), and commit if the archive is a git repository (below).
-6. Check that the files are there and non-empty before deleting the plan from the
-   state. If any step failed, don't delete; report.
+1. Check the root; `<repo-dir>` is `<root>/<owner>-<repo>`.
+2. **Earlier copy**: a `<repo-dir>/plans/*-<plan>/brief.md` whose header has the same
+   `approved` date is this plan: replace that folder's contents. Otherwise create
+   `<repo-dir>/plans/<done>-<plan>/` (taken by another plan: add `-2`, `-3`, …).
+3. Write `brief.md` (header, then the brief with `Status: done`); copy `plan.md` if any.
+4. Loose ends gh-land collected (unanswered questions, unread inbox messages, this
+   plan's follow-ups) go to `loose-ends.md`, one section each, with their stage.
+5. Rebuild the index and commit (below).
+6. Check the files exist and are non-empty before deleting the plan. If any step failed,
+   don't delete; report.
 
-## Archiving a hunt
+## Archiving an audit
 
-Done by gh-hunt when the user agrees to delete a hunt directory.
+By gh-audit when the user agrees to delete an audit.
 
-1. Check the root and work out `<repo-dir>`, as for a plan.
-2. Use `<repo-dir>/hunts/<done>-<hunt>/`, or replace an earlier copy of the same hunt
-   (a `hunts/*-<hunt>/inventory.md` whose header has the same `commit`).
-3. Write `inventory.md` with its header, and copy `seed.md` if it exists.
-4. Copy `repro/` if it is at most 1 MiB in total (`du -s`). If it is larger, ask the
-   user which reproducers to keep, and list the rest by name in a `repro/SKIPPED`
-   file.
-5. Rebuild the index, commit if a git repository, and check the files, as for a plan,
-   before deleting the hunt directory.
+1. Check the root and `<repo-dir>`, as for a plan.
+2. Use `<repo-dir>/audits/<done>-<audit>/`, or replace an earlier copy (an
+   `audits/*-<audit>/report.md` with the same `commit`).
+3. Write `report.md` with its header; copy `seed.md` and, in test mode, `evidence/`.
+4. Copy `repro/` if at most 1 MiB (`du -s`); otherwise ask which reproducers to keep and
+   list the rest in `repro/SKIPPED`.
+5. Rebuild the index, commit, and check the files, as for a plan, before deleting.
 
 ## The index
 
-Never edit `INDEX.md` by hand. Rebuild it from the headers after every change:
-
-```bash
-bash <gh-workflow>/scripts/archive-index.sh <repo-dir>
-```
-
-It lists every plan and hunt, newest first, with links to their folders.
+Never edit `INDEX.md` by hand; after every change rebuild it from the headers with
+`bash <gh-workflow>/scripts/archive-index.sh <repo-dir>`.
 
 ## Committing
 
 If `<root>` is the top of a git repository (`git -C "$root" rev-parse --show-toplevel`
-prints `$root`), commit what you wrote:
+prints `$root`), commit:
 
 ```bash
 git -C "$root" add -- "<owner>-<repo>"
-git -C "$root" commit -m "Archive <plan | hunt> <slug> from <owner>/<repo>"
+git -C "$root" commit -m "Archive <plan | audit> <slug> from <owner>/<repo>"
 ```
 
-Never push it, add a remote to it, or change its configuration. If the commit fails,
-leave the files in place and report it; the archive is still usable.
+Never push it, add a remote, or change its configuration. If the commit fails, leave
+the files and report it.
