@@ -1,7 +1,7 @@
 # Stage coordination
 
 Part of the gh-workflow conventions (`conventions.md`, same directory). Paths are in
-the layout there; `<stage-dir>` is `<state>/plans/<plan>/stages/<NN>`.
+the layout in `state.md`; `<stage-dir>` is `<state>/plans/<plan>/stages/<NN>`.
 
 ## Status
 

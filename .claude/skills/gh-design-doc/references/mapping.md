@@ -31,7 +31,8 @@ current design doc: its map must come from the code alone.
 > 6. **Boundaries**: where input enters and state leaves (public APIs, CLI, network,
 >    files, databases, caches, plugins).
 >
-> Facts with exact names and paths; mark anything you inferred rather than read as
+> Search first and read files in narrow windows. Facts with exact names and paths, not
+> file contents; mark anything you inferred rather than read as
 > "(inferred)". No recommendations. Keep it under 1000 words.
 
 ## Checks

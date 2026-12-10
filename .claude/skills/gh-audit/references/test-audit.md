@@ -180,7 +180,7 @@ What the maintainers get:
 
 The output is **one issue for the scope, or a comment on an open test-audit issue that
 covers it**, not one issue per test. File or post only with the user's approval, in an
-interactive session, with the same checks as SKILL.md step 8 (claims checked, no local
-paths, title without a trailing newline). Source bugs found on the way (code that no
-test runs and that looks wrong) go through code mode: a reproducer each, before they are
-mentioned anywhere public.
+interactive session, with the same checks as SKILL.md step 8
+(`references/filing.md`: claims checked, no local paths, title without a trailing
+newline). Source bugs found on the way (code that no test runs and that looks wrong) go
+through code mode: a reproducer each, before they are mentioned anywhere public.

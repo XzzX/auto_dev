@@ -122,7 +122,7 @@ gh run list --branch <default-branch> --limit 5 --json conclusion,name,createdAt
 ```
 
 Also build and run the test suite and hooks on a clean worktree of the default branch
-(following "Running project code") if CI doesn't cover them, or if it's red and you need
+(following `running-code.md`) if CI doesn't cover them, or if it's red and you need
 to know what exactly fails.
 
 If the baseline is red, gh-plan's first stage is **get to green**: fix what can be fixed
